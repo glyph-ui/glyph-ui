@@ -1,12 +1,15 @@
 /* Copyright (c) 2026 Alexander Hubert — MIT License */
 
 /*
-  Palette rule:
-  - One brand gold hex only: --gold
-  - One stop red hex only: --danger
-  - Neutrals for surfaces/text
-  - All other tints = color-mix of those bases with white/black/panel
-    (lighter/darker only — never shift gold→orange or mint/blue side accents)
+  Palette „Obsidian & Cognac“ (seit 2026-11, gleiche Familie wie NonaHub):
+  - Grund: Obsidian-Schwarz (dunkel) / warmes Weiß (hell), warme Neutrale ohne Violettstich
+  - Gold (--gold, EIN Hex) = Linie und Schrift: Marke, Raupe, Ränder, Fokusring,
+    Etiketten, Überschriften, Links, „ok / verbunden“
+  - Glut (--ember, EIN Hex; --accent ist die lesbare Stufe je Theme) = Zustand und
+    Bewegung: Hover, ausgewählt / an, Hauptaktion, läuft / wartet, Drop-Ziel
+  - Rot (--danger, EIN Hex) = Stopp und Gefahr
+  - Alle anderen Töne = color-mix dieser Basen mit Weiß/Schwarz/Fläche.
+    Keine weiteren Seitenfarben (kein Mint, Blau, Lila).
 */
 
 /*
@@ -33,7 +36,7 @@
   --composer-min-h: 2.25rem;
   --composer-max-h: min(42vh, 28rem);
   /* P3 shared focus ring — thin gold ~2px */
-  --focus-ring: 2px solid color-mix(in srgb, var(--gold, #d4af37) 70%, transparent);
+  --focus-ring: 2px solid color-mix(in srgb, var(--gold, #cfa95e) 70%, transparent);
   --focus-ring-offset: 2px;
   /* P6 side drawer — width by viewport; rail stays 48px */
   --rail-width: 48px;
@@ -49,15 +52,19 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0a0d;
-  --panel: #141218;
-  --border: #2a2630;
-  --text: #f2efe8;
-  --muted: #9a948a;
+  --bg: #0b0a09;
+  --panel: #141210;
+  --border: #2a2520;
+  --text: #f1ece0;
+  --muted: #9a9287;
 
-  /* THE gold (Beta tag, chat accents, snack, connected) */
-  --gold: #d4af37;
-  --accent: var(--gold);
+  /* THE gold — Linie und Schrift (Tag, Raupe, Ränder, verbunden) */
+  --gold: #cfa95e;
+  /* THE Glut — Zustand und Bewegung. --accent ist die auf Dunkel lesbare Stufe. */
+  --ember: #b54a15;
+  --accent: #e8894a;
+  --accent-bright: color-mix(in srgb, var(--accent) 72%, #ffffff);
+  --accent-dim: var(--ember);
   --gold-bright: color-mix(in srgb, var(--gold) 68%, #ffffff);
   --gold-dim: color-mix(in srgb, var(--gold) 72%, #000000);
   --gold-deep: color-mix(in srgb, var(--gold) 45%, #000000);
@@ -75,6 +82,8 @@
   --danger-bright: color-mix(in srgb, var(--danger) 65%, #ffffff);
   --danger-dim: color-mix(in srgb, var(--danger) 70%, #000000);
 
+  /* Gold als Schrift (Etiketten, Überschriften, Links). Auf Dunkel = Gold selbst. */
+  --gold-ink: var(--gold);
   /* Status “ok/connected” = gold family, not a second hue */
   --ok: var(--gold-bright);
 
@@ -109,28 +118,33 @@
   --snack-pixel-gap: 2px;
 
   /* LVL bar track / stones / meta — readable on dark */
-  --lvl-track: rgba(128, 128, 128, 0.22);
-  --lvl-gray: rgba(150, 150, 160, 0.58);
-  --lvl-gray-edge: rgba(190, 190, 200, 0.78);
-  --lvl-soft-cap: rgba(232, 200, 106, 0.85);
+  --lvl-track: rgba(140, 130, 118, 0.22);
+  --lvl-gray: rgba(165, 156, 144, 0.58);
+  --lvl-gray-edge: rgba(204, 196, 184, 0.78);
+  --lvl-soft-cap: color-mix(in srgb, var(--gold-bright) 85%, transparent);
   --lvl-meta: color-mix(in srgb, var(--text) 92%, var(--muted));
   --lvl-meta-bg: color-mix(in srgb, var(--bg) 78%, transparent);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Buchpapier: fast neutral, nur ein Hauch warm. #f4f2ec zog gelb-rot
-     (Elfenbein). #fff wäre Tapete. Fläche etwas heller als das Blatt,
-     Rand ein Graphit, keine beige Linie. */
-  --bg: #f6f5f3;
-  --panel: #fbfaf8;
-  --border: #e4e2dd;
-  --text: #1c1b19;
-  --muted: #6d6964;
+  /* Warmes Weiß aus der Palette „Obsidian & Cognac“ (2026-11). Vorher war das
+     Blatt fast neutral (#f6f5f3), weil #f4f2ec als Elfenbein zu gelb-rot wirkte;
+     die neue Palette will das warme Weiß bewusst. Fläche etwas heller als das
+     Blatt, Rand ein warmes Grau statt einer beigen Linie. */
+  --bg: #f6f1e7;
+  --panel: #fcf9f2;
+  --border: #e1dacd;
+  --text: #1d1a16;
+  --muted: #6a6359;
 
   /* Same gold hex as dark — only mixes change for contrast on light surfaces */
-  --gold: #d4af37;
-  --accent: var(--gold);
+  --gold: #cfa95e;
+  /* Glut auf Hell: dunkle, lesbare Stufe für Schrift und Ränder */
+  --ember: #b54a15;
+  --accent: #9a3f10;
+  --accent-bright: var(--ember);
+  --accent-dim: color-mix(in srgb, var(--accent) 80%, #000000);
   --gold-bright: color-mix(in srgb, var(--gold) 55%, #ffffff);
   --gold-dim: color-mix(in srgb, var(--gold) 78%, #000000);
   --gold-deep: color-mix(in srgb, var(--gold) 52%, #000000);
@@ -147,7 +161,9 @@
   --danger-bright: color-mix(in srgb, var(--danger) 55%, #ffffff);
   --danger-dim: color-mix(in srgb, var(--danger) 75%, #000000);
 
-  --ok: var(--gold-dim);
+  /* Gold als Schrift auf Hell: dunklere Stufe, mind. 4,5 : 1 (reines Gold liegt bei 2 : 1) */
+  --gold-ink: color-mix(in srgb, var(--gold) 62%, #000000);
+  --ok: var(--gold-ink);
 
   --send-fg: color-mix(in srgb, var(--gold) 15%, #000000);
   /* D = material A: container = composer/--bg (no gold plate in light either) */
@@ -171,9 +187,9 @@
   --snack-leaf: #5a9e4a;
 
   /* LVL bar — stronger contrast on light surfaces, same ink as the page */
-  --lvl-track: rgba(40, 38, 36, 0.14);
-  --lvl-gray: rgba(70, 68, 64, 0.55);
-  --lvl-gray-edge: rgba(40, 38, 36, 0.72);
+  --lvl-track: rgba(45, 38, 30, 0.14);
+  --lvl-gray: rgba(75, 68, 58, 0.55);
+  --lvl-gray-edge: rgba(45, 38, 30, 0.72);
   --lvl-soft-cap: color-mix(in srgb, var(--gold-deep) 80%, transparent);
   --lvl-meta: var(--text);
   --lvl-meta-bg: color-mix(in srgb, var(--panel) 88%, transparent);
@@ -181,6 +197,9 @@
 
 * {
   box-sizing: border-box;
+  /* Scrollbalken schmal und in Flächenfarbe — nicht der helle System-Balken */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted) 42%, transparent) transparent;
 }
 
 html,
@@ -284,9 +303,9 @@ body,
 }
 
 .side-rail-btn:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
   outline-offset: 2px;
-  color: var(--accent);
+  color: var(--gold-ink);
 }
 
 .side-rail-btn:disabled {
@@ -312,7 +331,7 @@ body,
 }
 
 .side-rail-btn--plan-open:not(:disabled) {
-  color: color-mix(in srgb, var(--gold-bright, var(--gold)) 70%, var(--muted));
+  color: color-mix(in srgb, var(--accent-bright, var(--accent)) 70%, var(--muted));
 }
 
 .side-rail-btn svg,
@@ -444,7 +463,7 @@ body,
   font-weight: 600;
   font-style: normal;
   letter-spacing: 0.04em;
-  color: color-mix(in srgb, var(--gold) 72%, var(--muted));
+  color: color-mix(in srgb, var(--gold-ink) 72%, var(--muted));
   background: color-mix(in srgb, var(--gold) 12%, var(--panel));
   border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--border));
   border-radius: 999px;
@@ -457,7 +476,7 @@ body,
 
 /* UI build ≠ bridge build — same mark, louder */
 .app-build--drift {
-  color: color-mix(in srgb, var(--gold) 55%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 55%, var(--text));
   background: color-mix(in srgb, var(--gold) 22%, var(--panel));
   border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
 }
@@ -533,21 +552,21 @@ body,
   margin: 0;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  border: 1px solid var(--border, #333);
+  border: 1px solid var(--border);
   background: transparent;
-  color: var(--muted, #999);
+  color: var(--muted);
   font-size: 0.72rem;
   line-height: 1.2;
   cursor: pointer;
   text-align: left;
 }
 .model-hud:hover {
-  color: var(--fg, #eee);
-  border-color: var(--fg-dim, #666);
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--muted) 70%, var(--border));
 }
 .model-hud--mismatch {
-  border-color: #c9a227;
-  color: #e6c35c;
+  border-color: color-mix(in srgb, var(--gold) 70%, var(--border));
+  color: var(--ok);
 }
 .model-hud--muted {
   opacity: 0.75;
@@ -570,9 +589,9 @@ body,
   gap: 0.35rem;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
-  border: 1px solid var(--border, #333);
+  border: 1px solid var(--border);
   background: transparent;
-  color: var(--fg, #eee);
+  color: var(--text);
   font-size: 0.72rem;
   line-height: 1.2;
   cursor: pointer;
@@ -587,12 +606,12 @@ body,
    startet/schläft; rote Kontur = Fehler. Nicht gewählt bleibt neutral.
    --------------------------------------------------------------------------- */
 .provider-switch-btn:hover:not(:disabled) {
-  border-color: var(--fg-dim, #666);
+  border-color: color-mix(in srgb, var(--muted) 70%, var(--border));
 }
 
 .provider-switch-btn.is-mismatch {
-  border-color: #c9a227;
-  color: #e6c35c;
+  border-color: color-mix(in srgb, var(--gold) 70%, var(--border));
+  color: var(--ok);
 }
 
 /* EINE Regel für alle Anbieter: gold = der aktive antwortet, grau = er kann
@@ -606,13 +625,13 @@ body,
    aber nie definiert (tote Klasse), und `is-on` gab es gar nicht — man sah dem
    Knopf nicht an, ob überhaupt etwas antwortet. */
 .provider-switch-btn.is-on {
-  color: var(--accent, #c9a227);
-  border-color: color-mix(in srgb, var(--accent, #c9a227) 50%, transparent);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 /* Aktiver Anbieter, aber nicht einsatzbereit. */
 .provider-switch-btn.is-cold {
-  color: var(--muted, #999);
+  color: var(--muted);
   border-style: dashed;
 }
 
@@ -643,8 +662,8 @@ body,
   padding: 4px;
   list-style: none;
   min-width: 9.5rem;
-  background: var(--panel, #1c1c1e);
-  border: 1px solid var(--border, #333);
+  background: var(--panel);
+  border: 1px solid var(--border);
   border-radius: 10px;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
 }
@@ -658,7 +677,7 @@ body,
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: var(--muted, #999);
+  color: var(--muted);
   font: inherit;
   font-size: 0.78rem;
   cursor: pointer;
@@ -667,19 +686,19 @@ body,
 }
 
 .provider-switch-opt:hover {
-  background: color-mix(in srgb, var(--accent, #c9a227) 12%, transparent);
-  color: var(--fg, #eee);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
 }
 
 .provider-switch-opt.is-on {
-  color: var(--accent, #c9a227);
+  color: var(--accent);
 }
 
 /* Trenner über der Aktionszeile (z. B. „27B off") — Aktion ist kein Modus. */
 .provider-switch-sep {
   height: 0;
   margin: 4px 2px;
-  border-top: 1px solid var(--border, #333);
+  border-top: 1px solid var(--border);
   list-style: none;
 }
 
@@ -773,7 +792,7 @@ body,
 
 /* r+w = volles Kabel, durchgezogen */
 .vaults-cable.is-rw {
-  stroke: color-mix(in srgb, var(--gold) 78%, var(--accent));
+  stroke: color-mix(in srgb, var(--gold) 78%, var(--gold));
   stroke-width: 1.25;
   stroke-dasharray: none;
 }
@@ -788,7 +807,7 @@ body,
 .vaults-cable.is-selected {
   stroke-width: 1.55;
   stroke-dasharray: 2.4 1.6;
-  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--gold) 45%, transparent));
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--accent) 45%, transparent));
   animation: vaults-cable-hum 1.1s linear infinite;
 }
 
@@ -841,7 +860,7 @@ body,
 
 .vaults-legend-line.is-rw {
   border-top-style: solid;
-  border-top-color: color-mix(in srgb, var(--gold) 85%, var(--accent));
+  border-top-color: color-mix(in srgb, var(--gold) 85%, var(--gold));
   border-top-width: 2.5px;
 }
 
@@ -866,11 +885,11 @@ body,
 }
 
 .vaults-mode-badge.is-r {
-  color: color-mix(in srgb, var(--gold) 75%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 75%, var(--text));
 }
 
 .vaults-mode-badge.is-rw {
-  color: color-mix(in srgb, var(--gold) 90%, var(--accent));
+  color: color-mix(in srgb, var(--gold-ink) 90%, var(--gold-ink));
 }
 
 .vaults-mode-badge.is-private {
@@ -899,7 +918,7 @@ body,
   font-size: 0.62rem;
   font-weight: 650;
   letter-spacing: 0.03em;
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
 }
 
 .vaults-dot {
@@ -952,7 +971,7 @@ body,
   margin: 6.5px auto;
   box-shadow:
     0 0 0 2px var(--bg),
-    0 0 0 4px color-mix(in srgb, var(--gold) 45%, transparent);
+    0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .vaults-dot:focus-visible {
@@ -971,7 +990,7 @@ body,
 }
 
 .vaults-star {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 0.7rem;
   margin-right: 0.28rem;
 }
@@ -1022,7 +1041,7 @@ body,
   font-size: 0.62rem;
   font-weight: 650;
   margin-left: 0.4rem;
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
 }
 
 .vaults-badge--warn {
@@ -1210,11 +1229,11 @@ body,
 }
 
 .vaults-list-mode.is-r {
-  color: color-mix(in srgb, var(--gold) 70%, var(--muted));
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--muted));
 }
 
 .vaults-list-mode.is-rw {
-  color: color-mix(in srgb, var(--gold) 85%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 85%, var(--text));
 }
 
 .vaults-list-mode.is-private {
@@ -1224,16 +1243,16 @@ body,
 .bindings-advanced {
   margin: 0.5rem 0 0.75rem;
   padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border, #333);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 .bindings-advanced summary {
   cursor: pointer;
   font-size: 0.85rem;
-  color: var(--muted, #999);
+  color: var(--muted);
 }
 .bindings-hint--warn {
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
 }
 .agent-pick-select:disabled {
   opacity: 0.5;
@@ -1788,7 +1807,7 @@ button.send .send-snack .snack-canvas {
 .banner--warn {
   background: color-mix(in srgb, var(--gold) 14%, var(--panel));
   border: 1px solid color-mix(in srgb, var(--gold) 42%, var(--border));
-  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--text));
 }
 
 .banner--warn code {
@@ -1913,7 +1932,7 @@ button.send.send--stuffed .send-snack {
   flex: 0 0 auto;
   padding: 1px 5px 0;
   border-radius: 4px;
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.62rem;
   font-weight: 700;
@@ -2159,7 +2178,7 @@ button.send.send--stuffed .send-snack {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  color: var(--gold-bright);
+  color: var(--ok);
   background: color-mix(in srgb, var(--panel) 88%, var(--gold));
   box-shadow: 0 4px 18px color-mix(in srgb, var(--bg) 55%, transparent);
   cursor: pointer;
@@ -2167,7 +2186,7 @@ button.send.send--stuffed .send-snack {
 }
 
 .jump-latest:hover {
-  border-color: var(--gold);
+  border-color: var(--accent);
   color: var(--text);
 }
 
@@ -2539,7 +2558,7 @@ button.tool-card-summary:hover .tool-card-verb {
   font-size: 0.92em;
 }
 .tool-card-status {
-  opacity: 0.7;
+  opacity: 0.88;
 }
 .tool-card-chev {
   opacity: 0.5;
@@ -2550,7 +2569,7 @@ button.tool-card-summary:hover .tool-card-verb {
   opacity: 1;
 }
 .tool-card--in_progress .tool-card-status {
-  color: var(--gold);
+  color: var(--accent);
   opacity: 0.9;
 }
 .tool-card-details {
@@ -2875,15 +2894,15 @@ button.tool-card-summary:hover .tool-card-verb {
 
 .msg-action-btn:hover:not(:disabled),
 .msg-speak-btn:hover:not(:disabled) {
-  color: var(--gold-bright);
-  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
-  background: color-mix(in srgb, var(--gold) 10%, var(--panel));
+  color: var(--accent-bright);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
 
 .msg-action-btn.is-copied {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--gold-ink);
+  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
 }
 
 .msg-speak-btn.is-speaking {
@@ -2926,15 +2945,15 @@ button.tool-card-summary:hover .tool-card-verb {
 }
 
 .msg-bottom-actions .msg-bottom-btn:hover:not(:disabled) {
-  color: var(--gold-bright);
-  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
-  background: color-mix(in srgb, var(--gold) 10%, var(--panel));
+  color: var(--accent-bright);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
 
 .msg-bottom-actions .msg-bottom-btn.is-copied {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  color: var(--gold-ink);
+  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
+  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
 }
 
 .msg-bottom-actions .msg-bottom-btn.is-speaking {
@@ -3041,7 +3060,7 @@ button.tool-card-summary:hover .tool-card-verb {
   Shift hard toward brand --gold so bold reads as gold, not off-white.
 */
 :root[data-theme="dark"] .md-body strong {
-  color: color-mix(in srgb, var(--gold) 82%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 82%, var(--text));
 }
 
 .md-body em {
@@ -3123,13 +3142,13 @@ button.tool-card-summary:hover .tool-card-verb {
 }
 
 .md-body a {
-  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--text));
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .md-body a:hover {
-  color: var(--gold-bright);
+  color: var(--ok);
 }
 
 .md-body hr {
@@ -3258,9 +3277,9 @@ button.composer-sheet-head:hover {
 .composer-sheet-go {
   min-height: 2rem;
   padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--gold) 16%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
   color: var(--text);
   font: inherit;
   font-size: 0.72rem;
@@ -3269,7 +3288,7 @@ button.composer-sheet-head:hover {
 }
 
 .composer-sheet-go:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--gold) 26%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 26%, var(--panel));
 }
 
 .composer-sheet-go:disabled,
@@ -3287,12 +3306,12 @@ button.composer-sheet-head:hover {
 .composer-sheet-label {
   font-weight: 750;
   letter-spacing: 0.08em;
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
   flex-shrink: 0;
 }
 
 .composer-sheet--done .composer-sheet-label {
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
 }
 
 .composer-sheet-count {
@@ -3488,7 +3507,7 @@ button.composer-sheet-head:hover {
 
 .plan-bar-item--in_progress {
   color: var(--text);
-  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .plan-bar-item--completed {
@@ -3510,11 +3529,11 @@ button.composer-sheet-head:hover {
 }
 
 .plan-bar-item--in_progress .plan-bar-glyph {
-  color: var(--gold-bright, var(--gold));
+  color: var(--accent-bright, var(--accent));
 }
 
 .plan-bar-item--completed .plan-bar-glyph {
-  color: var(--accent);
+  color: var(--gold-ink);
 }
 
 .plan-bar-text {
@@ -3550,7 +3569,7 @@ button.composer-sheet-head:hover {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--gold-bright);
+  color: var(--ok);
 }
 
 /* Ellipsis as Snack pixel-stones — same size as Enter / side snack */
@@ -3648,7 +3667,7 @@ button.composer-sheet-head:hover {
 
 .msg-queue-clear:hover {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 
 .msg-queue-list {
@@ -3814,7 +3833,7 @@ button.composer-sheet-head:hover {
 
 /* Color-only slash highlight in composer — bold changes glyph width → caret lag */
 .composer-highlight .slash-cmd {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: inherit;
   background: color-mix(in srgb, var(--gold) 14%, transparent);
   border-radius: 2px;
@@ -3826,7 +3845,7 @@ button.composer-sheet-head:hover {
 /* History / standalone slash text may stay semibold (not under caret) */
 .user-text-with-slash .slash-cmd,
 .slash-highlighted-text .slash-cmd {
-  color: var(--gold);
+  color: var(--gold-ink);
   font-weight: 600;
 }
 
@@ -4056,7 +4075,7 @@ button.composer-sheet-head:hover {
 
 .rewind-picker-row.is-selected,
 .rewind-picker-row:hover {
-  background: color-mix(in srgb, var(--gold) 12%, var(--panel));
+  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
 }
 
 .rewind-picker-idx {
@@ -4091,8 +4110,8 @@ button.composer-sheet-head:hover {
 }
 
 .slash-badge--skill {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  color: var(--accent);
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+  color: var(--gold-ink);
 }
 
 .slash-badge--command {
@@ -4181,8 +4200,8 @@ button.composer-sheet-head:hover {
 }
 
 .overview-hint--error {
-  border-color: color-mix(in srgb, #ff6b6b 50%, var(--border));
-  color: #ff8a8a;
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--border));
+  color: color-mix(in srgb, var(--danger-bright, var(--danger)) 85%, var(--text));
 }
 
 .composer.composer--grok textarea::placeholder {
@@ -4194,8 +4213,8 @@ button.composer-sheet-head:hover {
 }
 
 .composer-box:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--user-rim));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--user-rim));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent);
 }
 
 /* Legacy toolbar (superseded by .composer-row); kept for any residual markup */
@@ -4493,8 +4512,8 @@ button.composer-sheet-head:hover {
 
 .vault-hit.is-on {
   opacity: 1;
-  border-color: color-mix(in srgb, var(--gold) 32%, var(--border));
-  background: color-mix(in srgb, var(--gold) 6%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
 .vault-hit-pip {
@@ -4507,7 +4526,7 @@ button.composer-sheet-head:hover {
 }
 
 .vault-hit.is-on .vault-hit-pip {
-  background: color-mix(in srgb, var(--gold) 28%, var(--danger) 72%);
+  background: color-mix(in srgb, var(--accent) 28%, var(--danger) 72%);
 }
 
 .vault-hit-body {
@@ -4773,8 +4792,8 @@ button.composer-sheet-head:hover {
 
 .voice-mic-btn:hover:not(:disabled) {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
-  background: color-mix(in srgb, var(--gold) 10%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
 }
 
 .voice-mic-btn.is-recording {
@@ -4922,13 +4941,13 @@ button.composer-sheet-head:hover {
 /* System notices — flat on chat bg, thin gold accent (no card fill) */
 .msg-system {
   background: transparent;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-left: 2px solid color-mix(in srgb, var(--gold) 45%, var(--border));
   padding-left: 10px;
   opacity: 0.95;
 }
 
 .msg-system .role {
-  color: color-mix(in srgb, var(--accent) 70%, var(--muted));
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--muted));
 }
 
 .composer textarea {
@@ -4948,7 +4967,7 @@ button.composer-sheet-head:hover {
 }
 
 .composer textarea:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--gold) 50%, transparent);
   outline-offset: 1px;
 }
 
@@ -5068,6 +5087,33 @@ button.danger {
 .app-drawer-head-actions {
   flex-wrap: wrap;
   justify-content: flex-end;
+}
+/* Die Beschreibung stand neben den Knöpfen und brach in eine schmale Spalte um.
+   Jetzt: Kicker + Titel links, Knöpfe rechts, Beschreibung darunter über die volle Breite.
+   Das Quellen-Fenster hat eine eigene, einzeilige Kopfzeile und bleibt Flex. */
+.app-drawer:not(.source-viewer) .app-drawer-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+.app-drawer:not(.source-viewer) .app-drawer-head-text {
+  display: contents;
+}
+.app-drawer:not(.source-viewer) .app-drawer-head .overview-kicker {
+  grid-column: 1;
+  grid-row: 1;
+}
+.app-drawer:not(.source-viewer) .app-drawer-head h2 {
+  grid-column: 1;
+  grid-row: 2;
+}
+.app-drawer:not(.source-viewer) .app-drawer-head-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.app-drawer:not(.source-viewer) .app-drawer-meta {
+  grid-column: 1 / -1;
+  grid-row: 3;
 }
 .app-drawer-body {
   flex: 1 1 auto;
@@ -5276,6 +5322,16 @@ button.danger {
   font-size: 0.86rem;
   line-height: 1.45;
 }
+.overview-hint a,
+.app-drawer-meta a {
+  color: var(--ok);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.overview-hint a:hover,
+.app-drawer-meta a:hover {
+  border-bottom-color: var(--gold);
+}
 
 .overview-hint code {
   font-size: 0.8rem;
@@ -5293,7 +5349,7 @@ button.danger {
 }
 
 .overview-search:focus {
-  outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--gold) 50%, transparent);
   outline-offset: 1px;
 }
 
@@ -5352,7 +5408,7 @@ button.danger {
 }
 
 .overview-panel:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--gold) 45%, transparent);
   outline-offset: 2px;
 }
 
@@ -5415,8 +5471,8 @@ button.danger {
   letter-spacing: 0.06em;
   padding: 2px 7px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
-  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
+  color: var(--gold-ink);
 }
 
 .tag.muted {
@@ -5433,7 +5489,7 @@ button.danger {
 .ok-banner {
   background: color-mix(in srgb, var(--gold) 12%, var(--panel));
   border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
-  color: color-mix(in srgb, var(--gold-bright) 70%, var(--text));
+  color: color-mix(in srgb, var(--ok) 70%, var(--text));
 }
 
 .ok-banner code {
@@ -5474,7 +5530,7 @@ button.danger {
   font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--accent);
+  color: var(--gold-ink);
   font-weight: 650;
 }
 
@@ -5653,7 +5709,7 @@ button.danger {
   appearance: none;
   border: none;
   background: transparent;
-  color: var(--accent);
+  color: var(--gold-ink);
   font: inherit;
   font-size: inherit;
   font-weight: 650;
@@ -5698,7 +5754,7 @@ button.danger {
 }
 
 .cal-status-chip--pause {
-  color: color-mix(in srgb, var(--gold) 80%, var(--text));
+  color: color-mix(in srgb, var(--gold-ink) 80%, var(--text));
   background: color-mix(in srgb, var(--gold) 12%, transparent);
   border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
 }
@@ -5710,15 +5766,15 @@ button.danger {
 }
 
 .cal-status-chip--empty {
-  color: color-mix(in srgb, #e8b84a 90%, var(--text));
-  background: color-mix(in srgb, #e8b84a 14%, transparent);
-  border-color: color-mix(in srgb, #e8b84a 45%, var(--border));
+  color: color-mix(in srgb, var(--gold-ink) 90%, var(--text));
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
 }
 
 .cal-status-chip--ok {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  color: var(--gold-ink);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
 }
 
 .cal-status-chip--inline {
@@ -5727,7 +5783,7 @@ button.danger {
 }
 
 .cal-todo-item--empty {
-  border-color: color-mix(in srgb, #e8b84a 35%, var(--border));
+  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
 }
 
 .cal-todo-item--error {
@@ -6007,8 +6063,8 @@ button.danger {
 
 .cal-plan-item--in_progress {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
-  background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 
 .cal-plan-item--completed {
@@ -6030,11 +6086,11 @@ button.danger {
 }
 
 .cal-plan-item--in_progress .cal-plan-glyph {
-  color: var(--gold-bright, var(--gold));
+  color: var(--accent-bright, var(--accent));
 }
 
 .cal-plan-item--completed .cal-plan-glyph {
-  color: var(--accent);
+  color: var(--gold-ink);
 }
 
 .cal-plan-text {
@@ -6081,7 +6137,7 @@ button.danger {
 
 .cal-todo-item--done {
   opacity: 0.92;
-  border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
+  border-color: color-mix(in srgb, var(--gold) 30%, var(--border));
 }
 
 .cal-todo-item--paused {
@@ -6359,13 +6415,13 @@ button.cal-cell {
 }
 
 .cal-cell--selected {
-  outline: 2px solid var(--gold-bright);
+  outline: 2px solid var(--accent-bright);
   outline-offset: 1px;
   z-index: 1;
 }
 
 .cal-cell:hover:not(.cal-cell--pad) {
-  outline: 1px solid color-mix(in srgb, var(--gold) 60%, var(--border));
+  outline: 1px solid color-mix(in srgb, var(--accent) 60%, var(--border));
   outline-offset: 0;
 }
 
@@ -6563,7 +6619,7 @@ button.cal-cell {
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--gold-ink);
   position: sticky;
   top: 0;
   background: var(--panel);
@@ -6587,6 +6643,16 @@ button.cal-cell {
   font-weight: 650;
 }
 
+.handbook-line code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.86em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--border));
+  overflow-wrap: anywhere;
+}
+
 .handbook-table {
   display: flex;
   flex-direction: column;
@@ -6605,8 +6671,8 @@ button.cal-cell {
   font-family: ui-monospace, "IBM Plex Mono", monospace;
   font-size: 0.8rem;
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--border));
   border-radius: 6px;
   padding: 2px 7px;
   width: fit-content;
@@ -6640,7 +6706,7 @@ button.cal-cell {
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--gold-ink);
   position: sticky;
   top: 0;
   background: var(--panel);
@@ -6664,8 +6730,8 @@ button.cal-cell {
   font-family: ui-monospace, "IBM Plex Mono", monospace;
   font-size: 0.86rem;
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--border));
   border-radius: 6px;
   padding: 2px 7px;
 }
@@ -6686,8 +6752,8 @@ button.cal-cell {
 }
 
 .legend-need--soft {
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  color: var(--gold-ink);
+  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
 }
 
 .legend-need--muted {
@@ -7055,7 +7121,7 @@ button.cal-cell {
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--gold-ink);
 }
 
 .bindings-flash {
@@ -7093,7 +7159,7 @@ button.cal-cell {
   position: relative;
   height: 210px;
   border-radius: 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--border));
   background:
     radial-gradient(
       ellipse 55% 50% at 50% 48%,
@@ -7146,8 +7212,8 @@ button.cal-cell {
 }
 
 .bindings-cable.is-thin.is-live {
-  stroke: color-mix(in srgb, var(--accent) 70%, var(--gold));
-  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 30%, transparent));
+  stroke: color-mix(in srgb, var(--gold) 70%, var(--gold));
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--gold) 30%, transparent));
 }
 
 .bindings-map-hub {
@@ -7219,7 +7285,7 @@ button.cal-cell {
 }
 
 .bindings-node:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--gold) 55%, transparent);
   outline-offset: 2px;
 }
 
@@ -7413,7 +7479,7 @@ button.cal-cell {
   border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--border));
   background: color-mix(in srgb, var(--gold) 8%, var(--panel));
-  color: color-mix(in srgb, var(--text) 85%, var(--gold));
+  color: color-mix(in srgb, var(--text) 85%, var(--gold-ink));
 }
 
 /* —— Stecker (form plugs) —— */
@@ -7505,8 +7571,8 @@ button.cal-cell {
 
 .bindings-input:focus {
   outline: none;
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 16%, transparent);
 }
 
 .bindings-input:disabled {
@@ -7585,7 +7651,7 @@ button.cal-cell {
 
 .bindings-advanced summary::before {
   content: "▸ ";
-  color: var(--accent);
+  color: var(--gold-ink);
   font-size: 0.72rem;
 }
 
@@ -7804,9 +7870,9 @@ button.cal-cell {
 }
 .permission-btn--allow {
   /* Own accent fill — must NOT share send tokens (send is --bg / no gold plate) */
-  background: color-mix(in srgb, var(--gold) 46%, var(--panel));
-  border-color: color-mix(in srgb, var(--gold) 62%, var(--border));
-  color: var(--gold-bright, var(--gold));
+  background: color-mix(in srgb, var(--accent) 46%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
+  color: var(--accent-bright, var(--accent));
 }
 .permission-btn--reject {
   background: color-mix(in srgb, var(--danger) 16%, var(--panel));
@@ -7920,7 +7986,7 @@ button.cal-cell {
   --lage-fill: #000000;
   --lage-fg: color-mix(in srgb, var(--gold) 78%, #fff);
   --lage-line: color-mix(in srgb, var(--gold) 42%, var(--lage-shade));
-  --lage-line-hot: color-mix(in srgb, var(--gold) 86%, #fff);
+  --lage-line-hot: color-mix(in srgb, var(--accent) 86%, #fff);
   --lage-mute: color-mix(in srgb, var(--gold) 34%, #5c5648);
   --lage-face-ink: #000000;
   position: fixed;
@@ -7950,7 +8016,7 @@ button.cal-cell {
   --lage-fill: #ffffff;
   --lage-fg: var(--text);
   --lage-line: color-mix(in srgb, var(--gold) 48%, var(--text));
-  --lage-line-hot: color-mix(in srgb, var(--gold) 72%, #000);
+  --lage-line-hot: color-mix(in srgb, var(--accent) 80%, #000);
   --lage-mute: var(--muted);
   --lage-face-ink: #000000;
   background: var(--lage-ink);
@@ -7970,7 +8036,7 @@ button.cal-cell {
   font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .lage-close,
@@ -8073,8 +8139,8 @@ button.cal-cell {
 
 .lage-filter-btn.is-on,
 .lage-filter-btn:hover {
-  color: var(--gold);
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--lage-shade));
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--lage-shade));
 }
 
 .lage-guard-retry {
@@ -8089,7 +8155,7 @@ button.cal-cell {
 .lage-close:hover,
 .lage-tool:hover,
 .lage-attach button:hover:not(:disabled) {
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .lage-close:focus-visible,
@@ -8105,7 +8171,7 @@ button.cal-cell {
 .lage-alert {
   margin: 0;
   padding: 0.55rem 3.5rem 0 1rem;
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: var(--type-secondary);
 }
 
@@ -8433,7 +8499,7 @@ button.cal-cell {
   font-weight: 400;
   letter-spacing: 0.06em;
   line-height: 1.2;
-  color: var(--gold);
+  color: var(--gold-ink);
   max-width: 9rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -8459,7 +8525,7 @@ button.cal-cell {
 .lage-node-mode {
   display: flex;
   flex-shrink: 0;
-  color: color-mix(in srgb, var(--gold) 70%, var(--muted));
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--muted));
 }
 
 .lage-node-mode.is-private {
@@ -8515,7 +8581,7 @@ button.cal-cell {
 }
 
 .lage-node.is-selected .lage-cartouche .egypt-plate-frame {
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--gold) 42%, transparent));
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 42%, transparent));
 }
 
 .graph-face--apple .snack-apple-body {
@@ -8874,7 +8940,7 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .anbind-hop-state.is-live {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .anbind-hop-host {
@@ -8918,13 +8984,13 @@ button.send.send-eyes-away .graph-pupils {
 
 .anbind-preset:hover:not(:disabled) {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 
 .anbind-preset.is-on,
 .anbind-preset.is-on:disabled {
-  color: var(--gold);
-  border: 1.5px solid var(--gold);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
 }
 
 .anbind-preset:disabled {
@@ -8949,6 +9015,15 @@ button.send.send-eyes-away .graph-pupils {
   padding: 0.95rem 1.05rem 1.15rem;
   background: var(--lage-ink);
   border: 1px solid color-mix(in srgb, var(--gold) 22%, var(--lage-shade));
+}
+
+/* Mit Ordner-Suche (ab 8 Ordnern) lag die Legende über dem Suchfeld und ließ
+   oben einen Streifen davon herausschauen. Legende beginnt dann darunter. */
+@media (min-width: 641px) {
+  .lage-stage:has(.lage-filter) .lage-inspect:not(.is-right) {
+    top: 5.5rem;
+    max-height: calc(100% - 6.6rem);
+  }
 }
 
 .lage-inspect:has(.is-bind-sheet) .lage-attach {
@@ -8976,7 +9051,7 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .lage-deps .lage-link:hover {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .lage-dock-empty {
@@ -9064,14 +9139,14 @@ button.send.send-eyes-away .graph-pupils {
 
 .lage-right:hover:not(:disabled) {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 
 .lage-right.is-on,
 .lage-right.is-on:disabled {
-  color: var(--gold);
+  color: var(--accent);
   background: transparent;
-  border: 1.5px solid var(--gold);
+  border: 1.5px solid var(--accent);
   opacity: 1;
 }
 
@@ -9086,7 +9161,7 @@ button.send.send-eyes-away .graph-pupils {
   gap: 0.4rem;
   margin: 0.55rem 0 0;
   font-size: 0.78rem;
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .lage-fact.is-off {
@@ -9126,7 +9201,7 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .lage-pill.is-on {
-  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+  color: color-mix(in srgb, var(--accent) 70%, var(--text));
 }
 
 .lage-actions {
@@ -9164,13 +9239,13 @@ button.send.send-eyes-away .graph-pupils {
 
 .lage-provider-opt:hover:not(:disabled) {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 35%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 
 .lage-provider-opt.is-on,
 .lage-provider-opt.is-on:disabled {
-  color: var(--gold);
-  border: 1.5px solid var(--gold);
+  color: var(--accent);
+  border: 1.5px solid var(--accent);
   opacity: 1;
 }
 
@@ -9189,7 +9264,7 @@ button.send.send-eyes-away .graph-pupils {
   padding: 0.35rem 0;
   min-height: 36px;
   background: transparent;
-  color: color-mix(in srgb, var(--gold) 70%, var(--lage-fg));
+  color: color-mix(in srgb, var(--gold-ink) 70%, var(--lage-fg));
   font: inherit;
   font-size: 0.78rem;
   letter-spacing: 0.02em;
@@ -9198,11 +9273,11 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .lage-link:hover:not(:disabled) {
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
 }
 
 .lage-link.is-star {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .lage-link:disabled {
@@ -9257,7 +9332,7 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .lage-live {
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
 }
 
 .lage-checks {
@@ -9282,7 +9357,7 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .lage-checks .is-ok span {
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 .lage-tools {
@@ -9641,14 +9716,16 @@ button.send.send-eyes-away .graph-pupils {
   min-height: 2.6rem;
   margin-top: 18px;
   border-radius: 4px;
-  /* Flacher Metallknopf: feiner Verlauf, gesperrte Versalien */
-  border: 1px solid color-mix(in srgb, var(--gold) 62%, #ffffff);
+  /* Flacher Knopf in Glut (Hauptaktion = Orange, wie in der App und in NonaHub):
+     feiner Verlauf, gesperrte Versalien, warmweiße Schrift (≥ 4,5 : 1).
+     Gold bleibt am Tor die feine Linie: Punkt, Trennstrich, Fokus des Feldes. */
+  border: 1px solid color-mix(in srgb, var(--ember) 78%, #ffffff);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--gold) 84%, #ffffff),
-    color-mix(in srgb, var(--gold) 94%, #000000)
+    color-mix(in srgb, var(--ember) 96%, #ffffff),
+    color-mix(in srgb, var(--ember) 90%, #000000)
   );
-  color: color-mix(in srgb, var(--gold) 20%, #000000);
+  color: #fff8ee;
   font: inherit;
   font-size: 0.7rem;
   font-weight: 700;
@@ -9760,7 +9837,7 @@ button.send.send-eyes-away .graph-pupils {
 
 .web-password-ok {
   margin: 0;
-  color: var(--gold-bright);
+  color: var(--ok);
   font-size: var(--type-secondary);
 }
 
@@ -9799,8 +9876,8 @@ button.send.send-eyes-away .graph-pupils {
 }
 
 .web-password-role.is-owner {
-  border-color: color-mix(in srgb, var(--accent, #c9a227) 50%, transparent);
-  color: var(--accent, #c9a227);
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  color: var(--gold-ink);
 }
 
 /* Quadratischer Symbol-Knopf — gleiche Höhe wie die breiten Textknöpfe. */
@@ -10330,8 +10407,8 @@ html.web-surface #root {
 
 .empty-starter-chip:hover {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--gold) 40%, var(--border));
-  background: color-mix(in srgb, var(--gold) 8%, var(--panel));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 
 /* Ticket 5 — bubble hierarchy + discreet timestamps */
@@ -10375,7 +10452,7 @@ html.web-surface #root {
   border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--border));
   border-radius: 8px;
   background: transparent;
-  color: var(--gold-bright);
+  color: var(--ok);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 500;
@@ -10579,7 +10656,7 @@ html.web-surface #root {
   letter-spacing: 0.03em;
   color: color-mix(in srgb, var(--muted) 88%, transparent);
   font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  opacity: 0.9;
 }
 
 .msg-user .msg-time {
@@ -10598,6 +10675,11 @@ html.web-surface #root {
   font-weight: 500;
 }
 
+/* Auf Hell war die Fehlermeldung ein blasses Rosa (3,7 : 1) — dunkles Rot */
+:root[data-theme="light"] .web-gate-error {
+  color: var(--danger-dim);
+}
+
 .web-gate-input--error {
   border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
@@ -10606,7 +10688,8 @@ html.web-surface #root {
   margin: 0;
   font-size: var(--type-secondary);
   line-height: var(--type-secondary-leading);
-  color: color-mix(in srgb, var(--gold-bright) 55%, var(--muted));
+  /* --ok = lesbares Gold je Theme (auf Hell die dunklere Stufe) */
+  color: color-mix(in srgb, var(--ok) 72%, var(--muted));
 }
 
 .web-gate-input:-webkit-autofill,
@@ -10641,7 +10724,7 @@ html.web-surface #root {
 
 .slash-badge--skill {
   border-color: color-mix(in srgb, var(--gold) 50%, var(--border));
-  color: var(--gold-bright, var(--gold));
+  color: var(--ok);
   background: color-mix(in srgb, var(--gold) 10%, transparent);
 }
 
@@ -10854,7 +10937,7 @@ button.pill-btn {
 }
 
 .source-chip:hover {
-  border-color: color-mix(in srgb, var(--gold, #d4af37) 55%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   color: var(--text);
 }
 
@@ -10901,8 +10984,8 @@ button.pill-btn {
 }
 
 .source-chip--inline:hover {
-  background: color-mix(in srgb, var(--gold, #d4af37) 14%, var(--bg));
-  border-color: color-mix(in srgb, var(--gold, #d4af37) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
 /* .md-body a (Gold + Unterstrich) ist spezifischer als .source-chip allein.
@@ -11013,17 +11096,17 @@ button.pill-btn {
   left: 3px;
   width: 2px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--gold, #d4af37) 16%, transparent);
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
 }
 
 .source-resize:hover,
 .source-resize:active {
-  background: color-mix(in srgb, var(--gold, #d4af37) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
 }
 
 .source-resize:hover::after,
 .source-resize:active::after {
-  background: color-mix(in srgb, var(--gold, #d4af37) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 .source-viewer .app-drawer-head {
@@ -11092,7 +11175,7 @@ button.pill-btn {
 }
 
 .source-icon-btn:hover {
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
   color: var(--text);
 }
 
@@ -11103,7 +11186,7 @@ button.pill-btn {
 
 .source-icon-btn.is-done {
   border-color: color-mix(in srgb, var(--gold) 70%, var(--border));
-  color: var(--gold);
+  color: var(--gold-ink);
 }
 
 
@@ -11111,7 +11194,7 @@ button.pill-btn {
 .source-icon-btn--text {
   width: auto;
   padding: 0 10px;
-  color: var(--link, var(--gold));
+  color: var(--link, var(--gold-ink));
 }
 
 /* Frame-Quelle: kein Herunterladen nötig — Browser-Fuß bleibt. */
@@ -11174,7 +11257,7 @@ button.pill-btn {
 }
 
 .source-pdf-btn:hover {
-  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
 }
 
 .source-pdf-btn:focus-visible {
@@ -11263,10 +11346,10 @@ button.pill-btn {
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--gold, #d4af37) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 70%, transparent);
   border-radius: 0;
   background: none;
-  color: var(--gold-bright, var(--gold, #d4af37));
+  color: var(--ok);
   font: inherit;
   cursor: pointer;
   text-decoration: none;
@@ -11275,7 +11358,7 @@ button.pill-btn {
 }
 
 .md-src-link:hover {
-  border-bottom-color: var(--gold, #d4af37);
+  border-bottom-color: var(--gold);
 }
 
 .md-src-link--web {
@@ -11396,17 +11479,17 @@ button.pill-btn {
 .source-action svg {
   display: block;
   flex-shrink: 0;
-  color: color-mix(in srgb, var(--gold) 75%, var(--muted));
+  color: color-mix(in srgb, var(--gold-ink) 75%, var(--muted));
   transition: color 0.15s ease;
 }
 
 .source-action:hover svg {
-  color: var(--gold-bright, var(--gold));
+  color: var(--accent-bright, var(--accent));
 }
 
 .source-action:hover {
-  border-color: var(--gold);
-  color: var(--gold-bright, var(--gold));
+  border-color: var(--accent);
+  color: var(--accent-bright, var(--accent));
 }
 
 .source-action:focus-visible {
@@ -11440,17 +11523,17 @@ button.pill-btn {
 
 .source-hit-list button.is-on,
 .source-hit-list button:hover {
-  color: var(--gold-bright, var(--gold, #d4af37));
+  color: var(--accent-bright, var(--accent));
 }
 
 mark.source-mark {
-  background: color-mix(in srgb, var(--gold, #d4af37) 35%, transparent);
+  background: color-mix(in srgb, var(--gold) 35%, transparent);
   color: inherit;
   padding: 0 1px;
 }
 
 mark.source-mark--on {
-  background: color-mix(in srgb, var(--gold, #d4af37) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 /* Quelldatei-Overlay (PDF/Text in der laufenden UI, kein neues Fenster). */
@@ -11573,7 +11656,7 @@ mark.source-mark--on {
 .provider-error-link {
   display: inline-block;
   margin-top: 8px;
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 0.83rem;
   text-decoration: none;
   border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
@@ -11691,8 +11774,8 @@ mark.source-mark--on {
 }
 
 .lightbox-close:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Gefundene Dateien unter der Antwort (klickbar + Ordner-Suche). */
@@ -11731,8 +11814,8 @@ mark.source-mark--on {
 }
 
 .answer-file-more:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* Trefferzeile: Aktionen rechts (Öffnen / Im Ordner suchen). */
@@ -11766,8 +11849,8 @@ mark.source-mark--on {
 }
 
 .vault-hit-action:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .vault-hits-scope {
@@ -11830,7 +11913,7 @@ mark.source-mark--on {
   border: 1px solid var(--gold);
   border-radius: 999px;
   background: transparent;
-  color: var(--gold);
+  color: var(--gold-ink);
   font-size: 0.85rem;
   cursor: pointer;
 }

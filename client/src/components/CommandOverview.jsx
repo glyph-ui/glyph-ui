@@ -289,7 +289,7 @@ function CommandOverview({
           ref={searchRef}
           className="overview-search"
           type="search"
-          placeholder="Sessions suchen: Titel, Workspace, Model…"
+          placeholder="Suchen: Titel, Workspace, Modell"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

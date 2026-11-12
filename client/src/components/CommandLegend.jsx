@@ -233,15 +233,19 @@ const COMMAND_HINTS = {
   ],
 };
 
-/** Render short handbook lines with optional **bold** spans. */
+/** Render short handbook lines with optional **bold** and `code` spans. */
 function HandbookText({ children }) {
   const text = String(children ?? "");
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return (
     <>
       {parts.map((part, i) => {
         if (part.startsWith("**") && part.endsWith("**")) {
           return <strong key={i}>{part.slice(2, -2)}</strong>;
+        }
+        // Backticks standen vorher wörtlich im Text
+        if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) {
+          return <code key={i}>{part.slice(1, -1)}</code>;
         }
         return <span key={i}>{part}</span>;
       })}

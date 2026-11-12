@@ -4,8 +4,8 @@
   "description": "Glyph — Build Term for Grok (independent browser UI via ACP).",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0a0d",
-  "theme_color": "#0b0a0d",
+  "background_color": "#0b0a09",
+  "theme_color": "#0b0a09",
   "icons": [
     {
       "src": "/icon-192.png?v=2",

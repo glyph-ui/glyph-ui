@@ -119,8 +119,8 @@ export function ContextLvlBar({
       track: col("--lvl-track", "rgba(128,128,128,0.18)"),
       gray: col("--lvl-gray", "rgba(140,140,150,0.55)"),
       grayEdge: col("--lvl-gray-edge", "rgba(180,180,190,0.7)"),
-      head: col("--snack-snake-head", col("--gold-bright", "#e8c86a")),
-      body: col("--snack-snake-body", col("--gold", "#d4af37")),
+      head: col("--snack-snake-head", col("--gold-bright", "#dfc38e")),
+      body: col("--snack-snake-body", col("--gold", "#cfa95e")),
       soft: col("--lvl-soft-cap", "rgba(232,200,106,0.85)"),
       eye: "rgba(0,0,0,0.78)",
     };

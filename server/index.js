@@ -1935,10 +1935,13 @@ proxyAgent("vaults", {
 app.post("/api/vault/find", async (req, res) => {
   try {
     const base = await glyphAgentBaseUrl();
+    // glyph-ui.com: Agent schwärzt die Treffer dauerhaft (surface vom Server gesetzt,
+    // nicht vom Browser — ein Web-Client kann sich nicht als Desktop ausgeben).
+    const findBody = { ...(req.body || {}), surface: isWebRequest(req) ? "web" : "desk" };
     const r = await fetch(`${base}/vault/find`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(req.body || {}),
+      body: JSON.stringify(findBody),
       signal: AbortSignal.timeout(VAULT_FIND_TIMEOUT_MS),
     });
     const json = await r.json().catch(() => ({}));
@@ -1994,8 +1997,10 @@ app.get("/api/vault/file", async (req, res) => {
     const base = await glyphAgentBaseUrl();
     const qs = new URLSearchParams({ path: p });
     if (format) qs.set("format", format);
+    // glyph-ui.com: nie das Original — der Agent liefert eine geschwärzte Textfassung.
+    if (isWebRequest(req)) qs.set("surface", "web");
     const r = await fetch(`${base}/vault/file?${qs.toString()}`, {
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(isWebRequest(req) ? 60000 : 30000),
     });
     if (format === "pages" || format === "text") {
       const j = await r.json().catch(() => ({}));
@@ -3164,6 +3169,9 @@ class GrokBridge {
       ...process.env,
       NO_COLOR: "1",
       ...(profile.env || {}),
+      // glyph-ui.com-Sitze: glyph-agent schwärzt Namen/Firmen dauerhaft und
+      // hält sich an web-scope.json (auch im Chat). Desktop bleibt "desk".
+      GLYPH_SURFACE: isWebSeatKey(this.seat) ? "web" : "desk",
     };
     const child = spawn(profile.bin, profile.args, {
       env: childEnv,

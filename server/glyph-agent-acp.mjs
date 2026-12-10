@@ -613,6 +613,8 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
       // OpenAI-style image_url parts (data: URLs) for vision models
       images: Array.isArray(built.images) ? built.images : [],
       mode: IS_TICK ? "tick" : IS_CODE ? "code" : "agent",
+      // glyph-ui.com: Agent schwärzt Namen/Firmen dauerhaft (env setzt der UI-Server).
+      surface: process.env.GLYPH_SURFACE === "web" ? "web" : "desk",
       // Chat-Verlauf → glyph-agent (ohne Historie startet jeder Turn bei null)
       history: priorHistory,
       // Interactive °_Agent: Vault-Suche nur bei Toggle. Fehlt _meta → aus

@@ -3414,6 +3414,23 @@ function AppInner() {
   const refreshModelHud = useCallback(async () => {
     const profileId = agent?.id || "";
     const req = ++hudReqRef.current;
+    // Web-Fläche: /api/bindings ist dort gesperrt (403) — die Modellnamen
+    // liefert /api/health. Sonst blieb „Grok Build (CLI)“ vom Laden stehen.
+    if (webSurface) {
+      try {
+        const res = await seatFetch("/api/health", { cache: "no-store" });
+        const j = await res.json().catch(() => ({}));
+        if (req !== hudReqRef.current || !res.ok) return;
+        setModelHud(
+          j.models
+            ? modelHudFromBindings({ models: j.models }, profileId || "glyph-agent")
+            : { kind: "agent", label: "°_Agent", mismatch: false },
+        );
+      } catch {
+        /* ignore */
+      }
+      return;
+    }
     if (!isCloudModelProfile(profileId)) {
       setModelHud({
         kind: "grok",
@@ -3431,11 +3448,11 @@ function AppInner() {
     } catch {
       /* ignore */
     }
-  }, [agent?.id]);
+  }, [agent?.id, webSurface]);
 
   /** Read-only poll for the model pill. Writes: connect, Graph-save, mismatch-Klick. */
   useEffect(() => {
-    if (!isCloudModelProfile(agent?.id || "")) {
+    if (!webSurface && !isCloudModelProfile(agent?.id || "")) {
       setModelHud({
         kind: "grok",
         label: "Grok Build (CLI)",
@@ -3446,7 +3463,7 @@ function AppInner() {
     void refreshModelHud();
     const id = window.setInterval(() => void refreshModelHud(), 15000);
     return () => window.clearInterval(id);
-  }, [agent?.id, refreshModelHud]);
+  }, [agent?.id, refreshModelHud, webSurface]);
 
   /** Apply saved models when the agent connects — not every poll. */
   useEffect(() => {

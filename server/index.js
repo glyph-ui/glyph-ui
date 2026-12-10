@@ -164,6 +164,7 @@ import {
   syncModelsIfMismatch,
   readBindingsFile,
   bindingsPath,
+  publicModelsSummary,
   isLoopbackAgentUrl,
 } from "./bindings.js";
 import {
@@ -1164,7 +1165,7 @@ async function saveAttachmentFile({ name, mimeType, dataBase64 }) {
 }
 
 // API routes are registered below BEFORE static — do not move static above them.
-app.get("/api/health", (req, res) => {
+app.get("/api/health", async (req, res) => {
   const b = seats ? live(req) : null;
   const web = Boolean(
     (b && isWebSeatKey(b.seat)) || isWebRequest(req),
@@ -1208,6 +1209,16 @@ app.get("/api/health", (req, res) => {
       : [];
     payload.wikiRoot = getWikiRoot();
     payload.uploads = UPLOAD_DIR;
+  } else {
+    // Modellanzeige der Kopfzeile: /api/bindings ist auf der Web-Fläche
+    // gesperrt. Ohne diese Namen blieb dort „Grok Build (CLI)“ stehen.
+    try {
+      payload.models = publicModelsSummary(
+        await readBindingsFile(bindingsPath(STATE_DIR)),
+      );
+    } catch {
+      payload.models = null;
+    }
   }
   res.json(payload);
 });

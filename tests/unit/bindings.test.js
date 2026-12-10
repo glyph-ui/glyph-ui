@@ -28,6 +28,7 @@ import {
   buildAgentPush,
   isLoopbackAgentUrl,
   syncModelsIfMismatch,
+  publicModelsSummary,
 } from "../../server/bindings.js";
 
 test("maskSecret", () => {
@@ -462,4 +463,31 @@ test("isLoopbackAgentUrl lässt nur lokale Engine-Ziele zu", () => {
   assert.equal(isLoopbackAgentUrl("https://evil.example"), false);
   assert.equal(isLoopbackAgentUrl("file:///tmp/x"), false);
   assert.equal(isLoopbackAgentUrl(""), false);
+});
+
+test("publicModelsSummary: liefert nur Haupt- und Ersatzmodell, keine Keys", () => {
+  const out = publicModelsSummary({
+    keys: { OPENROUTER_API_KEY: "sk-or-v1-geheim" },
+    settings: { GLYPH_AGENT_URL: "http://127.0.0.1:18899" },
+    models: {
+      shared: { primary: "meta/muse-ember-1.1:free", fallback: "nvidia/nemotron-3.5-super-vl:free", contextWindow: 1048576 },
+      code: { primary: "deepseek-v4-flash-vision-exp" },
+    },
+  });
+  assert.deepEqual(out, {
+    shared: { primary: "meta/muse-ember-1.1:free", fallback: "nvidia/nemotron-3.5-super-vl:free" },
+  });
+  assert.ok(!JSON.stringify(out).includes("sk-or"));
+  assert.ok(!JSON.stringify(out).includes("127.0.0.1"));
+});
+
+test("publicModelsSummary: ohne Hauptmodell: null", () => {
+  assert.equal(publicModelsSummary(null), null);
+  assert.equal(publicModelsSummary({ models: { shared: { primary: "  " } } }), null);
+});
+
+test("publicModelsSummary: ohne Ersatzmodell: leerer Text", () => {
+  assert.deepEqual(publicModelsSummary({ models: { shared: { primary: "x/y" } } }), {
+    shared: { primary: "x/y", fallback: "" },
+  });
 });

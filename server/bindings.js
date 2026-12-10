@@ -254,6 +254,21 @@ export function normalizeBindingsFile(raw) {
 }
 
 /**
+ * Nur die Modellnamen von °_Agent (Haupt- und Ersatzmodell) — für die
+ * Web-Fläche, auf der /api/bindings gesperrt ist. Keine Keys, keine
+ * Einstellungen.
+ * @param {{ models?: { shared?: { primary?: string, fallback?: string } } } | null} file
+ */
+export function publicModelsSummary(file) {
+  const shared = file?.models?.shared;
+  const primary = String(shared?.primary || "").trim();
+  if (!primary) return null;
+  return {
+    shared: { primary, fallback: String(shared?.fallback || "").trim() },
+  };
+}
+
+/**
  * @param {string} [filePath]
  * @returns {Promise<{ keys: Record<string, string>, settings: Record<string, string>, models: object }>}
  */

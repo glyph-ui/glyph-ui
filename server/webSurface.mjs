@@ -442,3 +442,13 @@ export function webSafeSkills(result, { guest = false } = {}) {
       }),
   };
 }
+
+/**
+ * Agent-Profil für die Web-Fläche: ohne Startbefehl. `command` enthält den
+ * vollen Pfad zum Agent-Skript auf dem Host-Rechner (mit Benutzernamen).
+ */
+export function webSafeAgent(agent) {
+  if (!agent || typeof agent !== "object") return agent ?? null;
+  const { command: _command, ...rest } = agent;
+  return rest;
+}

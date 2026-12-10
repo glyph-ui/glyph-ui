@@ -69,6 +69,7 @@ import {
   webClientKey,
   publicCwdForSeat,
   webSafeSkills,
+  webSafeAgent,
   WEB_SESSION_TTL_S,
   sessionTtlS,
   WEB_SESSIONS_MAX,
@@ -1173,7 +1174,9 @@ app.get("/api/health", async (req, res) => {
   const agent = publicAgent(b?.agentProfile?.() || null);
   const allAgents = publicAgents(AGENT_PROFILES);
   const agents = web
-    ? allAgents.filter((a) => agentAllowedOnSeat(WEB_SEAT, a.id))
+    ? allAgents
+        .filter((a) => agentAllowedOnSeat(WEB_SEAT, a.id))
+        .map((a) => webSafeAgent(a))
     : allAgents;
   const payload = {
     ok: true,
@@ -1188,9 +1191,13 @@ app.get("/api/health", async (req, res) => {
     seat: b ? (isWebSeatKey(b.seat) ? WEB_SEAT : b.seat) : web ? WEB_SEAT : "desk",
     surface: web ? "web" : "admin",
     cwd: web ? "" : WORK_CWD,
-    agent: web && agent && !agentAllowedOnSeat(WEB_SEAT, agent.id)
-      ? publicAgent(
-          AGENT_PROFILES.find((p) => p.id === WEB_AGENT_ID) || null,
+    agent: web
+      ? webSafeAgent(
+          agent && !agentAllowedOnSeat(WEB_SEAT, agent.id)
+            ? publicAgent(
+                AGENT_PROFILES.find((p) => p.id === WEB_AGENT_ID) || null,
+              )
+            : agent,
         )
       : agent,
     agents,
@@ -1723,7 +1730,7 @@ app.post("/api/bridge/agent", async (req, res) => {
     res.status(status).json({
       ok: false,
       error: message,
-      agent: publicAgent(b?.agentProfile?.() || null),
+      agent: b?.publicProfile?.() ?? null,
       connected: Boolean(b?.connected),
     });
   }
@@ -2952,6 +2959,12 @@ class GrokBridge {
     return resolveAgent(AGENT_PROFILES, this.agentId);
   }
 
+  /** Profil für den Browser — auf Web-Sitzen ohne Startbefehl (Host-Pfad). */
+  publicProfile(profile = this.agentProfile()) {
+    const pub = publicAgent(profile);
+    return isWebSeatKey(this.seat) ? webSafeAgent(pub) : pub;
+  }
+
   /**
    * Interactive permission for ^_Code (never auto-approve shell/write).
    * Broadcasts to browser; waits for permission_response or timeout/cancel.
@@ -3047,7 +3060,7 @@ class GrokBridge {
       cancelling: this.cancelling,
       reconnecting: this.starting,
       cwd: publicCwdForSeat(this.seat, WORK_CWD),
-      agent: publicAgent(this.agentProfile()),
+      agent: this.publicProfile(),
       ...extra,
     };
   }
@@ -3334,7 +3347,7 @@ class GrokBridge {
       return {
         ok: true,
         already: true,
-        agent: publicAgent(next),
+        agent: this.publicProfile(next),
         connected: this.connected,
       };
     }
@@ -3351,7 +3364,7 @@ class GrokBridge {
     });
 
     const result = await this.reconnect();
-    return { ...result, agent: publicAgent(this.agentProfile()) };
+    return { ...result, agent: this.publicProfile() };
   }
 
   async reconnect() {

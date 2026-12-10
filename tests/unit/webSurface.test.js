@@ -30,6 +30,7 @@ import {
   WEB_SESSIONS_MAX,
   publicCwdForSeat,
   webSafeSkills,
+  webSafeAgent,
 } from "../../server/webSurface.mjs";
 import {
   isWebSurfaceHost,
@@ -434,5 +435,29 @@ describe("webSurface: keine lokalen Pfade auf der Web-Fläche", () => {
   it("Skills: übersteht kaputte Eingaben", () => {
     assert.deepEqual(webSafeSkills(null).skills, []);
     assert.deepEqual(webSafeSkills({ skills: [null] }).skills, [{}]);
+  });
+});
+
+describe("webSurface: Agent-Profil ohne Startbefehl", () => {
+  it("entfernt command, behält id, label, capabilities", () => {
+    const pub = {
+      id: "glyph-agent",
+      label: "°_Agent",
+      command: "/usr/local/bin/node /Users/beispiel/glyph-ui/server/glyph-agent-acp.mjs",
+      via: "bin",
+      hint: "B+",
+      capabilities: { swarm: true },
+    };
+    const safe = webSafeAgent(pub);
+    assert.equal(safe.command, undefined);
+    assert.equal(safe.id, "glyph-agent");
+    assert.deepEqual(safe.capabilities, { swarm: true });
+    assert.ok(!JSON.stringify(safe).includes("/Users/"));
+    assert.ok(pub.command, "Original bleibt unverändert");
+  });
+
+  it("übersteht leere Eingaben", () => {
+    assert.equal(webSafeAgent(null), null);
+    assert.equal(webSafeAgent(undefined), null);
   });
 });

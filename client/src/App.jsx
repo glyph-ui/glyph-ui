@@ -3385,7 +3385,9 @@ function AppInner() {
       seat === "phone" ? "Sitz: Handy" : seat === "web" ? "Sitz: Web" : "Sitz: Schreibtisch",
     );
     if (sessionId) lines.push(`Session ${sessionId}`);
-    if (cwd) lines.push(cwd);
+    // Web-Fläche: keine lokalen Pfade und keine interne Adresse — der Ordner
+    // enthält den Benutzernamen des Host-Rechners.
+    if (cwd && !webSurface) lines.push(cwd);
     lines.push(
       GLYPH_BUILD_LABEL
         ? `UI ${GLYPH_BUILD_LABEL} · v${GLYPH_VERSION}${GLYPH_BUILD_STAMP ? ` · Build ${GLYPH_BUILD_STAMP}` : ""}`
@@ -3398,12 +3400,14 @@ function AppInner() {
           ? `Bridge ${bridgeMark} · v${bridgeMeta.version}`
           : `Bridge v${bridgeMeta.version}`,
       );
-      lines.push(`${bridgeMeta.host}:${bridgeMeta.port}`);
-      if (bridgeMeta.root) lines.push(bridgeMeta.root);
+      if (!webSurface) {
+        lines.push(`${bridgeMeta.host}:${bridgeMeta.port}`);
+        if (bridgeMeta.root) lines.push(bridgeMeta.root);
+      }
     }
     if (modelHud?.label) lines.push(`Model: ${modelHud.label}`);
     return lines.length ? lines.join("\n") : undefined;
-  }, [seat, sessionId, cwd, bridgeMeta, modelHud]);
+  }, [seat, sessionId, cwd, bridgeMeta, modelHud, webSurface]);
 
   /** Siehe skillsReqRef — HUD-Antworten verschiedener Profile dürfen sich nicht überholen. */
   const hudReqRef = useRef(0);

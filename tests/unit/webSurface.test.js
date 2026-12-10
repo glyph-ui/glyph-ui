@@ -28,6 +28,8 @@ import {
   parseStoredWebSessions,
   serializeWebSessions,
   WEB_SESSIONS_MAX,
+  publicCwdForSeat,
+  webSafeSkills,
 } from "../../server/webSurface.mjs";
 import {
   isWebSurfaceHost,
@@ -391,5 +393,46 @@ describe("web logout", () => {
     await webLogout(async () => {
       throw new Error("offline");
     });
+  });
+});
+
+describe("webSurface: keine lokalen Pfade auf der Web-Fläche", () => {
+  it("Statusmeldung: Web-Sitze bekommen keinen Arbeitsordner", () => {
+    const cwd = "/Users/beispiel/glyph-ui";
+    assert.equal(publicCwdForSeat("web", cwd), "");
+    assert.equal(publicCwdForSeat("web:abc123def456", cwd), "");
+    assert.equal(publicCwdForSeat("WEB:Abc", cwd), "");
+    assert.equal(publicCwdForSeat("desk", cwd), cwd);
+    assert.equal(publicCwdForSeat("phone", cwd), cwd);
+    assert.equal(publicCwdForSeat("desk", undefined), "");
+  });
+
+  it("Skills: ohne Wurzelordner und Pfade, auch für den Hauptzugang", () => {
+    const result = {
+      roots: ["/Users/beispiel/.glyph/skills"],
+      skills: [
+        { name: "merken", path: "/Users/beispiel/.glyph/skills/merken/SKILL.md", customer: true },
+        { name: "intern", path: "/Users/beispiel/.glyph/skills/intern/SKILL.md" },
+      ],
+      hint: "x",
+    };
+    const owner = webSafeSkills(result);
+    assert.deepEqual(owner.roots, []);
+    assert.deepEqual(owner.skills.map((s) => s.name), ["merken", "intern"]);
+    assert.ok(!JSON.stringify(owner).includes("/Users/"));
+    assert.equal(owner.hint, "x");
+  });
+
+  it("Skills: Gäste sehen nur freigegebene", () => {
+    const guest = webSafeSkills(
+      { skills: [{ name: "a", customer: true, path: "/p/a" }, { name: "b", path: "/p/b" }] },
+      { guest: true },
+    );
+    assert.deepEqual(guest.skills, [{ name: "a", customer: true }]);
+  });
+
+  it("Skills: übersteht kaputte Eingaben", () => {
+    assert.deepEqual(webSafeSkills(null).skills, []);
+    assert.deepEqual(webSafeSkills({ skills: [null] }).skills, [{}]);
   });
 });

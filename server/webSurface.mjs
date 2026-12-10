@@ -412,3 +412,33 @@ export function serializeWebSessions(entries) {
   const tokens = Array.isArray(entries) ? entries : [];
   return `${JSON.stringify({ tokens }, null, 2)}\n`;
 }
+
+/**
+ * Arbeitsordner für eine Statusmeldung: auf Web-Sitzen leer. Der Ordnerpfad
+ * enthält den Benutzernamen des Host-Rechners und stand im Kopfzeilen-Tooltip
+ * von glyph-ui.com — auch für Gäste (Prüfung 2026-12-10).
+ */
+export function publicCwdForSeat(seat, cwd) {
+  const s = String(seat || "").trim().toLowerCase();
+  if (s === WEB_SEAT || s.startsWith(`${WEB_SEAT}:`)) return "";
+  return cwd || "";
+}
+
+/**
+ * Skill-Katalog für die Web-Fläche: ohne Wurzelordner und Dateipfade (der
+ * Client braucht beides nicht). Gäste sehen zusätzlich nur freigegebene
+ * Skills (`customer: true`).
+ */
+export function webSafeSkills(result, { guest = false } = {}) {
+  const skills = Array.isArray(result?.skills) ? result.skills : [];
+  return {
+    ...result,
+    roots: [],
+    skills: skills
+      .filter((s) => !guest || s?.customer === true)
+      .map((s) => {
+        const { path: _path, ...rest } = s || {};
+        return rest;
+      }),
+  };
+}

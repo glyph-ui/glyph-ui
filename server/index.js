@@ -67,6 +67,8 @@ import {
   serializeWebSessions,
   validateNewWebPassword,
   webClientKey,
+  publicCwdForSeat,
+  webSafeSkills,
   WEB_SESSION_TTL_S,
   sessionTtlS,
   WEB_SESSIONS_MAX,
@@ -1176,8 +1178,9 @@ app.get("/api/health", (req, res) => {
     ok: true,
     version: GLYPH_VERSION,
     build: GLYPH_BUILD,
-    host: HOST,
-    port: PORT,
+    // Interne Adresse nur für die Admin-Fläche.
+    host: web ? "" : HOST,
+    port: web ? null : PORT,
     connected: Boolean(b?.connected),
     reconnecting: Boolean(b?.starting),
     sessionId: b?.sessionId || null,
@@ -1440,17 +1443,9 @@ app.get("/api/skills", async (req, res) => {
      * geparst, aber nirgends durchgesetzt — Gäste sahen Betriebs-Skills inkl.
      * Home-Pfaden. Der Hauptzugang behält die volle Palette.
      */
-    if (isWebRequest(req) && webSessionRole(req) === "guest") {
-      result = {
-        ...result,
-        roots: [],
-        skills: result.skills
-          .filter((s) => s.customer === true)
-          .map((s) => {
-            const { path: _path, ...rest } = s;
-            return rest;
-          }),
-      };
+    if (isWebRequest(req)) {
+      // Keine lokalen Pfade auf der Web-Fläche, auch nicht für den Hauptzugang.
+      result = webSafeSkills(result, { guest: webSessionRole(req) === "guest" });
     }
     res.json(result);
   } catch (err) {
@@ -3040,7 +3035,7 @@ class GrokBridge {
       busy: this.busy || this.starting,
       cancelling: this.cancelling,
       reconnecting: this.starting,
-      cwd: WORK_CWD,
+      cwd: publicCwdForSeat(this.seat, WORK_CWD),
       agent: publicAgent(this.agentProfile()),
       ...extra,
     };

@@ -99,7 +99,7 @@ const COMMAND_LEGEND = [
       {
         cmd: "Search | Deep Search | Fork | Swarm",
         need: "empfohlen",
-        desc: "Search = Nachricht (Glyph sucht zuerst). Deep Search = Grok /deep-research (sonst ausgegraut). Fork = Session branchen. Swarm = °_Agent Planer+Suche+Synthese.",
+        desc: "Search = Nachricht (Glyph recherchiert im Web). Deep Search = Grok /deep-research (sonst ausgegraut). Fork = Session branchen. Swarm = °_Agent Planer+Suche+Synthese.",
       },
       {
         cmd: "Kette · verbunden / offline",
@@ -333,7 +333,7 @@ const SHORT_HANDBOOK = [
     title: "Schreiben & senden",
     rows: [
       ["Chat", "Normale Nachricht an Grok oder ^_Code"],
-      ["Search", "°_Agent: normale Frage — Glyph sucht zuerst (Wissen, Web), antwortet dann. Dieselbe Sende-Aktion wie Chat."],
+      ["Search", "°_Agent: normale Frage — Glyph recherchiert im Web und antwortet mit Quellen; eigene Unterlagen nur über Vault. Dieselbe Sende-Aktion wie Chat."],
       ["Vault", "°_Agent: Modus im Sendemenü, neben Search und Swarm. Wiki, TinyFish und Exa laufen immer. An = Arbeits-Vault beim Senden, Composer leer, Query in der Leiste. × bricht ab. Vault leer → KomNet, sonst DGUV. Search = allgemeine Suche, Internet, soziale Netze. Deep Search und Fork fehlen hier, sie gehören zu anderen Köpfen."],
       ["Treffer", "Arbeitsleiste über LVL, nicht im Chat. Start aus; nur angeklickte Arbeits-Vault-Treffer gehen in den Kontext. Web im Modus Vault: KomNet/DGUV."],
       ["Deep Search", "Grok: strukturierte Multi-Quellen-Recherche. Andere Köpfe ausgegraut."],

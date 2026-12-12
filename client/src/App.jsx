@@ -193,15 +193,17 @@ function formatMsgClock(at) {
 }
 
 /** Selbstdarstellung für glyph-ui.com — feste Festlegung, kein Modellaufruf. */
-const ABOUT_GLYPH = `**Glyph** ist dein Assistent – ein Kollege, der mitdenkt.
+const ABOUT_GLYPH = `**Glyph** ist dein Recherche-Assistent – ein Kollege, der erst nachschlägt und dann antwortet.
 
 **Was Glyph für dich tut**:
 
-- **Fachfragen beantworten** – auf Basis der Vault-Wissensbasis, nicht aus dem Bauch.
-- **Fundstellen liefern** – durchsucht Vorlagen, Notizen und PDFs im angebundenen Vault. Du fragst, Glyph zeigt dir, wo es steht.
-- **Wissen erweitern** – überführt neue Belege in die Wissensbasis.
+- **Fachfragen beantworten (Search)** – Glyph recherchiert im Internet und antwortet mit Quellenlinks. Deine Unterlagen sieht Glyph dabei nicht.
+- **Fundstellen liefern (Vault)** – durchsucht die freigegebene Wissenssammlung (PDFs, Word-Vorlagen, Notizen) und zeigt dir, wo es steht. Jede Fundstelle ist anklickbar.
+- **Große Aufgaben (Swarm)** – plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 
-Kurz gesagt: Du stellst die Frage, Glyph sucht, liest, prüft und antwortet. Kein typischer Chatbot, sondern ein Searchbot.`;
+**Gut zu wissen:** Glyph liest nur, es ändert und speichert nichts. Bitte keine Personen- oder Firmendaten eingeben.
+
+Kurz gesagt: kein typischer Chatbot, sondern ein Searchbot.`;
 
 /** Kurzhinweis zum Knopf „Im Vault suchen“ — feste Festlegung. */
 const VAULT_HINT_TEXT = `**Im Vault suchen** ist aktiv.
@@ -225,7 +227,7 @@ Faustregel: klein und schnell → Chat, in den Wissenssammlungen → Vault, gro�
 const SEND_MODES_HELP_AGENT = `Drei Arten, mit Glyph zu arbeiten:
 
 **Search** – die normale Frage.
-Glyph sucht zuerst in Wissensbasis und Web und antwortet dann.
+Glyph recherchiert im Internet und antwortet mit Quellenlinks. Deine Unterlagen sieht Glyph dabei nicht – dafür gibt es Vault.
 
 **Vault** – die Suche in deinen Wissenssammlungen.
 Glyph durchsucht Auditberichte, Vorlagen, Notizen und PDFs und zeigt die Fundstellen als Liste. Jede Fundstelle ist anklickbar, du landest direkt im Dokument. Und du kannst eine Fundstelle mit in die nächste Frage nehmen: dann bezieht Glyph die Antwort genau auf diese Stelle.
@@ -249,7 +251,7 @@ const COMPOSER_MODE_HELP = {
 /** Hint under the mode button. °_Agent's base mode is Search, same id as Chat. */
 function composerModeHint(action, agentId) {
   if ((!action || action === "chat") && isAgentHead(agentId)) {
-    return "Glyph sucht zuerst (Wissen, Web), antwortet dann";
+    return "Glyph recherchiert im Web, antwortet mit Quellen";
   }
   return COMPOSER_MODE_HELP[action] || COMPOSER_MODE_HELP.chat;
 }

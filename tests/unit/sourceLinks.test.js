@@ -87,6 +87,15 @@ describe("sourceLinks", () => {
     assert.equal(list[1].title, "andere.md");
   });
 
+  it("buildSourceList: zweimal gelesene Datei nur ein Knopf", () => {
+    const f = { path: "/V/Q/Gefährdungsbeurteilung.pdf", kind: "pdf" };
+    const list = buildSourceList({
+      files: [{ path: "/V/P/Belastung.pdf" }, f, { ...f }],
+      items: ["/V/Q/Gefährdungsbeurteilung.pdf", "/V/R/P06.pdf"],
+    });
+    assert.deepEqual(list.map((x) => x.title), ["Belastung.pdf", "Gefährdungsbeurteilung.pdf", "P06.pdf"]);
+  });
+
   it("buildSourceList: alle Treffer als Knopf, gelesene nicht doppelt", () => {
     // Retest 2026-12-12: „4 Quellen verwendet“, aber nur 2 Knöpfe.
     const read = ["/V/A/Unterweisungsmatrix.pdf", "/V/B/Pyrotechnik.pdf"];

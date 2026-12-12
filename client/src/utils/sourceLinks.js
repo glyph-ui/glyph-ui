@@ -161,11 +161,17 @@ export function buildSourceList(sources, limit = MAX_CHIPS) {
   const files = Array.isArray(sources?.files) ? sources.files : [];
   const items = Array.isArray(sources?.items) ? sources.items : [];
   const key = (p) => String(p || "").replace(/\\/g, "/").replace(/^\/+/, "");
-  const seen = new Set(files.map((f) => key(f?.path)));
+  const seen = new Set();
+  const read = files.filter((f) => {
+    const k = key(f?.path);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
   const extra = items
     .filter((p) => typeof p === "string" && p && !seen.has(key(p)) && (seen.add(key(p)), true))
     .map((p) => ({ path: p, title: String(p).split("/").pop(), kind: sourceKind({ path: p }) }));
-  const raw = [...files, ...extra];
+  const raw = [...read, ...extra];
   return raw
     .filter((f) => f && f.path)
     .slice(0, Math.max(0, limit))

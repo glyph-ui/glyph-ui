@@ -124,7 +124,7 @@ const COMMAND_LEGEND = [
       {
         cmd: "Mikrofon · Sprache",
         need: "optional",
-        desc: "Diktieren (Grok STT). Klick starten/stoppen → Text im Composer. Braucht XAI_API_KEY.",
+        desc: "Diktieren. Klick starten/stoppen → Text erscheint schon beim Sprechen (lokal, whisper.cpp) und wird beim Stopp fertig erkannt.",
       },
       {
         cmd: "Lautsprecher · Vorlesen",
@@ -349,7 +349,7 @@ const SHORT_HANDBOOK = [
     id: "voice",
     title: "Sprache (Mic & Vorlesen)",
     body: [
-      "**Mic** im Composer: Diktieren (STT). Klick → sprechen → Stop → Text im Feld.",
+      "**Mic** im Composer: Diktieren. Klick → sprechen (Text läuft grau mit) → Stop → fertiger Text im Feld, nichts wird automatisch gesendet.",
       "Dropdown daneben: TTS-Stimme (Eve, Ara, Rex, …).",
       "Lautsprecher an **fertigen** Grok-Antworten: vorlesen / stoppen.",
       "Braucht oft `XAI_API_KEY` (xAI Console). Fallback: Token nach `grok login`.",

@@ -151,6 +151,7 @@ import { getWikiRoot } from "./wiki-archive.js";
 import {
   listVoices,
   speechToText,
+  speechToTextLocal,
   textToSpeech,
   voiceStatus,
   clearApiKeyCache,
@@ -2594,6 +2595,7 @@ app.post(
         mimeType = "audio/webm",
         language,
         filename,
+        interim = false,
       } = req.body || {};
       if (!audioBase64 || typeof audioBase64 !== "string") {
         res.status(400).json({ error: "audioBase64 fehlt" });
@@ -2608,7 +2610,10 @@ app.post(
         res.status(413).json({ error: "Audio zu groß (max ~25 MB)" });
         return;
       }
-      const result = await speechToText(buffer, {
+      // Live-Zwischenstand beim Diktieren: nur lokal (whisper.cpp), nie Cloud —
+      // sonst wäre jede Runde (alle ~1,5 s) ein bezahlter Aufruf.
+      const stt = interim === true ? speechToTextLocal : speechToText;
+      const result = await stt(buffer, {
         mimeType: String(mimeType || "audio/webm"),
         language: language ? String(language) : undefined,
         filename: filename ? String(filename) : undefined,

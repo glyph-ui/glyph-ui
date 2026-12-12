@@ -63,4 +63,25 @@ function speakWithBrowser(text, onEnd) {
   }
 }
 
-export { pickRecorderMime, textForSpeech, speakWithBrowser };
+/** Live-Diktat: alle so viele ms einen Zwischenstand holen (nur lokal, whisper.cpp). */
+const DICTATION_INTERIM_MS = 1500;
+/** Unter dieser Größe (≈ 0,5 s Opus) lohnt kein Zwischenstand. */
+const DICTATION_INTERIM_MIN_BYTES = 4000;
+
+/** Diktat an den Text vor der Aufnahme anhängen (ein Leerzeichen dazwischen). */
+function joinDictation(base, text) {
+  const t = String(text || "").trim();
+  const b = String(base || "").trimEnd();
+  if (!t) return String(base || "");
+  if (!b) return t;
+  return `${b} ${t}`;
+}
+
+export {
+  pickRecorderMime,
+  textForSpeech,
+  speakWithBrowser,
+  joinDictation,
+  DICTATION_INTERIM_MS,
+  DICTATION_INTERIM_MIN_BYTES,
+};

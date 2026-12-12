@@ -382,6 +382,38 @@ export async function speechToText(audioBuffer, opts = {}) {
 }
 
 /**
+ * Typische whisper-Phantomsätze bei Stille oder Rauschen (Trainingsdaten aus
+ * Untertiteln). Nur ganze Segmente, die nur daraus bestehen, fallen weg.
+ */
+const WHISPER_PHANTOM = [
+  /^untertitel(ung)?\b/i,
+  /amara\.org/i,
+  /^(vielen )?dank (für|fürs|für's) (ihre aufmerksamkeit|das zuschauen|zuschauen|zuhören)[.!]?$/i,
+  /^copyright\b/i,
+  /^(swr|wdr|ndr|zdf|ard)( \d{4})?[.!]?$/i,
+  /^bis zum nächsten mal[.!]?$/i,
+  /^\*[^*]+\*$/,
+  /^\([^)]*\)$/,
+];
+
+/** whisper-Ausgabe → Text: Log-/Klammerzeilen und Phantomsätze entfernen. */
+export function cleanWhisperText(stdout) {
+  return String(stdout || "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("[") && !/whisper_|system_info|load_|_/i.test(l))
+    .map((l) => l.replace(/\[[^\]]*]/g, "").trim())
+    .filter((l) => l && !WHISPER_PHANTOM.some((re) => re.test(l)))
+    .join(" ")
+    .trim();
+}
+
+/** Nur lokal (whisper.cpp) — für Live-Zwischenstände beim Diktieren, nie Cloud. */
+export async function speechToTextLocal(audioBuffer, opts = {}) {
+  return speechToTextWhisper(audioBuffer, opts);
+}
+
+/**
  * whisper.cpp lokal: Audio → 16 kHz WAV → Transkript. Kein Key, kein Cloud.
  * @param {Buffer} audioBuffer
  * @param {{ language?: string, mimeType?: string }} opts
@@ -431,12 +463,7 @@ async function speechToTextWhisper(audioBuffer, opts = {}) {
       );
     });
     // stdout enthält Transkript + vielleicht Logs; Textzeilen ohne []-Präfix sammeln.
-    const text = out
-      .split("\n")
-      .filter((l) => !l.startsWith("[") && !/whisper_|system_info|load_|_/i.test(l))
-      .join(" ")
-      .replace(/\[[^\]]*]/g, "")
-      .trim();
+    const text = cleanWhisperText(out);
     return { text, language, duration: null, words: [], provider: "whisper-local" };
   } finally {
     for (const f of [src, wav]) {

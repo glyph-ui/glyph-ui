@@ -11944,3 +11944,13 @@ mark.source-mark--on {
     font-size: 0.72rem;
   }
 }
+
+/* Live-Diktat: Zwischenstand leicht ausgegraut, bis die Endfassung steht. */
+.composer.composer--grok
+  .composer-input-wrap.composer-input-wrap--dictating:not(.composer-input-wrap--slash-hl)
+  textarea.composer-textarea--overlay,
+.composer-input-wrap--dictating .composer-highlight {
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+  transition: color 0.2s ease, -webkit-text-fill-color 0.2s ease;
+}

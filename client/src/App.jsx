@@ -144,7 +144,14 @@ import {
   vaultFindHttpError,
 } from "./utils/vaultSearch.js";
 import { LageFallback } from "./components/LageFallback.jsx";
-import { pickRecorderMime, textForSpeech, speakWithBrowser } from "./utils/voice.js";
+import {
+  pickRecorderMime,
+  textForSpeech,
+  speakWithBrowser,
+  joinDictation,
+  DICTATION_INTERIM_MS,
+  DICTATION_INTERIM_MIN_BYTES,
+} from "./utils/voice.js";
 import {
   GLYPH_BUILD,
   GLYPH_BUILD_LABEL,
@@ -394,6 +401,9 @@ function AppInner() {
     setTranscriptRevealed(0);
   }, [sessionId]);
   const [input, setInput] = useState("");
+  const inputRef = useRef("");
+  inputRef.current = input;
+  const resizeComposerRef = useRef(null);
   const [error, setError] = useState("");
   /** Ready attachments for the next send (after POST /api/attachments). */
   const [pendingAttachments, setPendingAttachments] = useState([]);
@@ -695,6 +705,14 @@ function AppInner() {
   const mediaRecorderRef = useRef(null);
   const mediaStreamRef = useRef(null);
   const audioChunksRef = useRef([]);
+  // Live-Diktat: Text vor der Aufnahme, Zwischenstand-Takt und -Zustand.
+  const dictationBaseRef = useRef(null);
+  const interimTimerRef = useRef(null);
+  const interimBusyRef = useRef(false);
+  const interimSeqRef = useRef(0);
+  const interimLastSizeRef = useRef(0);
+  const interimOffRef = useRef(false);
+  const [interimShown, setInterimShown] = useState(false);
   const ttsAudioRef = useRef(null);
   const ttsUrlRef = useRef(null);
 
@@ -1006,10 +1024,67 @@ function AppInner() {
     });
   }, []);
 
+  const stopInterim = useCallback(() => {
+    if (interimTimerRef.current) clearInterval(interimTimerRef.current);
+    interimTimerRef.current = null;
+    // Antworten, die nach dem Stopp eintreffen, verwerfen.
+    interimSeqRef.current += 1;
+    interimLastSizeRef.current = 0;
+  }, []);
+
+  useEffect(() => () => {
+    if (interimTimerRef.current) clearInterval(interimTimerRef.current);
+  }, []);
+
+  /** Zwischenstand während der Aufnahme: nur lokal (interim:true), nie Cloud. */
+  const sendInterim = useCallback(
+    async (seq, type) => {
+      if (interimBusyRef.current || interimOffRef.current) return;
+      const chunks = audioChunksRef.current;
+      if (!chunks.length) return;
+      const blob = new Blob(chunks, { type });
+      if (blob.size < DICTATION_INTERIM_MIN_BYTES) return;
+      if (blob.size === interimLastSizeRef.current) return;
+      interimBusyRef.current = true;
+      interimLastSizeRef.current = blob.size;
+      try {
+        const audioBase64 = await blobToBase64(blob);
+        const res = await fetch("/api/stt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            audioBase64,
+            mimeType: type,
+            language: sttLanguage,
+            interim: true,
+          }),
+        });
+        const j = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          // whisper.cpp fehlt → keine Zwischenstände mehr versuchen.
+          if (res.status === 503) interimOffRef.current = true;
+          return;
+        }
+        if (seq !== interimSeqRef.current) return;
+        const text = String(j.text || "").trim();
+        if (!text) return;
+        setInput(joinDictation(dictationBaseRef.current ?? "", text));
+        setInterimShown(true);
+        requestAnimationFrame(() => resizeComposerRef.current?.());
+      } catch {
+        /* Zwischenstand ist optional — Endfassung kommt beim Stopp */
+      } finally {
+        interimBusyRef.current = false;
+      }
+    },
+    [blobToBase64, sttLanguage],
+  );
+
   const finishRecording = useCallback(
     async (blob, mimeType) => {
       setSttBusy(true);
       setError("");
+      const base = dictationBaseRef.current;
       try {
         const audioBase64 = await blobToBase64(blob);
         const res = await fetch("/api/stt", {
@@ -1027,25 +1102,27 @@ function AppInner() {
         }
         const text = String(j.text || "").trim();
         if (!text) {
+          if (base != null) setInput(base);
           setError("Keine Sprache erkannt.");
           return;
         }
-        setInput((prev) => {
-          const base = prev.trimEnd();
-          if (!base) return text;
-          const needSpace = !/[\s\n]$/.test(base);
-          return `${base}${needSpace ? " " : ""}${text}`;
-        });
+        if (base != null) setInput(joinDictation(base, text));
+        else setInput((prev) => joinDictation(prev, text));
       } catch (err) {
+        // Zwischenstand (falls da) bleibt im Feld stehen.
         setError(err instanceof Error ? err.message : String(err));
       } finally {
+        dictationBaseRef.current = null;
+        setInterimShown(false);
         setSttBusy(false);
+        requestAnimationFrame(() => resizeComposerRef.current?.());
       }
     },
     [blobToBase64, sttLanguage],
   );
 
   const stopRecording = useCallback(() => {
+    stopInterim();
     const rec = mediaRecorderRef.current;
     if (rec && rec.state !== "inactive") {
       try {
@@ -1055,7 +1132,7 @@ function AppInner() {
       }
     }
     setRecording(false);
-  }, []);
+  }, [stopInterim]);
 
   const startRecording = useCallback(async () => {
     if (sttBusy || recording) return;
@@ -1083,6 +1160,9 @@ function AppInner() {
         if (e.data && e.data.size > 0) audioChunksRef.current.push(e.data);
       };
       rec.onerror = () => {
+        stopInterim();
+        dictationBaseRef.current = null;
+        setInterimShown(false);
         setError("Aufnahme-Fehler.");
         setRecording(false);
         stream.getTracks().forEach((t) => t.stop());
@@ -1095,12 +1175,22 @@ function AppInner() {
         const blob = new Blob(audioChunksRef.current, { type });
         audioChunksRef.current = [];
         if (blob.size < 200) {
+          if (dictationBaseRef.current != null) setInput(dictationBaseRef.current);
+          dictationBaseRef.current = null;
+          setInterimShown(false);
           setError("Aufnahme zu kurz — bitte länger sprechen.");
           return;
         }
         void finishRecording(blob, type);
       };
       rec.start(200);
+      dictationBaseRef.current = inputRef.current;
+      interimLastSizeRef.current = 0;
+      const seq = ++interimSeqRef.current;
+      const type = rec.mimeType || mime || "audio/webm";
+      interimTimerRef.current = setInterval(() => {
+        void sendInterim(seq, type);
+      }, DICTATION_INTERIM_MS);
       setRecording(true);
     } catch (err) {
       const name = err && typeof err === "object" ? err.name : "";
@@ -1113,7 +1203,7 @@ function AppInner() {
       }
       setRecording(false);
     }
-  }, [finishRecording, recording, sttBusy]);
+  }, [finishRecording, recording, sendInterim, stopInterim, sttBusy]);
 
   const toggleRecording = useCallback(() => {
     if (recording) stopRecording();
@@ -3687,6 +3777,7 @@ function AppInner() {
 
     if (mirror) applyComposerMirrorMetrics(ta, mirror);
   }, []);
+  resizeComposerRef.current = resizeComposer;
 
   useLayoutEffect(() => {
     resizeComposer();
@@ -4980,6 +5071,8 @@ function AppInner() {
               </button>
               <div
                 className={`composer-input-wrap${
+                  interimShown ? " composer-input-wrap--dictating" : ""
+                }${
                   composerSlashHl ? " composer-input-wrap--slash-hl" : ""
                 }`}
               >
@@ -5014,6 +5107,7 @@ function AppInner() {
                   ref={composerRef}
                   className="composer-textarea--overlay"
                   value={input}
+                  readOnly={recording || sttBusy}
                   rows={1}
                   onChange={(e) => {
                     const v = e.target.value;

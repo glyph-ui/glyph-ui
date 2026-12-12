@@ -79,11 +79,25 @@ describe("sourceLinks", () => {
     assert.equal(sourceRelPath({ path: "/HSEQ Sync/Themen/PSA.md" }), "Themen/PSA.md");
   });
 
-  it("buildSourceList: strukturierte files zuerst", () => {
+  it("buildSourceList: strukturierte files zuerst, dann übrige Treffer", () => {
     const list = buildSourceList({ files: [PDF], items: ["/andere.md"] });
-    assert.equal(list.length, 1);
+    assert.equal(list.length, 2);
     assert.equal(list[0].kind, "pdf");
     assert.equal(list[0].title, "Scheel_Sicherheitsschränke.pdf");
+    assert.equal(list[1].title, "andere.md");
+  });
+
+  it("buildSourceList: alle Treffer als Knopf, gelesene nicht doppelt", () => {
+    // Retest 2026-12-12: „4 Quellen verwendet“, aber nur 2 Knöpfe.
+    const read = ["/V/A/Unterweisungsmatrix.pdf", "/V/B/Pyrotechnik.pdf"];
+    const list = buildSourceList({
+      files: read.map((path) => ({ path, kind: "pdf" })),
+      items: [...read, "/V/C/Kataster.pdf", "V/D/ADR_2019.pdf", "/V/A/Unterweisungsmatrix.pdf"],
+    });
+    assert.deepEqual(
+      list.map((f) => f.title),
+      ["Unterweisungsmatrix.pdf", "Pyrotechnik.pdf", "Kataster.pdf", "ADR_2019.pdf"],
+    );
   });
 
   it("buildSourceList: Fallback auf items (alte Antworten)", () => {

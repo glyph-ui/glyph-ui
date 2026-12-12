@@ -152,15 +152,20 @@ export function sourceRelPath(file) {
 }
 
 /**
- * Trefferliste für die Chips: bevorzugt strukturierte `files`, sonst `items`.
+ * Trefferliste für die Chips: erst die strukturierten `files` (gelesene Dateien),
+ * dann die übrigen `items` (Treffer). Früher verdrängten `files` die `items`:
+ * „4 Quellen verwendet“, aber nur 2 Knöpfe (Retest 2026-12-12).
  * @returns {Array<{path: string, title: string, kind: string, full_text?: boolean}>}
  */
 export function buildSourceList(sources, limit = MAX_CHIPS) {
   const files = Array.isArray(sources?.files) ? sources.files : [];
   const items = Array.isArray(sources?.items) ? sources.items : [];
-  const raw = files.length
-    ? files
-    : items.map((p) => ({ path: p, title: String(p).split("/").pop(), kind: sourceKind({ path: p }) }));
+  const key = (p) => String(p || "").replace(/\\/g, "/").replace(/^\/+/, "");
+  const seen = new Set(files.map((f) => key(f?.path)));
+  const extra = items
+    .filter((p) => typeof p === "string" && p && !seen.has(key(p)) && (seen.add(key(p)), true))
+    .map((p) => ({ path: p, title: String(p).split("/").pop(), kind: sourceKind({ path: p }) }));
+  const raw = [...files, ...extra];
   return raw
     .filter((f) => f && f.path)
     .slice(0, Math.max(0, limit))

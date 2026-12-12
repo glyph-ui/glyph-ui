@@ -2430,7 +2430,7 @@ function AppInner() {
     }
     if (action === "swarm" && agent?.id && !canSwarm(agent.id)) {
       setError(
-        "Swarm ist mit diesem Profil nicht verfügbar — bitte zu °_Agent oder ^_tick wechseln.",
+        "Swarm ist mit diesem Profil nicht verfügbar — bitte zu °_Agent wechseln.",
       );
       return;
     }

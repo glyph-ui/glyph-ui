@@ -1,5 +1,6 @@
 /**
- * Graph layout: Glyph stays the tablet. Grok / Agent / Code flow into it.
+ * Graph layout: Glyph stays the tablet. Grok / Agent flow into it.
+ * ^_tick (Kopf „code“) ist entfernt (2026-12-12); Code-Roots erscheinen nicht mehr.
  * Vaults and Roots never enter the hub.
  * Copyright (c) 2026 Alexander Hubert
  * SPDX-License-Identifier: MIT
@@ -15,12 +16,11 @@ export const RING_PULL = 52;
 export const FRAME_PAD = 80;
 /** Tighter crop on the phone so the constellation, not the pad, fills the canvas. */
 export const PHONE_PAD = 48;
-export const HEAD_IDS = ["grok", "agent", "code"];
+export const HEAD_IDS = ["grok", "agent"];
 
-/** UI profile id (`grok` / `glyph-agent` / `_tick`) → graph head id. */
+/** UI profile id (`grok` / `glyph-agent`) → graph head id. */
 export function profileHeadId(profileId) {
   const id = String(profileId || "");
-  if (id === "_tick" || id === "tick" || id === "_code" || id === "code") return "code";
   if (id === "glyph-agent" || id === "agent") return "agent";
   if (id === "grok") return "grok";
   return "";
@@ -261,14 +261,6 @@ function baseNodes({
     face: "agent",
     ...(compact ? compactHeadPoint("agent") : onRing(RING_HEAD, 180)),
   };
-  const code = {
-    id: "code",
-    kind: "profile",
-    label: "^_tick",
-    cluster: "code",
-    face: "code",
-    ...(compact ? compactHeadPoint("code") : onRing(RING_HEAD, 0)),
-  };
   const hub = {
     id: "hub",
     kind: "hub",
@@ -277,7 +269,7 @@ function baseNodes({
     x: LAGE_CX,
     y: LAGE_CY,
   };
-  const nodes = [hub, grok, agent, code];
+  const nodes = [hub, grok, agent];
   const edges = [
     {
       from: "hub",
@@ -293,16 +285,9 @@ function baseNodes({
       weight: 1.4,
       stones: stoneCount(hub, agent),
     },
-    {
-      from: "hub",
-      to: "code",
-      via: "profile",
-      weight: 1.4,
-      stones: stoneCount(hub, code),
-    },
   ];
 
-  const byHead = { grok, agent, code };
+  const byHead = { grok, agent };
 
   function addFolder(src, kind, pt) {
     const binds = bindsOf(src, kind);

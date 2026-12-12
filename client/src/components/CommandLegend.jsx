@@ -99,7 +99,7 @@ const COMMAND_LEGEND = [
       {
         cmd: "Search | Deep Search | Fork | Swarm",
         need: "empfohlen",
-        desc: "Search = Nachricht (Glyph sucht zuerst). Deep Search = Grok /deep-research (sonst ausgegraut). Fork = Session branchen. Swarm = °_Agent/^_tick Planer+Suche+Synthese.",
+        desc: "Search = Nachricht (Glyph sucht zuerst). Deep Search = Grok /deep-research (sonst ausgegraut). Fork = Session branchen. Swarm = °_Agent Planer+Suche+Synthese.",
       },
       {
         cmd: "Kette · verbunden / offline",
@@ -263,7 +263,7 @@ const SHORT_HANDBOOK = [
     title: "Was Glyph ist",
     body: [
       "**Glyph ist keine KI** — nur eine Browser-Hülle für Agenten (ACP).",
-      "Du bringst Grok Build / ^_tick / °_Agent mit; Glyph zeigt Chat, Tools und Status.",
+      "Du bringst Grok Build / °_Agent mit; Glyph zeigt Chat, Tools und Status.",
       "Für Leute, die lokal arbeiten und wissen, was sie tun (z. B. Mac Mini).",
     ],
   },
@@ -294,9 +294,8 @@ const SHORT_HANDBOOK = [
     body: [
       "**Graph** (Leiste): folgt Theme (Dunkel pechschwarz / Hell Papier). Köpfe um Glyph; Vaults/Roots als Punkte. Klick → Legende.",
       "**Grok Build:** OAuth im Terminal (`grok login`). Glyph speichert keinen OAuth-Token — nur Status.",
-      "**^_tick / °_Agent:** Header-Pille oder Graph-Kopf → Blatt Anbindung: Zeilen Direct / Router (live/cut · Host), Bearbeiten öffnet Host+Key. Modelle darunter. Ohne Slash = Direct (`deepseek-v4-flash-vision-exp`), mit Slash = Router (OpenRouter `deepseek/…` oder Orca `z-ai/…`). Router-Host: `https://openrouter.ai/api/v1` oder `https://api.orcarouter.ai/v1`.",
+      "**°_Agent:** Header-Pille oder Graph-Kopf → Blatt Anbindung: Zeilen Direct / Router (live/cut · Host), Bearbeiten öffnet Host+Key. Modelle darunter. Ohne Slash = Direct (`deepseek-v4-flash-vision-exp`), mit Slash = Router (OpenRouter `deepseek/…` oder Orca `z-ai/…`). Router-Host: `https://openrouter.ai/api/v1` oder `https://api.orcarouter.ai/v1`.",
       "**Vaults (Kabelsalat):** Obsidian an °_Agent — Pfad / Name / `obsidian://` · r · r+w · 🔒 · Kabel an/ab. SoT: `~/.glyph/vaults.json`.",
-      "**Workspaces (Kabelsalat):** Code-Roots an ^_tick — Pfad · r · r+w · 🔒. `r+w` = beschreibbar, nicht Auto-Write. SoT: `~/.glyph/workspaces.json`.",
       "**An/Ab** = Kabel durchtrennen, Eintrag bleibt.",
       "**Voice:** optional `XAI_API_KEY` (console.x.ai).",
       "Gespeichert lokal: `~/.glyph-ui/bindings.json` (nie committen).",
@@ -339,7 +338,7 @@ const SHORT_HANDBOOK = [
       ["Treffer", "Arbeitsleiste über LVL, nicht im Chat. Start aus; nur angeklickte Arbeits-Vault-Treffer gehen in den Kontext. Web im Modus Vault: KomNet/DGUV."],
       ["Deep Search", "Grok: strukturierte Multi-Quellen-Recherche. Andere Köpfe ausgegraut."],
       ["Fork", "Session branchen; Text = optionale Directive"],
-      ["Swarm", "°_Agent / ^_tick: Planer, Suche, Synthese. Grok ausgegraut."],
+      ["Swarm", "°_Agent: Planer, Suche, Synthese. Grok ausgegraut."],
       ["↑", "Leerer Composer: Prompt-History"],
       ["Rewind", "Esc Esc · /rewind · ↺ an der Nutzer-Nachricht. Dateien bleiben."],
       ["Enter", "Desk: senden · Handy: Tastatur = Zeile, Senden-Knopf (erster Tap)"],
@@ -403,16 +402,6 @@ const SHORT_HANDBOOK = [
       "**Aktivität:** Kalender → Tag → Sessions.",
       "**Neues Thema:** Stift (/new, Disk bleibt) oder Fork (Abzweig mit Verlauf).",
       "**Aufgabe übergeben:** Kette an der Antwort → Beleg hängt (Meldung + Antwort). **Was ist zu tun** = Korrektur. **Übernehmen** in den Composer, kein Auto-Kopfwechsel.",
-    ],
-  },
-  {
-    id: "grant",
-    title: "Freigabe (^_tick)",
-    body: [
-      "`r+w` heißt Workspace beschreibbar — nicht dauerhaft schreiben ohne Nachfrage.",
-      "Dialog: **Einmal** · **Für Auftrag** · **Für Task**. Kein „immer“, kein „Für diese Session“. Elevated Shell nur Einmal/Ablehnen.",
-      "**Aktiver Task** in der Arbeitsleiste: Name, Pfade, Restzeit, **Widerrufen**. Preview: `?grant=demo` · `?task=demo` · `?handoff=demo`.",
-      "Tool-Karte: *Warum erlaubt?* — einmal, Auftrag oder Task-Name.",
     ],
   },
   {

@@ -24,12 +24,13 @@ import {
 } from "../../client/src/utils/lageLayout.js";
 
 describe("layoutLage", () => {
-  it("places Glyph + three profiles, no API plugs", () => {
+  it("places Glyph + two profiles, no ^_tick, no API plugs", () => {
     const { nodes, edges } = layoutLage({});
     const ids = nodes.map((n) => n.id);
-    for (const id of ["hub", "grok", "agent", "code"]) {
+    for (const id of ["hub", "grok", "agent"]) {
       assert.ok(ids.includes(id), id);
     }
+    assert.ok(!ids.includes("code"));
     assert.ok(!ids.includes("plug-direct"));
     assert.ok(edges.some((e) => e.from === "hub" && e.to === "grok"));
     assert.equal(nodes.find((n) => n.id === "grok").label, "Grok Build");
@@ -58,7 +59,7 @@ describe("layoutLage", () => {
     }
   });
 
-  it("puts Grok above, Agent left, Code right; tablets on the walls", () => {
+  it("puts Grok above, Agent left; tablets on the walls", () => {
     const { nodes } = layoutLage({
       vaults: [
         { id: "a", name: "A" },
@@ -73,10 +74,8 @@ describe("layoutLage", () => {
     const hub = nodes.find((n) => n.id === "hub");
     const grok = nodes.find((n) => n.id === "grok");
     const agent = nodes.find((n) => n.id === "agent");
-    const code = nodes.find((n) => n.id === "code");
     assert.ok(grok.y < hub.y);
     assert.ok(agent.x < hub.x);
-    assert.ok(code.x > hub.x);
     const vs = nodes.filter((n) => n.kind === "vault");
     const ws = nodes.filter((n) => n.kind === "workspace");
     for (const n of vs) assert.ok(n.x < hub.x, n.id);
@@ -243,18 +242,16 @@ describe("layoutLage", () => {
     });
     const hub = nodes.find((n) => n.id === "hub");
     const agent = nodes.find((n) => n.id === "agent");
-    const code = nodes.find((n) => n.id === "code");
     for (const n of nodes.filter((v) => v.kind === "vault")) {
       assert.ok(n.x < hub.x, n.id);
       assert.ok(ringOf(n) > ringOf(agent) - 2, n.id);
     }
     for (const n of nodes.filter((v) => v.kind === "workspace")) {
       assert.ok(n.x > hub.x, n.id);
-      assert.ok(ringOf(n) > ringOf(code) - 2, n.id);
     }
   });
 
-  it("talks: Agent only vaults, Code to Agent", () => {
+  it("talks: Agent only vaults", () => {
     const args = {
       vaults: [{ id: "peniel", name: "Peniel" }],
       workspaces: [{ id: "glyph-ui", name: "glyph-ui" }],
@@ -262,11 +259,6 @@ describe("layoutLage", () => {
     const agent = layoutLage({ ...args, focus: "agent" });
     assert.ok(
       agent.edges.every((e) => e.from.includes("vault:") || e.to.includes("vault:")),
-    );
-    const code = layoutLage({ ...args, focus: "code" });
-    assert.ok(code.edges.some((e) => e.from === "hub" && e.to === "agent"));
-    assert.ok(
-      code.edges.some((e) => String(e.from).startsWith("ws:") || String(e.to).startsWith("ws:")),
     );
   });
 });
@@ -295,8 +287,8 @@ describe("profileHeadId", () => {
     assert.equal(profileHeadId("grok"), "grok");
     assert.equal(profileHeadId("glyph-agent"), "agent");
     assert.equal(profileHeadId("agent"), "agent");
-    assert.equal(profileHeadId("_code"), "code");
-    assert.equal(profileHeadId("code"), "code");
+    assert.equal(profileHeadId("_code"), "");
+    assert.equal(profileHeadId("_tick"), "");
     assert.equal(profileHeadId(""), "");
   });
 });
@@ -368,13 +360,13 @@ describe("hairlinePath", () => {
 });
 
 describe("bindsOf", () => {
-  it("defaults vault to agent, workspace to code", () => {
+  it("defaults vault to agent; no ^_tick head any more", () => {
     const v = bindsOf({ mode: "r" }, "vault");
     assert.equal(v.agent, "r");
     assert.equal(v.grok, "rw");
-    assert.equal(v.code, "unbound");
+    assert.equal(v.code, undefined);
     const w = bindsOf({ mode: "rw" }, "workspace");
-    assert.equal(w.code, "rw");
+    assert.equal(w.code, undefined);
     assert.equal(w.agent, "unbound");
     assert.equal(w.grok, "rw");
   });

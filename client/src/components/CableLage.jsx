@@ -141,9 +141,6 @@ export function CableLage({
     if (focus === "vaults" || focus === "agent") {
       setCluster("agent");
       setSelectedId("hub");
-    } else if (focus === "workspaces" || focus === "code") {
-      setCluster("code");
-      setSelectedId("hub");
     } else if (focus === "grok") {
       setCluster("grok");
       setSelectedId("hub");
@@ -168,7 +165,8 @@ export function CableLage({
     return () => mq.removeEventListener("change", on);
   }, []);
 
-  const folderCount = vaults.items.length + workspaces.items.length;
+  // Code-Roots (Kabelsalat) gehörten zu ^_tick — seit 2026-12-12 nicht mehr im Graph.
+  const folderCount = vaults.items.length;
   const shownVaults = useMemo(
     () =>
       filterBindItems(vaults.items, {
@@ -178,15 +176,7 @@ export function CableLage({
       }),
     [vaults.items, folderQuery, connectedOnly],
   );
-  const shownWorkspaces = useMemo(
-    () =>
-      filterBindItems(workspaces.items, {
-        query: folderQuery,
-        connectedOnly,
-        kind: "workspace",
-      }),
-    [workspaces.items, folderQuery, connectedOnly],
-  );
+  const shownWorkspaces = useMemo(() => [], []);
 
   const targetGraph = useMemo(
     () =>

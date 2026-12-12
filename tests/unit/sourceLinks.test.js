@@ -10,6 +10,8 @@ import {
   buildSourceList,
   buildWebList,
   cleanFileTitle,
+  fileStand,
+  sourceLegend,
   classifyLink,
   linkifyAnswer,
   linkifyVaultPaths,
@@ -492,5 +494,32 @@ describe("Quellen-Disziplin (Testbericht 2026-12-12)", () => {
     });
     assert.equal(list[0].stand, 2022);
     assert.equal(list[0].quelle, "amtlich");
+  });
+});
+
+describe("Retest 2026-12-12: Stand und Trefferart der Vault-Knöpfe", () => {
+  it("fileStand liest Jahr und Monat aus dem Dateinamen", () => {
+    assert.equal(fileStand("/V/A/2022-02 Erfassung Checkliste.pdf"), "2022-02");
+    assert.equal(fileStand("/V/A/Erfassung Checkliste.pdf"), "");
+    assert.equal(fileStand("/V/A/DGUV Information_205-003.pdf"), "");
+    assert.equal(fileStand("/V/A/Bericht_2020.pdf"), "2020");
+  });
+
+  it("buildSourceList setzt den Stand aus dem Namen", () => {
+    const list = buildSourceList({
+      files: [
+        { path: "/V/A/2022-02 Erfassung Checkliste.pdf", treffer: "name" },
+        { path: "/V/A/Erfassung Checkliste.pdf", full_text: true, treffer: "gelesen" },
+      ],
+    });
+    assert.equal(list[0].stand, "2022-02");
+    assert.equal(list[1].stand, undefined);
+    assert.equal(list[0].treffer, "name");
+  });
+
+  it("sourceLegend erklärt nur vorkommende Marken", () => {
+    assert.equal(sourceLegend([{ full_text: true }]), "✓ vollständig gelesen");
+    assert.match(sourceLegend([{ treffer: "name" }, { full_text: true }]), /✓ vollständig gelesen · Name = /);
+    assert.equal(sourceLegend([{ treffer: "auszug" }]), "");
   });
 });

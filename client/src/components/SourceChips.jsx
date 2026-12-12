@@ -7,7 +7,7 @@
  *
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
-import { buildSourceList, buildWebList, sourceKindLabel } from "../utils/sourceLinks.js";
+import { buildSourceList, buildWebList, sourceKindLabel, sourceLegend } from "../utils/sourceLinks.js";
 import { openVaultSource } from "../utils/sourceOpen.js";
 
 function SourceChips({ sources, web, onOpen }) {
@@ -26,17 +26,22 @@ function SourceChips({ sources, web, onOpen }) {
       type="button"
       className="source-chip"
       title={`${f.path} — öffnen${f.full_text ? " · vollständig gelesen" : ""}${
-        f.error ? ` · ${f.error}` : ""
-      }`}
+        f.treffer === "name" ? " · nur Dateiname gefunden" : ""
+      }${f.stand ? ` · Stand ${f.stand}` : ""}${f.error ? ` · ${f.error}` : ""}`}
       onClick={() => openFile(f)}
     >
       <span className={`source-chip-kind source-chip-kind--${f.kind}`} aria-hidden="true">
         {sourceKindLabel(f.kind)}
       </span>
       <span className="source-chip-name">{f.title}</span>
+      {f.stand ? <span className="source-chip-stand">{f.stand}</span> : null}
       {f.full_text ? (
         <span className="source-chip-full" title="vollständig gelesen">
           ✓
+        </span>
+      ) : f.treffer === "name" ? (
+        <span className="source-chip-full" title="nur Dateiname gefunden">
+          Name
         </span>
       ) : null}
     </button>
@@ -60,11 +65,16 @@ function SourceChips({ sources, web, onOpen }) {
     </button>
   ));
 
+  const legend = sourceLegend(list);
+
   return (
-    <div className="source-chips" role="group" aria-label="Quellen" data-testid="source-chips">
-      {vaultChips}
-      {webChips}
-    </div>
+    <>
+      <div className="source-chips" role="group" aria-label="Quellen" data-testid="source-chips">
+        {vaultChips}
+        {webChips}
+      </div>
+      {legend ? <p className="source-chips-legend">{legend}</p> : null}
+    </>
   );
 }
 

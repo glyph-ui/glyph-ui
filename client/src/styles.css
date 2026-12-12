@@ -11961,3 +11961,10 @@ mark.source-mark--on {
   font-size: 10px;
   color: var(--muted);
 }
+
+/* Zeichenerklärung unter den Quellen-Knöpfen (✓, Name). */
+.source-chips-legend {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}

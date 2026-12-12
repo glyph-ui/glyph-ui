@@ -191,7 +191,32 @@ export function buildSourceList(sources, limit = MAX_VAULT_CHIPS) {
   return raw
     .filter((f) => f && f.path)
     .slice(0, Math.max(0, limit))
-    .map((f) => ({ ...f, title: sourceTitle(f), kind: sourceKind(f) }));
+    .map((f) => {
+      const stand = f.stand || fileStand(f.path);
+      return { ...f, title: sourceTitle(f), kind: sourceKind(f), ...(stand ? { stand } : {}) };
+    });
+}
+
+/**
+ * Stand aus dem Dateinamen („2022-02 Erfassung Checkliste …“ → „2022-02“).
+ * Zwei fast gleichnamige Fassungen im Vault sind so am Knopf unterscheidbar
+ * (Retest 2026-12-12, Punkt 2). Leer, wenn der Name kein Jahr trägt.
+ */
+export function fileStand(path) {
+  const name = String(path || "").split("/").pop() || "";
+  const m = name.match(/(?:^|[\s_(-])((?:19[89]|20[0-4])\d)(?:[-_.](0[1-9]|1[0-2]))?(?=$|[\s_).-])/);
+  if (!m) return "";
+  return m[2] ? `${m[1]}-${m[2]}` : m[1];
+}
+
+/** Zeichenerklärung unter den Knöpfen — nur die Marken, die vorkommen. */
+export function sourceLegend(list) {
+  const parts = [];
+  if ((list || []).some((f) => f?.full_text)) parts.push("✓ vollständig gelesen");
+  if ((list || []).some((f) => f?.treffer === "name")) {
+    parts.push("Name = nur der Dateiname passt, Inhalt nicht gelesen");
+  }
+  return parts.join(" · ");
 }
 
 /** Proxy-URL zum Anzeigen der Datei (Agent prüft den Vault-Scope). */

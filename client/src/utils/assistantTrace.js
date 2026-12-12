@@ -334,6 +334,10 @@ export function buildCompact(trace) {
     if (chain) activity = chain;
   }
 
+  // Web-Fläche: Spur ohne Anbieter/Modell (Server entfernt sie) — nur Aktivität.
+  if (trace.surface === "web") {
+    return activity ? `${activity} · ${status}` : status;
+  }
   let line = activity
     ? `${activity} · ${provider} / ${model} · ${status}`
     : `${provider} / ${model}`;

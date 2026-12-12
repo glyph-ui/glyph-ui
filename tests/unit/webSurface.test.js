@@ -31,6 +31,7 @@ import {
   publicCwdForSeat,
   webSafeSkills,
   webSafeAgent,
+  webSafeTrace,
 } from "../../server/webSurface.mjs";
 import {
   isWebSurfaceHost,
@@ -459,5 +460,32 @@ describe("webSurface: Agent-Profil ohne Startbefehl", () => {
   it("übersteht leere Eingaben", () => {
     assert.equal(webSafeAgent(null), null);
     assert.equal(webSafeAgent(undefined), null);
+  });
+});
+
+describe("webSurface: Antwort-Spur ohne Technik", () => {
+  it("entfernt Anbieter, Modell, Werkzeuge und Schritte, behält Quellen", () => {
+    const trace = {
+      provider: "direct",
+      model: "meta/muse-ember-1.1:free",
+      fallback_used: false,
+      request_id: "local",
+      tool_calls: [{ tool: "WebSearch", status: "success" }],
+      steps: [{ step: "WebSearch", status: "start", detail: "Web (Exa/TinyFish)" }],
+      sources: { web: { count: 2, status: "ok", items: [{ url: "https://example.org" }] } },
+      retrieval: { selected: 0 },
+    };
+    const safe = webSafeTrace(trace);
+    const text = JSON.stringify(safe);
+    for (const word of ["direct", "muse", "Exa", "TinyFish", "WebSearch", "fallback", "request_id"]) {
+      assert.ok(!text.includes(word), word);
+    }
+    assert.deepEqual(safe.sources, trace.sources);
+    assert.deepEqual(safe.retrieval, trace.retrieval);
+  });
+
+  it("lässt leere Spuren durch", () => {
+    assert.equal(webSafeTrace(null), null);
+    assert.equal(webSafeTrace(undefined), null);
   });
 });

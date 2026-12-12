@@ -469,3 +469,16 @@ describe("cleanAssistantAnswer", () => {
     assert.deepEqual(cleanAssistantAnswer(raw), splitStepBanner(raw));
   });
 });
+
+describe("buildCompact auf der Web-Fläche", () => {
+  it("zeigt ohne Anbieter und Modell nur Aktivität und Status", () => {
+    const line = buildCompact({
+      sources: { vault: { count: 0, status: "empty" }, web: { count: 3, status: "ok" } },
+      tool_calls: [],
+      steps: [],
+      surface: "web",
+    });
+    assert.equal(line, "WebSearch · erfolgreich");
+    assert.ok(!line.includes("unbekannt"));
+  });
+});

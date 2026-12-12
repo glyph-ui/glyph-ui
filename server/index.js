@@ -70,6 +70,7 @@ import {
   publicCwdForSeat,
   webSafeSkills,
   webSafeAgent,
+  webSafeTrace,
   WEB_SESSION_TTL_S,
   sessionTtlS,
   WEB_SESSIONS_MAX,
@@ -165,7 +166,6 @@ import {
   syncModelsIfMismatch,
   readBindingsFile,
   bindingsPath,
-  publicModelsSummary,
   isLoopbackAgentUrl,
 } from "./bindings.js";
 import {
@@ -1217,15 +1217,9 @@ app.get("/api/health", async (req, res) => {
     payload.wikiRoot = getWikiRoot();
     payload.uploads = UPLOAD_DIR;
   } else {
-    // Modellanzeige der Kopfzeile: /api/bindings ist auf der Web-Fläche
-    // gesperrt. Ohne diese Namen blieb dort „Grok Build (CLI)“ stehen.
-    try {
-      payload.models = publicModelsSummary(
-        await readBindingsFile(bindingsPath(STATE_DIR)),
-      );
-    } catch {
-      payload.models = null;
-    }
+    // Web-Fläche: keine Modellnamen (Retest 2026-12-12). Die Kopfzeile zeigt
+    // dort nur „°_Agent“ statt „Grok Build (CLI)“ — siehe refreshModelHud.
+    payload.models = null;
   }
   res.json(payload);
 });
@@ -3471,7 +3465,10 @@ class GrokBridge {
       update?.message?.metadata ||
       null;
     if (glyphMeta?.trace && typeof glyphMeta.trace === "object") {
-      this.broadcast({ type: "assistant_meta", trace: glyphMeta.trace });
+      this.broadcast({
+        type: "assistant_meta",
+        trace: isWebSeatKey(this.seat) ? webSafeTrace(glyphMeta.trace) : glyphMeta.trace,
+      });
     }
     // ^_Code hard-stop after failed write/shell — red banner with real reason
     if (glyphMeta?.hardError) {

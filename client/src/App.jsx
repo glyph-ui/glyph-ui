@@ -3405,7 +3405,7 @@ function AppInner() {
         if (bridgeMeta.root) lines.push(bridgeMeta.root);
       }
     }
-    if (modelHud?.label) lines.push(`Model: ${modelHud.label}`);
+    if (modelHud?.label && !webSurface) lines.push(`Model: ${modelHud.label}`);
     return lines.length ? lines.join("\n") : undefined;
   }, [seat, sessionId, cwd, bridgeMeta, modelHud, webSurface]);
 
@@ -5355,6 +5355,12 @@ function AppInner() {
             </div>
           </div>
           </div>
+          {webSurface ? (
+            <p className="composer-privacy">
+              Eingaben gehen an eine Websuche und ein KI-Modell. Bitte keine Personen- oder
+              Firmendaten eingeben.
+            </p>
+          ) : null}
         </footer>
       </div>
 

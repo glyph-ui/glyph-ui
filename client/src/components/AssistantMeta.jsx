@@ -31,10 +31,14 @@ function AssistantMeta({ trace }) {
         <details className="assistant-meta-details" open>
           <summary>Details (effektiver Trace)</summary>
           <ul className="assistant-meta-list">
-            <li><b>Provider:</b> {trace.provider || "unbekannt"}</li>
-            <li><b>Modell:</b> {modelLabel(trace.model)}</li>
-            <li><b>Fallback:</b> {trace.fallback_used ? "ja" : "nein"}</li>
-            <li><b>Request-ID:</b> {trace.request_id === "local" ? "lokal (keine externe ID)" : String(trace.request_id ?? "unbekannt")}</li>
+            {trace.surface !== "web" ? (
+              <>
+              <li><b>Provider:</b> {trace.provider || "unbekannt"}</li>
+              <li><b>Modell:</b> {modelLabel(trace.model)}</li>
+              <li><b>Fallback:</b> {trace.fallback_used ? "ja" : "nein"}</li>
+              <li><b>Request-ID:</b> {trace.request_id === "local" ? "lokal (keine externe ID)" : String(trace.request_id ?? "unbekannt")}</li>
+              </>
+            ) : null}
             {Array.isArray(trace.tool_calls) && trace.tool_calls.length > 0 && (
               <li>
                 <b>Tools:</b>

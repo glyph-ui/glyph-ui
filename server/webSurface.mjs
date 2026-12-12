@@ -452,3 +452,22 @@ export function webSafeAgent(agent) {
   const { command: _command, ...rest } = agent;
   return rest;
 }
+
+/**
+ * Antwort-Spur für die Web-Fläche: Quellen ja, Technik nein.
+ * Ohne Anbieter, Modell, Ersatzmodell-Flag, Werkzeugnamen und Schritte
+ * (Retest 2026-12-12: Modell und Suchdienste standen im Verlauf).
+ */
+export function webSafeTrace(trace) {
+  if (!trace || typeof trace !== "object") return trace ?? null;
+  const {
+    provider: _provider,
+    model: _model,
+    fallback_used: _fallback,
+    request_id: _request,
+    tool_calls: _tools,
+    steps: _steps,
+    ...rest
+  } = trace;
+  return { ...rest, tool_calls: [], steps: [], surface: "web" };
+}

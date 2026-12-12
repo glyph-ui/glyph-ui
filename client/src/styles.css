@@ -11921,3 +11921,26 @@ mark.source-mark--on {
 .fatal-error-reload:hover {
   background: color-mix(in srgb, var(--gold) 14%, transparent);
 }
+
+/* glyph-ui.com: Datenschutz-Hinweis unter dem Eingabefeld (Retest 2026-12-12) */
+.composer-privacy {
+  flex: 1 0 100%;
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 0.68rem;
+  line-height: 1.35;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* „Neue Ausgabe“ in schmaler Ansicht: klein und in die Ecke, statt mittig über dem Text */
+@media (max-width: 820px) {
+  .jump-latest {
+    left: auto;
+    right: 10px;
+    bottom: 8px;
+    transform: none;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+  }
+}

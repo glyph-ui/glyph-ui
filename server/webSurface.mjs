@@ -469,5 +469,32 @@ export function webSafeTrace(trace) {
     steps: _steps,
     ...rest
   } = trace;
-  return { ...rest, tool_calls: [], steps: [], surface: "web" };
+  // Feste Hilfe-Antwort (self-id): ohne Suche beantwortet, kein „Vault-Recall“.
+  const direct = Array.isArray(_steps) && _steps.some((s) => s?.step === "self-id");
+  return { ...rest, tool_calls: [], steps: [], surface: "web", ...(direct ? { direct: true } : {}) };
+}
+
+const STEP_TECH =
+  "Exa|TinyFish|OpenRouter|Orca|direct|muse|nemotron|deepseek|grok|gpt|claude|" +
+  "gemini|llama|qwen|mistral|kimi|glm|minimax|haiku|sonnet|opus|ollama|:free";
+
+/**
+ * Schritt-Zeilen für die Web-Fläche: ohne Suchdienste, Anbieter und Modell
+ * (Retest 2026-12-12: „suche im Internet (Exa, grob)“, „Cloud-Denker denkt
+ * (muse-ember-1.1)“ standen in den aufklappbaren Schritten).
+ */
+export function webSafeStepText(text) {
+  if (!text) return text;
+  const tech = new RegExp(`(${STEP_TECH})`, "i");
+  let out = String(text)
+    // Klammerzusätze mit Technik: „(Exa, grob)“, „(muse-ember-1.1)“
+    .replace(/\s*\(([^()]*)\)/g, (m, inner) => (tech.test(inner) ? "" : m))
+    // Freistehende Anbieter-/Modell-Kennungen: „direct/meta/muse-…“, „Exa+TinyFish“
+    .replace(/\b[\w.-]+(?:\/[\w.:-]+)+/g, (m) => (tech.test(m) ? "" : m))
+    .replace(new RegExp(`\\b(?:Exa\\+TinyFish|Exa|TinyFish)\\b`, "g"), "");
+  out = out
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s*[·,:;—-]\s*$/g, "")
+    .replace(/ +$/gm, "");
+  return out;
 }

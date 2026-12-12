@@ -19,6 +19,7 @@ import { buildPromptWithAttachments } from "../shared/attachments.mjs";
 import { createIdleTimer } from "./acpIdle.mjs";
 import { createSessionCancelGate } from "./acpCancel.mjs";
 import { buildStepBanner, formatThinkStep, resolveStepDisplay } from "./stepBanner.mjs";
+import { webSafeStepText } from "./webSurface.mjs";
 import { agentVaultBodyFromMeta } from "./vaultFlags.mjs";
 import { sliceMessagesBeforeUser } from "../shared/rewind.mjs";
 import { cloneSessionStore } from "../shared/composerActions.mjs";
@@ -35,6 +36,7 @@ const AGENT_MODE = String(process.env.GLYPH_AGENT_MODE || "agent").toLowerCase()
 // TICK (^_tick) erbt CODE (^_Code): dieselbe Tool-/Freigabeschicht der Engine.
 const IS_TICK = AGENT_MODE === "tick";
 const IS_CODE = AGENT_MODE === "code" || IS_TICK;
+const IS_WEB_SURFACE = process.env.GLYPH_SURFACE === "web";
 const AGENT_NAME =
   process.env.GLYPH_AGENT_ACP_NAME ||
   (IS_TICK ? "^_tick" : IS_CODE ? "^_Code" : "°_Agent");
@@ -208,7 +210,8 @@ function renderStepEnd(action, status, detail) {
 // Live-Block). `⏺` = Stufe beginnt, `⏹` = Ergebnis/Status derselben Stufe.
 function streamStepChunk(prefixedText, client, sessionId) {
   if (!prefixedText) return Promise.resolve();
-  return streamChunks(prefixedText, client, sessionId, 2000);
+  const text = IS_WEB_SURFACE ? webSafeStepText(prefixedText) : prefixedText;
+  return streamChunks(text, client, sessionId, 2000);
 }
 
 /**

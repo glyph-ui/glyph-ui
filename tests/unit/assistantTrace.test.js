@@ -481,4 +481,13 @@ describe("buildCompact auf der Web-Fläche", () => {
     assert.equal(line, "WebSearch · erfolgreich");
     assert.ok(!line.includes("unbekannt"));
   });
+
+  it("feste Hilfe-Antwort zeigt „ohne Suche beantwortet“", () => {
+    const line = buildCompact({
+      sources: { vault: { count: 0, status: "empty" } },
+      surface: "web",
+      direct: true,
+    });
+    assert.equal(line, "ohne Suche beantwortet");
+  });
 });

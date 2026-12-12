@@ -489,3 +489,22 @@ describe("webSurface: Antwort-Spur ohne Technik", () => {
     assert.equal(webSafeTrace(undefined), null);
   });
 });
+
+describe("webSurface: Schritt-Zeilen ohne Anbieter und Modell", () => {
+  it("entfernt Suchdienste und Modellnamen", async () => {
+    const { webSafeStepText } = await import("../../server/webSurface.mjs");
+    const cases = [
+      ["⏺STEP⏺Search · Web · suche im Internet (Exa, grob)", "⏺STEP⏺Search · Web · suche im Internet"],
+      ["⏹STEP⏹Search · Web — 5 Treffer (Exa+TinyFish)", "⏹STEP⏹Search · Web — 5 Treffer"],
+      ["⏺STEP⏺Think · Cloud-Denker denkt (muse-ember-1.1)", "⏺STEP⏺Think · Cloud-Denker denkt"],
+      ["⏺STEP⏺Think · direct/meta/muse-ember-1.1:free", "⏺STEP⏺Think"],
+    ];
+    for (const [input, want] of cases) assert.equal(webSafeStepText(input), want);
+  });
+
+  it("lässt fachliche Klammern stehen", async () => {
+    const { webSafeStepText } = await import("../../server/webSurface.mjs");
+    const line = "⏹STEP⏹Read · ReadPdf — 12 Seiten (Normen/ASR A1.3.pdf)";
+    assert.equal(webSafeStepText(line), line);
+  });
+});

@@ -6,7 +6,6 @@
 export const TASK_HEADS = [
   ["", "Später festlegen"],
   ["grok", "Grok Build"],
-  ["_tick", "^_tick"],
   ["glyph-agent", "°_Agent"],
   ["codex", "Codex Build"],
 ];
@@ -62,7 +61,11 @@ export function handoffTitleFrom(userMessage, message) {
 }
 
 /** Alte Übergaben (target `_code`) bleiben lesbar — ^_Code ist abgelöst. */
-const LEGACY_HEAD_LABELS = { _code: "^_Code (alt)", code: "^_Code (alt)" };
+const LEGACY_HEAD_LABELS = {
+  _code: "^_Code (alt)",
+  code: "^_Code (alt)",
+  _tick: "^_tick (alt)", // Profil entfernt 2026-12-12
+};
 
 export function headLabel(id) {
   const hit = TASK_HEADS.find(([value]) => value === id);

@@ -124,10 +124,10 @@ export function buildAgentProfiles(env = process.env) {
       id: "grok",
       label: "Grok Build",
       bin: String(env.GROK_BIN || "grok"),
-      // Denkaufwand medium statt Modell-Default high: kuerzere Turns.
-      // Messung 2026-09-08: bei high waren 69% der Ausgabe-Token Reasoning
-      // (668 Token/Antwort, davon 463 Denken); Modellzeit ~47% der Wanduhr.
-      args: ["agent", "--always-approve", "--no-leader", "--reasoning-effort", "medium", "stdio"],
+      // Denkaufwand low: kuerzere Turns.
+      // Messung 2026-09-08: bei high waren 69% der Ausgabe-Token Reasoning.
+      // Messung 2026-12-12: bei medium noch ~40% Denken, 9–37 Runden je Antwort.
+      args: ["agent", "--always-approve", "--no-leader", "--reasoning-effort", "low", "stdio"],
       via: "bin",
       capabilities: { deepSearch: true, swarm: false, activity: true, sessionList: true, sessionHistory: true, routines: false },
     },

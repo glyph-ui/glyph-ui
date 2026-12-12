@@ -115,8 +115,10 @@ export function resolveClaudeCommand(env = process.env) {
  * @returns {AgentProfile[]}
  */
 export function buildAgentProfiles(env = process.env) {
-  // Drei Profile: Grok Build, ^_tick (Routine-/Code-Kopf), °_Agent (Vault; id glyph-agent).
-  // ^_tick hat ^_Code abgelöst (2026-10-11) — Code-Fähigkeiten + tägliche Routinen.
+  // Zwei Profile: Grok Build und °_Agent (Vault; id glyph-agent).
+  // ^_tick ist entfernt (2026-12-12): Routinen laufen über die Engine und
+  // AgentHub, die Werkstatt erledigt AgentHub. Alte tick-/code-IDs fallen in
+  // resolveAgent auf das Standardprofil zurück.
   return [
     {
       id: "grok",
@@ -130,21 +132,6 @@ export function buildAgentProfiles(env = process.env) {
       capabilities: { deepSearch: true, swarm: false, activity: true, sessionList: true, sessionHistory: true, routines: false },
     },
     {
-      id: "_tick",
-      label: "^_tick",
-      bin: process.execPath,
-      args: [GLYPH_AGENT_ACP_FILE],
-      via: "bin",
-      // TICK-Modus: DeepSeek V4 Flash 0731, Workspace-Tools + Routine-Ordner,
-      // Freigabe in Glyph. Erbt die Code-Fähigkeiten (^_Code ist abgelöst).
-      env: {
-        GLYPH_AGENT_MODE: "tick",
-        GLYPH_AGENT_ACP_NAME: "^_tick",
-      },
-      hint: "DeepSeek V4 Flash · Routine-Kopf: Daily/Inbox-Batch + Plan & Aktivität (RoutineSet/Run) · Grep/Read/Write/Shell (Whitelist) · Freigabe in Glyph",
-      capabilities: { deepSearch: false, swarm: true, activity: false, sessionList: false, sessionHistory: true, routines: true },
-    },
-    {
       id: "glyph-agent",
       label: "°_Agent",
       bin: process.execPath,
@@ -154,7 +141,7 @@ export function buildAgentProfiles(env = process.env) {
         GLYPH_AGENT_MODE: "agent",
         GLYPH_AGENT_ACP_NAME: "°_Agent",
       },
-      hint: "B+: VaultFind/Wiki + Web/BrowseUrl + ReadPdf/Mail · Cloud-Antwort · kein Shell · Diff+Backup · :18899",
+      hint: "B+: VaultFind + Web + ReadPdf/ReadDoc · Cloud-Antwort · kein Shell · Diff+Backup · :18899",
       capabilities: { deepSearch: false, swarm: true, activity: false, sessionList: false, sessionHistory: true, routines: false },
     },
   ];
@@ -188,7 +175,7 @@ export function resolveAgent(profiles, id) {
     raw === "^_Code" ||
     raw === "^_code"
   ) {
-    // ^_Code ist abgelöst — alte Sessions/State-Werte zeigen auf ^_tick.
+    // ^_Code und ^_tick sind entfernt — fällt unten auf das Standardprofil.
     normalized = "_tick";
   } else if (
     raw === "tick" ||

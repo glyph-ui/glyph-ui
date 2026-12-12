@@ -61,10 +61,10 @@ test("resolveClaudeCommand (legacy helper)", async (t) => {
 test("buildAgentProfiles", async (t) => {
   const profiles = buildAgentProfiles({ PATH: "/nonexistent-dir-xyz" });
 
-  await t.test("offers three profiles: grok, _tick, glyph-agent", () => {
+  await t.test("offers two profiles: grok, glyph-agent", () => {
     assert.deepEqual(
       profiles.map((p) => p.id),
-      ["grok", "_tick", "glyph-agent"],
+      ["grok", "glyph-agent"],
     );
   });
 
@@ -88,20 +88,8 @@ test("buildAgentProfiles", async (t) => {
     assert.equal(findAgent(custom, "grok").bin, "/usr/local/bin/grok");
   });
 
-  await t.test("^_tick uses glyph-agent-acp with MODE=tick and inherits code tools", () => {
-    const tick = findAgent(profiles, "_tick");
-    assert.equal(tick.label, "^_tick");
-    assert.ok(tick.args.some((a) => String(a).includes("glyph-agent-acp")));
-    assert.equal(tick.env?.GLYPH_AGENT_MODE, "tick");
-    assert.equal(tick.env?.GLYPH_AGENT_ACP_NAME, "^_tick");
-    assert.deepEqual(tick.capabilities, {
-      deepSearch: false,
-      swarm: true,
-      activity: false,
-      sessionList: false,
-      sessionHistory: true,
-      routines: true,
-    });
+  await t.test("^_tick ist entfernt (Routinen: Engine + AgentHub)", () => {
+    assert.equal(findAgent(profiles, "_tick"), null);
   });
 
   await t.test("capabilities per profile", () => {
@@ -129,16 +117,13 @@ test("resolveAgent", async (t) => {
   const profiles = buildAgentProfiles({ PATH: "" });
 
   await t.test("returns the requested profile", () => {
-    assert.equal(resolveAgent(profiles, "_tick").id, "_tick");
+    assert.equal(resolveAgent(profiles, "glyph-agent").id, "glyph-agent");
   });
 
-  await t.test("maps legacy claude/code/_code/^_Code aliases to _tick", () => {
-    assert.equal(resolveAgent(profiles, "claude").id, "_tick");
-    assert.equal(resolveAgent(profiles, "code").id, "_tick");
-    assert.equal(resolveAgent(profiles, "_code").id, "_tick");
-    assert.equal(resolveAgent(profiles, "^_Code").id, "_tick");
-    assert.equal(resolveAgent(profiles, "^_tick").id, "_tick");
-    assert.equal(resolveAgent(profiles, "tick").id, "_tick");
+  await t.test("legacy code/tick ids fall back to the default profile", () => {
+    for (const id of ["claude", "code", "_code", "^_Code", "_tick", "^_tick", "tick"]) {
+      assert.equal(resolveAgent(profiles, id).id, DEFAULT_AGENT_ID, id);
+    }
   });
 
   await t.test("maps Grok Build to grok", () => {
@@ -169,13 +154,11 @@ test("publicAgent", async (t) => {
   const profiles = buildAgentProfiles({ PATH: "/nonexistent-dir-xyz" });
 
   await t.test("flattens command for the header tooltip", () => {
-    const wire = publicAgent(findAgent(profiles, "_tick"));
-    assert.equal(wire.id, "_tick");
-    assert.equal(wire.label, "^_tick");
+    const wire = publicAgent(findAgent(profiles, "glyph-agent"));
+    assert.equal(wire.id, "glyph-agent");
     assert.ok(wire.command.includes("glyph-agent-acp"));
     assert.equal(typeof wire.hint, "string");
-    assert.ok(wire.hint.toLowerCase().includes("deepseek"));
-    assert.ok(wire.hint.toLowerCase().includes("routine"));
+    assert.ok(!wire.hint.toLowerCase().includes("mail"));
   });
 
   await t.test("Grok Build is the public label for grok", () => {

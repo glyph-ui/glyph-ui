@@ -7,7 +7,7 @@
  *
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
-import { buildSourceList, buildWebList } from "../utils/sourceLinks.js";
+import { buildSourceList, buildWebList, sourceKindLabel } from "../utils/sourceLinks.js";
 import { openVaultSource } from "../utils/sourceOpen.js";
 
 function SourceChips({ sources, web, onOpen }) {
@@ -20,45 +20,50 @@ function SourceChips({ sources, web, onOpen }) {
     else openVaultSource(f);
   };
 
+  const vaultChips = list.map((f) => (
+    <button
+      key={f.path}
+      type="button"
+      className="source-chip"
+      title={`${f.path} — öffnen${f.full_text ? " · vollständig gelesen" : ""}${
+        f.error ? ` · ${f.error}` : ""
+      }`}
+      onClick={() => openFile(f)}
+    >
+      <span className={`source-chip-kind source-chip-kind--${f.kind}`} aria-hidden="true">
+        {sourceKindLabel(f.kind)}
+      </span>
+      <span className="source-chip-name">{f.title}</span>
+      {f.full_text ? (
+        <span className="source-chip-full" title="vollständig gelesen">
+          ✓
+        </span>
+      ) : null}
+    </button>
+  ));
+
+  const webChips = webs.map((w) => (
+    <button
+      key={w.url}
+      type="button"
+      className="source-chip"
+      title={`${w.url}${w.stand ? ` · Stand ${w.stand}` : ""}${
+        w.quelle === "sekundär" ? " · Sekundärquelle" : ""
+      } — in Glyph öffnen`}
+      onClick={() => openFile({ kind: "web", url: w.url, path: w.url, title: w.title })}
+    >
+      <span className="source-chip-kind source-chip-kind--web" aria-hidden="true">
+        WEB
+      </span>
+      <span className="source-chip-name">{w.title}</span>
+      {w.stand ? <span className="source-chip-stand">{w.stand}</span> : null}
+    </button>
+  ));
+
   return (
     <div className="source-chips" role="group" aria-label="Quellen" data-testid="source-chips">
-      {list.map((f) => (
-        <button
-          key={f.path}
-          type="button"
-          className="source-chip"
-          title={`${f.path} — öffnen${f.full_text ? " · vollständig gelesen" : ""}${
-            f.error ? ` · ${f.error}` : ""
-          }`}
-          onClick={() => openFile(f)}
-        >
-          <span className={`source-chip-kind source-chip-kind--${f.kind}`} aria-hidden="true">
-            {f.kind === "pdf" ? "PDF" : "MD"}
-          </span>
-          <span className="source-chip-name">{f.title}</span>
-          {f.full_text ? (
-            <span className="source-chip-full" title="vollständig gelesen">
-              ✓
-            </span>
-          ) : null}
-        </button>
-      ))}
-      {webs.map((w) => (
-        <button
-          key={w.url}
-          type="button"
-          className="source-chip"
-          title={`${w.url} — in Glyph öffnen`}
-          onClick={() =>
-            openFile({ kind: "web", url: w.url, path: w.url, title: w.title })
-          }
-        >
-          <span className="source-chip-kind source-chip-kind--web" aria-hidden="true">
-            WEB
-          </span>
-          <span className="source-chip-name">{w.title}</span>
-        </button>
-      ))}
+      {vaultChips}
+      {webChips}
     </div>
   );
 }

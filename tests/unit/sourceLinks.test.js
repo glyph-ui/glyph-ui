@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import {
   buildSourceList,
   buildWebList,
+  cleanFileTitle,
   classifyLink,
   linkifyAnswer,
   linkifyVaultPaths,
@@ -121,7 +122,7 @@ describe("sourceLinks", () => {
     assert.deepEqual(buildSourceList(null), []);
     assert.deepEqual(buildSourceList({ items: [] }), []);
     const many = { items: Array.from({ length: 20 }, (_, i) => `/V/f${i}.md`) };
-    assert.equal(buildSourceList(many).length, 6);
+    assert.equal(buildSourceList(many).length, 16);
     assert.equal(buildSourceList(many, 2).length, 2);
   });
 
@@ -464,5 +465,32 @@ describe("siteLabel", () => {
   it("faellt bei Nicht-URLs auf den Dateinamen zurueck", () => {
     assert.equal(siteLabel("/ASI, BS. UWS/Arbeitssicherheit/faq_vorschr_2.pdf"), "faq_vorschr_2.pdf");
     assert.equal(siteLabel(""), "");
+  });
+});
+
+describe("Quellen-Disziplin (Testbericht 2026-12-12)", () => {
+  it("cleanFileTitle entfernt Session-Kennungen", () => {
+    assert.equal(
+      cleanFileTitle("Zwischenfall_Notfall_Katastrophe.pdf;jsessionid=105E4DEF876C575DB0353AD8D7B87CDC.pdf"),
+      "Zwischenfall_Notfall_Katastrophe.pdf",
+    );
+    assert.equal(
+      cleanFileTitle("BekBS-1113.pdf_jsessionid=C54497D4CE915EFF7141A7279BCF0886.1_cid333.pdf"),
+      "BekBS-1113.pdf",
+    );
+    assert.equal(cleanFileTitle("Brandschutz 2020.pdf"), "Brandschutz 2020.pdf");
+  });
+
+  it("buildSourceList zeigt bis zu 16 Vault-Quellen", () => {
+    const items = Array.from({ length: 10 }, (_, i) => `/V/f${i}.pdf`);
+    assert.equal(buildSourceList({ items }).length, 10);
+  });
+
+  it("buildWebList trägt Stand und Quellenart weiter", () => {
+    const list = buildWebList({
+      files: [{ url: "https://www.baua.de/asr-a2-2", title: "ASR A2.2", stand: 2022, quelle: "amtlich" }],
+    });
+    assert.equal(list[0].stand, 2022);
+    assert.equal(list[0].quelle, "amtlich");
   });
 });

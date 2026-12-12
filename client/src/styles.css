@@ -11954,3 +11954,10 @@ mark.source-mark--on {
   -webkit-text-fill-color: var(--muted);
   transition: color 0.2s ease, -webkit-text-fill-color 0.2s ease;
 }
+
+/* Stand/Jahr der Fassung am Web-Knopf. */
+.source-chip-stand {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--muted);
+}

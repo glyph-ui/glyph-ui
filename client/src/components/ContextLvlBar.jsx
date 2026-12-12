@@ -91,7 +91,7 @@ export function ContextLvlBar({
   const shownFill = packOn ? pack.fill : contextFill;
   const shownGold = packOn ? pack.fill : goldFill;
   const pct = Math.round(Math.min(1, Math.max(0, shownFill)) * 100);
-  /* glyph-ui.com: Rest-Cent und Verbrauch (`200c · 0/512k`). Schreibtisch: Fenster. */
+  /* glyph-ui.com: Rest-Cent und Verbrauch (`200c · 0/512k`), Klartext im Tooltip. Schreibtisch: Fenster. */
   const label = packOn
     ? pack.label
     : formatLvlBarLabel(pct, estimated, {
@@ -99,11 +99,11 @@ export function ContextLvlBar({
         used,
         window: windowTokens,
       });
-  const shownTooltip = packOn ? pack.label : tooltip;
+  const shownTooltip = packOn ? pack.hint || pack.label : tooltip;
   const shortHint = packOn
     ? pack.warn
-      ? `${label} — Guthaben wird knapp.`
-      : label
+      ? `${label} — Guthaben wird knapp. ${pack.hint || ""}`.trim()
+      : pack.hint || label
     : pct <= 0
       ? `${label} — Kontext noch leer. Tippen für Legende.`
       : `${label} Kontext belegt. Tippen für Legende.`;

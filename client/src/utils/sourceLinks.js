@@ -9,6 +9,8 @@
  */
 
 const MAX_CHIPS = 6;
+/** Vault-Knöpfe: so viele, wie die Antwort zitiert (Text, Knöpfe und Zahl gleich). */
+const MAX_VAULT_CHIPS = 16;
 
 /** "pdf" | "md" | "web" — aus `kind`, sonst aus URL/Endung. */
 export function sourceKind(file) {
@@ -129,10 +131,24 @@ export function sourceTitle(file) {
     if (t && !/^https?:\/\//i.test(t) && t.length <= 40) return t;
     return shortLinkLabel(file?.url || file?.path || t);
   }
-  const t = String(file?.title || "").trim();
+  const t = cleanFileTitle(String(file?.title || "").trim());
   if (t) return t;
   const p = String(file?.path || "");
-  return p.split("/").pop() || p;
+  return cleanFileTitle(p.split("/").pop() || p);
+}
+
+/**
+ * Session-Kennungen aus Download-Dateinamen nur in der Anzeige entfernen:
+ * „Notfall.pdf;jsessionid=105E….pdf“ → „Notfall.pdf“.
+ */
+export function cleanFileTitle(name) {
+  let t = String(name || "");
+  t = t.replace(
+    /[;_-]?(?:jsessionid|phpsessid)[=_-]?[A-Za-z0-9!-]*(?:\.(?!(?:pdf|docx?|xlsx?|pptx?|md|txt|csv)\b)[A-Za-z0-9]+)*/gi,
+    "",
+  );
+  t = t.replace(/_cid\d+/g, "").replace(/(\.[A-Za-z0-9]{2,4})\1$/i, "$1");
+  return t.trim() || String(name || "");
 }
 
 /** Vault-Name aus dem kanonischen Pfad (/Vault/rel) — oder aus `file.vault`. */
@@ -157,7 +173,7 @@ export function sourceRelPath(file) {
  * „4 Quellen verwendet“, aber nur 2 Knöpfe (Retest 2026-12-12).
  * @returns {Array<{path: string, title: string, kind: string, full_text?: boolean}>}
  */
-export function buildSourceList(sources, limit = MAX_CHIPS) {
+export function buildSourceList(sources, limit = MAX_VAULT_CHIPS) {
   const files = Array.isArray(sources?.files) ? sources.files : [];
   const items = Array.isArray(sources?.items) ? sources.items : [];
   const key = (p) => String(p || "").replace(/\\/g, "/").replace(/^\/+/, "");
@@ -290,7 +306,14 @@ export function buildWebList(web, limit = MAX_CHIPS) {
       const url = String(r?.url || "");
       if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
       seen.add(url);
-      out.push({ url, title: usableTitle(r?.title), kind: "web" });
+      const stand = Number(r?.stand);
+      out.push({
+        url,
+        title: usableTitle(r?.title),
+        kind: "web",
+        ...(Number.isFinite(stand) && stand > 1900 ? { stand } : {}),
+        ...(r?.quelle ? { quelle: String(r.quelle) } : {}),
+      });
       if (out.length >= cap) break;
     }
   }

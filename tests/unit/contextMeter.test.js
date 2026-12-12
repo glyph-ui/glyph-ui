@@ -189,9 +189,11 @@ describe("packMeter", () => {
     assert.equal(512_000 / 200, 2560);
   });
 
-  it("full top-up reads 200c · 0/512k", () => {
+  it("full top-up reads 200c · 0/512k, hint explains it", () => {
     const m = packMeter(0);
     assert.equal(m.label, "200c · 0/512k");
+    assert.match(m.hint, /noch 200 von 200 Cent/);
+    assert.match(m.hint, /0 von 512k Tokens/);
     assert.equal(m.centsLeft, 200);
     assert.equal(m.consumed, 0);
     assert.equal(m.fill, 0);
@@ -202,6 +204,7 @@ describe("packMeter", () => {
   it("148k consumed leaves 142c · 148k/512k", () => {
     const m = packMeter(148_000);
     assert.equal(m.label, "142c · 148k/512k");
+    assert.match(m.hint, /148k von 512k Tokens/);
     assert.equal(m.consumed, 148_000);
     assert.equal(m.centsLeft, 142);
   });

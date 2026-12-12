@@ -342,6 +342,7 @@ export const PACK_TOKENS = TOKENS_PER_CENT * PACK_CENTS;
 /**
  * Web bar: rest cents and tokens used against the pack.
  * `200c · 0/512k` at full balance. `0c · 512k/512k` when empty.
+ * `hint` explains the shorthand in plain language (tooltip).
  * Warn from 80 % used. Block at 512k.
  * @param {number} consumed
  */
@@ -368,6 +369,12 @@ export function packMeter(consumed) {
     centsLeft,
     consumed: capped,
     label: `${centsLeft}c · ${formatTokenCount(capped)}/${formatTokenCount(PACK_TOKENS)}`,
+    // Klartext statt Kürzel (Testbericht 2026-12-12, V9).
+    hint:
+      `Guthaben: noch ${centsLeft} von ${PACK_CENTS} Cent (2 €). ` +
+      `Verbraucht: ${formatTokenCount(capped)} von ${formatTokenCount(PACK_TOKENS)} Tokens ` +
+      "(Textmenge aus Fragen, Suchergebnissen und Antworten). " +
+      "Ist das Guthaben aufgebraucht, nimmt Glyph keine neuen Fragen an.",
     fill,
     warn: fill >= 0.8,
     blocked: used >= PACK_TOKENS,

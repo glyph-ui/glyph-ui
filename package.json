@@ -16,13 +16,13 @@
   ],
   "license": "MIT",
   "copyright": "Copyright (c) 2026 Alexander Hubert",
-  "homepage": "https://github.com/lxhbrt/glyph-ui#readme",
+  "homepage": "https://github.com/glyph-ui/glyph-ui#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lxhbrt/glyph-ui.git"
+    "url": "git+https://github.com/glyph-ui/glyph-ui.git"
   },
   "bugs": {
-    "url": "https://github.com/lxhbrt/glyph-ui/issues"
+    "url": "https://github.com/glyph-ui/glyph-ui/issues"
   },
   "keywords": [
     "glyph",

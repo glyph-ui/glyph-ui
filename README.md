@@ -48,7 +48,7 @@ Profil deklariert und in der UI ausgegraut, wo sie nicht gelten.
 ## Installation
 
 ```bash
-git clone https://github.com/lxhbrt/glyph-ui.git
+git clone https://github.com/glyph-ui/glyph-ui.git
 cd glyph-ui
 npm install
 npm run build

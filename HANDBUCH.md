@@ -59,7 +59,7 @@ In der App: **Buch** → Tabs **Handbuch** · **Legende**. Keys: Graph → Kopf 
 ### Erster Start (Mac & Windows)
 
 ```bash
-git clone https://github.com/lxhbrt/glyph-ui.git
+git clone https://github.com/glyph-ui/glyph-ui.git
 cd glyph-ui
 npm install
 npm run build

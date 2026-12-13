@@ -46,6 +46,7 @@ import { Readable, Writable } from "node:stream";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
+import { startWsHeartbeat } from "./wsHeartbeat.mjs";
 import { parseSeat, SeatHub, webSeatKey, isWebSeatKey } from "./seats.js";
 import {
   WEB_AGENT_ID,
@@ -768,6 +769,8 @@ const wss = new WebSocketServer({
   path: "/ws",
   verifyClient: verifyWsClient,
 });
+// Ping alle 30 s: hält die Leitung über den Tunnel offen, räumt tote Clients ab.
+startWsHeartbeat(wss);
 
 // Default JSON body limit; large payloads use a route-local parser.
 app.use((req, res, next) => {

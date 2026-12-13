@@ -83,6 +83,7 @@ import {
   uploadAttachmentFiles,
 } from "./utils/attachments.js";
 import { invalidateWsToken, wsUrl } from "./utils/format.js";
+import { createOfflineNotice } from "./utils/connNotice.js";
 import { resolveSeat, seatFetch } from "./utils/seat.js";
 import { surfaceHeaderControls, webLogout } from "./utils/webSurface.js";
 import { DONATE_TOOLTIP, DONATE_URL } from "./utils/donate.js";
@@ -1618,13 +1619,23 @@ function AppInner() {
     let closed = false;
     let retryTimer;
     let ws;
+    let connecting = false;
+    // Kurze Abrisse heilt die Neuverbindung selbst — Hinweis erst nach 10 s.
+    const offlineNotice = createOfflineNotice({
+      show: (text) => setError(text),
+      hide: (text) => setError((prev) => (prev === text ? "" : prev)),
+    });
 
     const connect = async () => {
-      if (closed) return;
+      if (closed || connecting) return;
+      const st = ws?.readyState;
+      if (st === WebSocket.OPEN || st === WebSocket.CONNECTING) return;
+      connecting = true;
       let url;
       try {
         url = await wsUrl();
       } catch (err) {
+        connecting = false;
         setConnected(false);
         if (err && err.gate) {
           setWebGateHint(
@@ -1633,11 +1644,8 @@ function AppInner() {
           setWebUnlocked(false);
           return;
         }
-        setError(
-          err instanceof Error
-            ? err.message
-            : "WebSocket-Token konnte nicht geladen werden",
-        );
+        // Server/Tunnel gerade nicht erreichbar: still weiter versuchen.
+        offlineNotice.lost();
         if (!closed) {
           retryTimer = setTimeout(() => {
             void connect();
@@ -1645,15 +1653,20 @@ function AppInner() {
         }
         return;
       }
+      connecting = false;
       if (closed) return;
 
-      ws = new WebSocket(url);
-      wsRef.current = ws;
+      const sock = new WebSocket(url);
+      ws = sock;
+      wsRef.current = sock;
 
       ws.onopen = () => {
+        offlineNotice.restored();
         setError("");
       };
       ws.onclose = () => {
+        // Schon durch eine neuere Verbindung ersetzt (Sofort-Neuverbindung).
+        if (sock !== ws) return;
         setConnected(false);
         busyRef.current = false;
         setBusy(false);
@@ -1666,12 +1679,14 @@ function AppInner() {
         // value so the next connect reloads /api/ws-token instead of looping 401s.
         invalidateWsToken();
         if (!closed) {
+          offlineNotice.lost();
           retryTimer = setTimeout(() => {
             void connect();
           }, 1500);
         }
       };
-      ws.onerror = () => setError("WebSocket-Verbindung fehlgeschlagen");
+      // Kein eigener Kasten: onclose folgt immer und kümmert sich.
+      ws.onerror = () => {};
 
       ws.onmessage = (ev) => {
         let msg;
@@ -2001,10 +2016,27 @@ function AppInner() {
       };
     };
 
+    // Tab wieder vorn oder Netz wieder da: nicht auf den Retry-Takt warten.
+    const reconnectNow = () => {
+      if (closed || connecting) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        return;
+      }
+      // Nur wenn der alte Socket ganz zu ist (onclose ist dann schon gelaufen).
+      if (ws && ws.readyState !== WebSocket.CLOSED) return;
+      clearTimeout(retryTimer);
+      void connect();
+    };
+    document.addEventListener("visibilitychange", reconnectNow);
+    window.addEventListener("online", reconnectNow);
+
     void connect();
     return () => {
       closed = true;
       clearTimeout(retryTimer);
+      offlineNotice.dispose();
+      document.removeEventListener("visibilitychange", reconnectNow);
+      window.removeEventListener("online", reconnectNow);
       if (drainTimerRef.current) {
         window.clearTimeout(drainTimerRef.current);
         drainTimerRef.current = null;

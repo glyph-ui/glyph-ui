@@ -334,6 +334,7 @@ const SHORT_HANDBOOK = [
     rows: [
       ["Chat", "Normale Nachricht an Grok oder ^_Code"],
       ["Search", "°_Agent: normale Frage — Glyph recherchiert im Web und antwortet mit Quellen; eigene Unterlagen nur über Vault. Dieselbe Sende-Aktion wie Chat."],
+      ["Write", "°_Agent: Text oder Stichpunkte einfügen, optional mit Auftrag („als E-Mail“, „förmlicher“). Glyph formuliert nur — keine Recherche, keine Quellen, nichts dazuerfunden; fehlende Angaben als [Platzhalter]. Ergebnis im Feld mit Kopieren, darunter Knöpfe wie Kürzer oder Förmlicher."],
       ["Vault", "°_Agent: Modus im Sendemenü, neben Search und Swarm. Wiki, TinyFish und Exa laufen immer. An = Arbeits-Vault beim Senden, Composer leer, Query in der Leiste. × bricht ab. Vault leer → KomNet, sonst DGUV. Search = allgemeine Suche, Internet, soziale Netze. Deep Search und Fork fehlen hier, sie gehören zu anderen Köpfen."],
       ["Treffer", "Arbeitsleiste über LVL, nicht im Chat. Start aus; nur angeklickte Arbeits-Vault-Treffer gehen in den Kontext. Web im Modus Vault: KomNet/DGUV."],
       ["Deep Search", "Grok: strukturierte Multi-Quellen-Recherche. Andere Köpfe ausgegraut."],
@@ -530,7 +531,7 @@ function CommandLegend({
     const q = query.trim().toLowerCase();
     // Zeilen zu Sendemodi ausblenden, die dieser Kopf nicht anbietet.
     const vorhanden = new Set(modeLabels);
-    const MODE_ROWS = ["Chat", "Search", "Deep Search", "Fork", "Swarm", "Vault"];
+    const MODE_ROWS = ["Chat", "Search", "Write", "Deep Search", "Fork", "Swarm", "Vault"];
     const kopfFest = SHORT_HANDBOOK.map((sec) =>
       Array.isArray(sec.rows)
         ? {

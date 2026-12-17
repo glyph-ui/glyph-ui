@@ -53,6 +53,15 @@ describe("queue persistence", () => {
     assert.equal(loaded[0].action, "chat");
   });
 
+  it("keeps the Write flag after reload", () => {
+    persistQueue([
+      { id: "q-w", text: "Kürzer", action: "chat", displayText: "Kürzer", write: true },
+    ]);
+    const [item] = loadPersistedQueue();
+    assert.equal(item.write, true);
+    assert.equal(item.action, "chat");
+  });
+
   it("normalizes action and falls back displayText", () => {
     localStorage.setItem(
       QUEUE_STORAGE_KEY,

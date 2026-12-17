@@ -624,6 +624,7 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
       // (Jobs rufen /chat direkt auf und behalten den B+-Default).
       ...agentVaultBodyFromMeta(glyphMeta, { isCode: IS_CODE }),
       ...(glyphMeta.swarm === true ? { swarm: true } : {}),
+      ...(!IS_CODE && glyphMeta.write === true ? { write: true } : {}),
     }
 
     let { answerText, stepBlocks, trace, final } = await streamChat(

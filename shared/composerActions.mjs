@@ -56,12 +56,13 @@ export function composerActionLabel(action, agentId) {
   if (action === "fork") return "Fork";
   if (action === "swarm") return "Swarm";
   if (action === "vault") return "Vault";
+  if (action === "write") return "Write";
   return isAgentHead(agentId) ? "Search" : "Chat";
 }
 
 /**
  * Sichtbare Sendemodi. Gesperrte Einträge fehlen, statt durchgestrichen zu stehen.
- * Vault nur bei °_Agent.
+ * Vault und Write nur bei °_Agent.
  *
  * @param {string | null | undefined} agentId
  * @param {{ deepSearch?: boolean, swarm?: boolean } | null | undefined} [caps]
@@ -74,6 +75,8 @@ export function composerModeOptions(agentId, caps) {
   const vault = isAgentHead(id);
   /** @type {{ id: string, label: string }[]} */
   const out = [{ id: "chat", label: vault ? "Search" : "Chat" }];
+  // Write: Texte formulieren (E-Mail, Bericht, Notiz), ohne Recherche.
+  if (vault) out.push({ id: "write", label: "Write" });
   if (deep) out.push({ id: "deep-search", label: "Deep Search" });
   if (canFork(id)) out.push({ id: "fork", label: "Fork" });
   if (vault) out.push({ id: "vault", label: "Vault" });
@@ -87,12 +90,13 @@ export function composerModeOptions(agentId, caps) {
  * (insert-only popup still types the command; send must not treat it as chat).
  * The base mode id is "chat" on every head. °_Agent only relabels it Search.
  *
- * @param {string} sendAction  chat | deep-search | fork | swarm | vault
+ * @param {string} sendAction  chat | deep-search | fork | swarm | vault | write
  * @param {string} text
- * @returns {{ action: "chat" | "deep-search" | "fork" | "swarm", text: string, vaultSearch?: boolean }}
+ * @returns {{ action: "chat" | "deep-search" | "fork" | "swarm", text: string, vaultSearch?: boolean, write?: boolean }}
  */
 export function resolveComposerAction(sendAction, text) {
   const vaultMode = sendAction === "vault";
+  const writeMode = sendAction === "write";
   const mode =
     sendAction === "deep-search" ||
     sendAction === "fork" ||
@@ -130,6 +134,7 @@ export function resolveComposerAction(sendAction, text) {
     return { action: "swarm", text: String(swarm[1] || "").trim() };
   }
   if (vaultMode) return { action: "chat", text: trimmed, vaultSearch: true };
+  if (writeMode) return { action: "chat", text: trimmed, write: true };
   return { action: "chat", text: trimmed };
 }
 

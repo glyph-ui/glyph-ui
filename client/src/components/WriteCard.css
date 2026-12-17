@@ -1,0 +1,100 @@
+/* Write-Modus: Text im Feld, Kopier-Knopf, Hinweise, Folgeaufträge. */
+
+.write-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.write-card-box {
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--text) 22%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text) 4%, var(--bg));
+}
+
+.write-card-text {
+  padding: 12px 14px;
+  padding-right: 92px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: var(--type-chat, 0.85rem);
+  line-height: var(--type-chat-leading, 1.48);
+  color: var(--text);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.write-card-text:focus-visible,
+.write-card-copy:focus-visible,
+.write-card-option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.write-card-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border));
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--gold);
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.write-card-copy:hover {
+  background: color-mix(in srgb, var(--gold) 12%, var(--bg));
+}
+
+.write-card-copy.is-copied {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 30%, var(--border));
+}
+
+.write-card-notes {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.write-card-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.write-card-option {
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--text) 28%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, var(--bg));
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.write-card-option:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+}
+
+.write-card-option:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 600px) {
+  .write-card-text {
+    padding-right: 14px;
+    padding-top: 40px;
+  }
+}

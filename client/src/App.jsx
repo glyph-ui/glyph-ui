@@ -84,6 +84,8 @@ import {
 } from "./utils/attachments.js";
 import { invalidateWsToken, wsUrl } from "./utils/format.js";
 import { createOfflineNotice } from "./utils/connNotice.js";
+import { writeCardData } from "./utils/writeCard.js";
+import WriteCard from "./components/WriteCard.jsx";
 import { resolveSeat, seatFetch } from "./utils/seat.js";
 import { surfaceHeaderControls, webLogout } from "./utils/webSurface.js";
 import { DONATE_TOOLTIP, DONATE_URL } from "./utils/donate.js";
@@ -199,6 +201,7 @@ const ABOUT_GLYPH = `**Glyph** ist dein Recherche-Assistent – ein Kollege, der
 **Was Glyph für dich tut**:
 
 - **Fachfragen beantworten (Search)** – Glyph recherchiert im Internet und antwortet mit Quellenlinks. Deine Unterlagen sieht Glyph dabei nicht.
+- **Texte formulieren (Write)** – E-Mails, Berichte, Notizen: Glyph glättet deinen Text oder baut ihn nach Auftrag um, ohne Recherche und ohne etwas dazuzuerfinden.
 - **Fundstellen liefern (Vault)** – durchsucht die freigegebene Wissenssammlung (PDFs, Word-Vorlagen, Notizen) und zeigt dir, wo es steht. Jede Fundstelle ist anklickbar.
 - **Große Aufgaben (Swarm)** – plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 
@@ -225,10 +228,13 @@ Glyph plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 Faustregel: klein und schnell → Chat, in den Wissenssammlungen → Vault, groß oder belegt → Swarm.`;
 
 /** Sendearten auf °_Agent — Search ist die Beschriftung, die Aktion bleibt Chat. */
-const SEND_MODES_HELP_AGENT = `Drei Arten, mit Glyph zu arbeiten:
+const SEND_MODES_HELP_AGENT = `Vier Arten, mit Glyph zu arbeiten:
 
 **Search** – die normale Frage.
 Glyph recherchiert im Internet und antwortet mit Quellenlinks. Deine Unterlagen sieht Glyph dabei nicht – dafür gibt es Vault.
+
+**Write** – Texte formulieren.
+Text oder Stichpunkte einfügen, gern mit Auftrag wie „als E-Mail“ oder „als kurzer Bericht“. Glyph formuliert, ohne zu recherchieren, und erfindet nichts dazu. Der fertige Text steht in einem Feld zum Kopieren, darunter Knöpfe wie „Kürzer“ oder „Förmlicher“.
 
 **Vault** – die Suche in deinen Wissenssammlungen.
 Glyph durchsucht Auditberichte, Vorlagen, Notizen und PDFs und zeigt die Fundstellen als Liste. Jede Fundstelle ist anklickbar, du landest direkt im Dokument. Und du kannst eine Fundstelle mit in die nächste Frage nehmen: dann bezieht Glyph die Antwort genau auf diese Stelle.
@@ -236,7 +242,7 @@ Glyph durchsucht Auditberichte, Vorlagen, Notizen und PDFs und zeigt die Fundste
 **Swarm** – für große Aufgaben, die belegt sein müssen.
 Glyph plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 
-Faustregel: Antwort gesucht → Search · Fundstelle gesucht → Vault · groß und belegpflichtig → Swarm.`;
+Faustregel: Antwort gesucht → Search · Text formulieren → Write · Fundstelle gesucht → Vault · groß und belegpflichtig → Swarm.`;
 
 /** Befehle & Skills — fester Intro-Text für das Panel, kein Modellaufruf. */
 const COMMANDS_HELP = `Das sind fertige Abläufe für wiederkehrende Aufgaben — aufrufbar über den Schrägstrich „/“ im Eingabefeld. Du tippst „/“, es erscheint eine Auswahlliste, du wählst den passenden Eintrag, ergänzt bei Bedarf noch ein Wort und schickst ab. Statt jedes Mal zu erklären, was du willst, sagst du einfach den Namen des Ablaufs.`;
@@ -247,6 +253,7 @@ const COMPOSER_MODE_HELP = {
   fork: "Session branchen — Text = optionale Directive",
   swarm: "Planer, Suche und Synthese mit Quellen",
   vault: "Arbeits-Vault beim Senden, Treffer in der Leiste",
+  write: "Glyph formuliert deinen Text, ohne Recherche",
 };
 
 /** Hint under the mode button. °_Agent's base mode is Search, same id as Chat. */
@@ -435,7 +442,7 @@ function AppInner() {
   const copiedTimerRef = useRef(null);
   /** Message id whose copy/speak actions are revealed (tap-to-show). */
   const [actionsMsgId, setActionsMsgId] = useState(null);
-  /** Composer action: chat | deep-search | fork | swarm | vault. */
+  /** Composer action: chat | deep-search | fork | swarm | vault | write. */
   const [sendAction, setSendAction] = useState(() => {
     try {
       const v = localStorage.getItem("gbt-action");
@@ -444,7 +451,8 @@ function AppInner() {
         v === "fork" ||
         v === "chat" ||
         v === "swarm" ||
-        v === "vault"
+        v === "vault" ||
+        v === "write"
       ) {
         return v;
       }
@@ -2209,7 +2217,7 @@ function AppInner() {
 
   /** Send a prepared payload to the agent (live turn). */
   const dispatchPayload = useCallback(
-    ({ text, action, displayText, attachments, vaultSearch, vaultSelected }) => {
+    ({ text, action, displayText, attachments, vaultSearch, vaultSelected, write }) => {
       if (!wsRef.current || wsRef.current.readyState !== 1) return;
 
       const wire =
@@ -2297,7 +2305,7 @@ function AppInner() {
             type: "chat",
             text,
             ...(wire.length ? { attachments: wire } : {}),
-            ...vault,
+            ...(write === true ? { write: true } : vault),
           }),
         );
       }
@@ -2567,6 +2575,7 @@ function AppInner() {
 
     const vaultMode =
       isAgentProfile && action === "chat" && sendAction === "vault";
+    const writeMode = isAgentProfile && action === "chat" && resolved.write === true;
     let vaultSelected = [];
     if (vaultMode) {
       // Antwort zuerst: die Engine sucht den Vault im Precheck automatisch.
@@ -2585,7 +2594,9 @@ function AppInner() {
       action,
       displayText,
       ...(atts.length ? { attachments: atts } : {}),
-      ...(vaultMode
+      ...(writeMode
+        ? { write: true }
+        : vaultMode
         ? {
             vaultSearch: true,
             ...(vaultSelected.length ? { vaultSelected } : {}),
@@ -2656,6 +2667,33 @@ function AppInner() {
     abortVaultSearch,
     runVaultSearch,
   ]);
+
+  /**
+   * Klick auf einen Folgeauftrag unter einer Write-Karte („Kürzer“ …).
+   * Geht immer als Write-Turn raus, egal welcher Modus gerade gewählt ist,
+   * und lässt den Text im Eingabefeld stehen.
+   */
+  const sendWriteOption = useCallback(
+    (label) => {
+      const text = String(label || "").trim();
+      if (!text || !connected || !wsRef.current || !isAgentProfile) return;
+      const payload = {
+        id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        text,
+        action: "chat",
+        displayText: text,
+        write: true,
+      };
+      if (busy || messages.some((m) => m.streaming)) {
+        queueRef.current = [...queueRef.current, payload];
+        setQueue([...queueRef.current]);
+        requestAnimationFrame(() => scrollToBottom());
+        return;
+      }
+      dispatchPayload(payload);
+    },
+    [busy, connected, dispatchPayload, isAgentProfile, messages, scrollToBottom],
+  );
 
   const rewindPoints = useMemo(
     () => rewindPointsFromMessages(messages),
@@ -3180,7 +3218,7 @@ function AppInner() {
     if (!canForkAction && sendAction === "fork") {
       setSendAction("chat");
     }
-    if (!isAgentProfile && sendAction === "vault") {
+    if (!isAgentProfile && (sendAction === "vault" || sendAction === "write")) {
       setSendAction("chat");
     }
   }, [canDeepSearch, canSwarmAction, canForkAction, isAgentProfile, sendAction]);
@@ -3679,6 +3717,9 @@ function AppInner() {
     }
     if (sendAction === "swarm") {
       return "Thema eingeben — Swarm sucht und belegt mit Quellen";
+    }
+    if (sendAction === "write") {
+      return "Text oder Stichpunkte einfügen — optional mit Auftrag, z. B. „als E-Mail“";
     }
     if (sendAction === "fork") {
       return "Optional: Directive für den Fork… (leer = nur Session branchen)";
@@ -4808,7 +4849,13 @@ function AppInner() {
                               {m.streaming ? " …" : ""}
                             </span>
                           </div>
-                          {m.text || m.steps?.length || m.drafts?.length ? (
+                          {writeCardData(m) ? (
+                            <WriteCard
+                              {...writeCardData(m)}
+                              onOption={sendWriteOption}
+                              disabled={!connected}
+                            />
+                          ) : m.text || m.steps?.length || m.drafts?.length ? (
                             <AssistantText
                               text={m.text}
                               steps={m.steps}

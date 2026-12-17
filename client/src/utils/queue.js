@@ -78,6 +78,7 @@ function loadPersistedQueue() {
                   : ""),
           ...(attachments.length ? { attachments } : {}),
           ...(q.vaultSearch === true ? { vaultSearch: true } : {}),
+          ...(q.write === true ? { write: true } : {}),
           ...(Array.isArray(q.vaultSelected) && q.vaultSelected.length
             ? {
                 vaultSelected: q.vaultSelected

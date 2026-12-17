@@ -3752,6 +3752,8 @@ class GrokBridge {
         if (Array.isArray(opts.vaultSelected)) {
           glyph.vaultSelected = opts.vaultSelected;
         }
+        // Write: nur formulieren, keine Suche (Engine zweigt vor dem Tool-Loop ab).
+        if (opts.write === true) glyph.write = true;
       }
       if (opts.swarm === true) glyph.swarm = true;
       result = await this.connection.agent.request(
@@ -4288,6 +4290,7 @@ wss.on("connection", (ws, req) => {
         await b.chat(msg.text || "", normalizeAttachments(msg.attachments), {
           vaultSearch: msg.vaultSearch,
           vaultSelected: msg.vaultSelected,
+          write: msg.write === true,
         });
       } else if (msg.type === "deep_search" || msg.type === "deep-search") {
         await b.deepSearch(

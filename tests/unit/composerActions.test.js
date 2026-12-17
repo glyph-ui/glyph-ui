@@ -94,14 +94,32 @@ describe("canSwarm / labels", () => {
   });
 });
 
+describe("resolveComposerAction write", () => {
+  it("Write is a chat turn flagged write", () => {
+    assert.deepEqual(resolveComposerAction("write", "  bitte glätten  "), {
+      action: "chat",
+      text: "bitte glätten",
+      write: true,
+    });
+    assert.equal(composerActionLabel("write", "glyph-agent"), "Write");
+  });
+});
+
 describe("composerModeOptions", () => {
-  it("shows Vault and Swarm on °_Agent, not the blocked modes", () => {
+  it("shows Write, Vault and Swarm on °_Agent, not the blocked modes", () => {
     const opts = composerModeOptions("glyph-agent", { deepSearch: false, swarm: true });
     assert.deepEqual(
       opts.map((o) => o.id),
-      ["chat", "vault", "swarm"],
+      ["chat", "write", "vault", "swarm"],
     );
     assert.equal(opts[0].label, "Search");
+    assert.equal(opts[1].label, "Write");
+  });
+
+  it("Write only on °_Agent", () => {
+    for (const head of ["grok", "_code", "_tick"]) {
+      assert.ok(!composerModeOptions(head, { deepSearch: true, swarm: true }).some((o) => o.id === "write"));
+    }
   });
 
   it("shows Deep Search and Fork on Grok, not Swarm or Vault", () => {

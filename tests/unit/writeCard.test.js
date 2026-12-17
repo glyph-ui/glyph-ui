@@ -4,7 +4,7 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { writeCardData } from "../../client/src/utils/writeCard.js";
+import { writeCardData, writeParagraphs } from "../../client/src/utils/writeCard.js";
 
 const trace = (write) => ({ mode: "write", write });
 
@@ -42,5 +42,18 @@ describe("writeCardData", () => {
     });
     assert.deepEqual(d.notes, ["a", "b", "c"]);
     assert.deepEqual(d.options, ["1", "2", "3", "4", "5"]);
+  });
+});
+
+describe("writeParagraphs", () => {
+  it("splits at blank lines, keeps single line breaks", () => {
+    assert.deepEqual(
+      writeParagraphs("Sehr geehrter Herr [Name],\n\nText.\n\n\nMit freundlichen Grüßen\n[Name]\n"),
+      ["Sehr geehrter Herr [Name],", "Text.", "Mit freundlichen Grüßen\n[Name]"],
+    );
+  });
+
+  it("keeps list lines together", () => {
+    assert.deepEqual(writeParagraphs("- a\n- b"), ["- a\n- b"]);
   });
 });

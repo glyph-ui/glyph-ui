@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./WriteCard.css";
+import { writeParagraphs as paragraphs } from "../utils/writeCard.js";
 
 /**
  * Write-Ergebnis: Text im Feld mit Kopier-Knopf, darunter Hinweise und
@@ -39,16 +40,21 @@ export default function WriteCard({ text, notes = [], options = [], onOption, di
   return (
     <div className="write-card">
       <div className="write-card-box">
-        <button
-          type="button"
-          className={`write-card-copy${copied ? " is-copied" : ""}`}
-          onClick={copy}
-          aria-label="Text kopieren"
-        >
-          {copied ? "Kopiert" : "Kopieren"}
-        </button>
         <div className="write-card-text" tabIndex={0} aria-label="Formulierter Text">
-          {text}
+          {/* Knopf fließt rechts oben mit, der Text läuft darum herum. */}
+          <button
+            type="button"
+            className={`write-card-copy${copied ? " is-copied" : ""}`}
+            onClick={copy}
+            aria-label="Text kopieren"
+          >
+            {copied ? "Kopiert" : "Kopieren"}
+          </button>
+          {paragraphs(text).map((p, i) => (
+            <p key={i} className="write-card-p">
+              {p}
+            </p>
+          ))}
         </div>
       </div>
       {notes.length ? (

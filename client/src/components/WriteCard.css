@@ -8,22 +8,39 @@
 }
 
 .write-card-box {
-  position: relative;
   border: 1px solid color-mix(in srgb, var(--text) 22%, var(--border));
   border-radius: 10px;
   background: color-mix(in srgb, var(--text) 4%, var(--bg));
 }
 
+/* Gleiche Leseschrift wie normale Antworten (.msg-assistant .md-body). */
 .write-card-text {
   padding: 12px 14px;
-  padding-right: 92px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  font-family: "Literata Variable", Literata, "Iowan Old Style", Palatino, Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
   font-size: var(--type-chat, 0.85rem);
   line-height: var(--type-chat-leading, 1.48);
+  letter-spacing: 0.005em;
   color: var(--text);
   user-select: text;
   -webkit-user-select: text;
+}
+
+.write-card-text::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.write-card-p {
+  margin: 0 0 0.65em;
+  white-space: pre-wrap;
+}
+
+.write-card-p:last-of-type {
+  margin-bottom: 0;
 }
 
 .write-card-text:focus-visible,
@@ -34,18 +51,21 @@
 }
 
 .write-card-copy {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+  float: right;
+  margin: -4px -6px 6px 12px;
   padding: 3px 10px;
   border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border));
   border-radius: 999px;
   background: var(--bg);
   color: var(--gold);
   font: inherit;
+  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   font-size: 11px;
   line-height: 1.35;
+  letter-spacing: normal;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .write-card-copy:hover {
@@ -92,9 +112,3 @@
   cursor: default;
 }
 
-@media (max-width: 600px) {
-  .write-card-text {
-    padding-right: 14px;
-    padding-top: 40px;
-  }
-}

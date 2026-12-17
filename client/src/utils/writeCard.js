@@ -32,3 +32,16 @@ export function writeCardData(m) {
     options: clean(tr.write.options, 5),
   };
 }
+
+/**
+ * Absätze an Leerzeilen trennen; einfache Zeilenumbrüche (Anrede, Gruß,
+ * Aufzählung) bleiben im Absatz erhalten. Kopiert wird der Originaltext.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function writeParagraphs(text) {
+  return String(text || "")
+    .split(/\n\s*\n/)
+    .map((p) => p.replace(/^\n+|\n+$/g, ""))
+    .filter((p) => p.trim());
+}

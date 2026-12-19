@@ -83,3 +83,12 @@
     transition: none;
   }
 }
+
+/* Am Handy: Modus-Knopf („Search“) wie die übrigen Knöpfe 44 px hoch
+   (vorher 40 px). Mit Maus bleibt er kompakt. */
+@media (pointer: coarse) {
+  :root.web-surface .composer-mode-btn {
+    height: 2.75rem;
+    min-height: 2.75rem;
+  }
+}

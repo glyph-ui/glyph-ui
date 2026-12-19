@@ -27,6 +27,8 @@ export const WEB_SKILL_TEXT = {
   "stop-slop": "Knapp schreiben: Kern zuerst, keine Floskeln, nichts Erfundenes.",
   pdf: "PDF auswerten: Text und Tabellen aus einer PDF herausziehen.",
   docx: "Word-Dokument: Bericht oder Brief als Word-Datei aufsetzen.",
+  "optionen-vergleichen":
+    "Optionen vergleichen: Glyph beleuchtet eine Frage aus 2–4 Blickwinkeln und fasst die Abwägung zusammen.",
 };
 
 export const WEB_HIDDEN_SKILLS = new Set([

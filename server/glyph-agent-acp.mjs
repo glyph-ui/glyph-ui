@@ -19,7 +19,10 @@ import { buildPromptWithAttachments } from "../shared/attachments.mjs";
 import { createIdleTimer } from "./acpIdle.mjs";
 import { createSessionCancelGate } from "./acpCancel.mjs";
 import { buildStepBanner, formatThinkStep, resolveStepDisplay } from "./stepBanner.mjs";
-import { webSafeStepText } from "./webSurface.mjs";
+import { WEB_BLOCKED_SKILLS, webSafeStepText } from "./webSurface.mjs";
+import { listSkillsForProfile } from "./skills.js";
+import { resolveSkillCall } from "./skillExpand.mjs";
+import os from "node:os";
 import { agentVaultBodyFromMeta } from "./vaultFlags.mjs";
 import { sliceMessagesBeforeUser } from "../shared/rewind.mjs";
 import { cloneSessionStore } from "../shared/composerActions.mjs";
@@ -579,6 +582,29 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
 
   // Text + Textanhänge + Bilder (Stufe 1 Text / Stufe 2 Vision image_url).
   const built = await buildPromptWithAttachments(params.prompt || []);
+  // „/name …“: Skill-Anleitung mitschicken (°_Agent liest Skills nicht selbst).
+  // Sie geht als eigenes Feld `skill` an glyph-agent (System-Prompt) und gilt
+  // für den Rest der Sitzung, damit mehrstufige Abläufe (/grilling) weiterlaufen;
+  // ein neuer Aufruf ersetzt sie. Die Nachricht bleibt die Frage des Nutzers.
+  if (!IS_CODE) {
+    try {
+      const catalog = await listSkillsForProfile("glyph-agent", {
+        home: os.homedir(),
+        cwd: process.cwd(),
+        env: process.env,
+      });
+      const hit = await resolveSkillCall(built.message, catalog.skills, {
+        web: IS_WEB_SURFACE,
+        blocked: WEB_BLOCKED_SKILLS,
+      });
+      if (hit) {
+        store.skill = { name: hit.name, text: hit.text };
+        built.message = hit.message;
+      }
+    } catch {
+      /* ohne Katalog: Nachricht unverändert */
+    }
+  }
   store.messages.push({ role: "user", content: built.message });
 
   // Per-session cancel gate (session/cancel aborts this controller).
@@ -612,6 +638,7 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
     const glyphMeta = params?._meta?.glyph || {};
     let body = {
       message: built.message,
+      ...(store.skill ? { skill: store.skill } : {}),
       attachments: built.attachments,
       // OpenAI-style image_url parts (data: URLs) for vision models
       images: Array.isArray(built.images) ? built.images : [],

@@ -336,7 +336,9 @@ export function buildCompact(trace) {
 
   // Web-Fläche: Spur ohne Anbieter/Modell (Server entfernt sie) — nur Aktivität.
   if (trace.surface === "web") {
-    if (trace.direct) return "ohne Suche beantwortet";
+    // Feste Hilfe-Antwort oder keine Suche gelaufen (z. B. /5-whys):
+    // nicht „Vault-Recall · keine Quellen gefunden“.
+    if (trace.direct || trace.searched === false) return "ohne Suche beantwortet";
     return activity ? `${activity} · ${status}` : status;
   }
   let line = activity

@@ -294,3 +294,11 @@
     margin-left: 8px;
   }
 }
+
+/* Antwort-Zeile auf dem Web: nur Hinweis, nicht aufklappbar. */
+.web-surface span.assistant-meta-line,
+.web-surface span.assistant-meta-line:hover {
+  cursor: default;
+  border-color: color-mix(in srgb, var(--muted) 22%, var(--border));
+  color: color-mix(in srgb, var(--muted) 55%, var(--text));
+}

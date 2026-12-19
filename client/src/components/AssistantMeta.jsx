@@ -15,6 +15,19 @@ function AssistantMeta({ trace }) {
   if (!trace || typeof trace !== "object") return null;
   const compact = buildCompact(trace);
 
+  // Web-Fläche: nur die Kurzzeile. Die Details zeigen dort nichts außer
+  // Technik (Retrieval, Schwelle) — Quellen stehen als Chips darunter.
+  if (trace.surface === "web") {
+    return (
+      <div className="assistant-meta" data-testid="assistant-meta">
+        <span className="assistant-meta-line">
+          <span className="assistant-meta-dot" aria-hidden="true" />
+          {compact}
+        </span>
+      </div>
+    );
+  }
+
   return (
     <div className="assistant-meta" data-testid="assistant-meta">
       <button

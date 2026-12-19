@@ -281,3 +281,16 @@
     display: inline-flex;
   }
 }
+
+/* Untere Leiste der Eingabe: alles auf eine Mittellinie (vorher an der
+   Unterkante: Modus-Hinweis 11 px tiefer als „Search“, Senden 8 px höher),
+   dazu etwas Abstand zwischen „Search“ und dem Hinweis. */
+@media (min-width: 640px) {
+  :root.web-surface .composer-row {
+    align-items: center;
+  }
+
+  :root.web-surface .composer-mode-hint {
+    margin-left: 8px;
+  }
+}

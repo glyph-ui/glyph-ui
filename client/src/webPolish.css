@@ -302,3 +302,34 @@
   border-color: color-mix(in srgb, var(--muted) 22%, var(--border));
   color: color-mix(in srgb, var(--muted) 55%, var(--text));
 }
+
+/* Aktiver Ablauf (/5-whys …) über dem Eingabefeld, mit „Beenden“. */
+.skill-active-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  padding: 5px 6px 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--gold, #e0a93a) 35%, var(--border));
+  border-radius: 8px;
+  font-size: 0.78rem;
+  color: color-mix(in srgb, var(--muted) 40%, var(--text));
+}
+.skill-active-text b {
+  color: var(--gold, #e0a93a);
+  font-weight: 600;
+}
+.skill-active-end {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--muted) 30%, var(--border));
+  border-radius: 6px;
+  padding: 3px 10px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.skill-active-end:hover {
+  border-color: var(--gold, #e0a93a);
+  color: var(--gold, #e0a93a);
+}

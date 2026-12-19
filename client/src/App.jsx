@@ -36,7 +36,7 @@ import {
 } from "./utils/slash.js";
 import { hardReloadUi } from "./utils/reloadUi.js";
 import { webMeterHint, webMeterLabel } from "./utils/webMeter.js";
-import { webSkills } from "./utils/commandText.js";
+import { skillCallName, webSkills } from "./utils/commandText.js";
 import { providerErrorSummary } from "./utils/providerError.js";
 import { applyComposerMirrorMetrics } from "./utils/composerMirror.js";
 import { scrollChildIntoView } from "./utils/scrollChild.js";
@@ -640,6 +640,12 @@ function AppInner() {
     };
   }, []);
   const [skills, setSkills] = useState([]);
+  /** °_Agent: gewählter Ablauf (/5-whys …), gilt bis „Beenden“ oder Neu beginnen. */
+  const [activeSkill, setActiveSkill] = useState(null);
+  const skillsRef = useRef([]);
+  skillsRef.current = skills;
+  const webSurfaceRef = useRef(webSurface);
+  webSurfaceRef.current = webSurface;
   const [skillsHint, setSkillsHint] = useState(null);
   const [skillsLoading, setSkillsLoading] = useState(false);
   const [skillsError, setSkillsError] = useState("");
@@ -1939,6 +1945,11 @@ function AppInner() {
           return;
         }
 
+        if (msg.type === "skill_ended") {
+          setActiveSkill(null);
+          return;
+        }
+
         if (msg.type === "rewind_result") {
           setRewindBusy(false);
           setRewindOpen(false);
@@ -2316,10 +2327,28 @@ function AppInner() {
             ...(write === true ? { write: true } : vault),
           }),
         );
+        if (agent?.id === "glyph-agent" || agent?.id === "agent") {
+          const started = skillCallName(text, skillsRef.current, {
+            web: webSurfaceRef.current,
+          });
+          if (started) setActiveSkill(started);
+        }
       }
     },
     [scrollTurnStart, agent?.id],
   );
+
+  const endSkill = useCallback(() => {
+    setActiveSkill(null);
+    if (wsRef.current && wsRef.current.readyState === 1) {
+      wsRef.current.send(JSON.stringify({ type: "skill_end" }));
+    }
+  }, []);
+
+  // Neu beginnen / neue Sitzung: kein Ablauf mehr aktiv.
+  useEffect(() => {
+    if (messages.length === 0) setActiveSkill(null);
+  }, [messages.length]);
 
   const dispatchQueuedRef = useRef(dispatchPayload);
   dispatchQueuedRef.current = dispatchPayload;
@@ -5103,6 +5132,21 @@ function AppInner() {
                   </li>
                 ))}
               </ol>
+            </div>
+          ) : null}
+          {activeSkill && isAgentProfile ? (
+            <div className="skill-active-bar" role="status">
+              <span className="skill-active-text">
+                Ablauf <b>/{activeSkill}</b> aktiv
+              </span>
+              <button
+                type="button"
+                className="skill-active-end"
+                onClick={endSkill}
+                title="Ablauf beenden — ab der nächsten Nachricht antwortet Glyph wieder normal"
+              >
+                Beenden
+              </button>
             </div>
           ) : null}
           <div className="context-lvl-row">

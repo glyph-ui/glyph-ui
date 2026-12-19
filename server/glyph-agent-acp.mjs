@@ -323,6 +323,23 @@ app.onRequest(
   },
 );
 
+// --- session.skillEnd (custom): gewählten Ablauf (/5-whys …) bewusst beenden ---
+app.onRequest(
+  "session.skillEnd",
+  (raw) => ({ sessionId: raw?.sessionId }),
+  async ({ params }) => {
+    const store = sessions.get(params.sessionId);
+    if (!store) {
+      const err = new Error(`Unbekannte oder beendete Session: ${params.sessionId}`);
+      err.code = -32602;
+      throw err;
+    }
+    const ended = store.skill?.name || null;
+    store.skill = null;
+    return { sessionId: params.sessionId, ended };
+  },
+);
+
 app.onRequest(acp.methods.agent.session.close, async ({ params }) => {
   sessions.delete(params.sessionId);
   return {};

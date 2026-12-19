@@ -11,6 +11,7 @@
  *   { type: "deep_search", text: "...", attachments?: AttachmentMeta[] }
  *   { type: "fork", text?: "..." }        // ACP session/fork (+ optional directive)
  *   { type: "rewind", dropUserIndex: number } // Verlauf vor diesem User-Turn kappen
+ *   { type: "skill_end" }                   // °_Agent: gewählten Ablauf beenden
  *   { type: "reset" }
  *   { type: "reconnect" }   // start/restart grok agent process
  *   { type: "disconnect" }  // quit agent (like /quit) — stay offline until reconnect
@@ -4050,6 +4051,26 @@ class GrokBridge {
   }
 
   /**
+   * °_Agent: gewählten Ablauf (Slash-Skill) beenden — die Anleitung geht ab
+   * der nächsten Nachricht nicht mehr mit (session.skillEnd im Adapter).
+   */
+  async endSkill() {
+    let ended = null;
+    if (this.connected && this.connection?.agent?.request && this.sessionId) {
+      try {
+        const res = await this.connection.agent.request("session.skillEnd", {
+          sessionId: this.sessionId,
+        });
+        ended = res?.ended ?? null;
+      } catch {
+        /* Adapter ohne skillEnd (Grok): nichts aktiv */
+      }
+    }
+    this.broadcast({ type: "skill_ended", ended });
+    return { ok: true, ended };
+  }
+
+  /**
    * Cancel the current prompt turn (ACP session/cancel).
    *
    * Soft cancel only — never kills the agent process mid-tool (that could
@@ -4329,6 +4350,8 @@ wss.on("connection", (ws, req) => {
       } else if (msg.type === "rewind") {
         const result = await b.rewindTurn(msg.dropUserIndex);
         ws.send(JSON.stringify({ type: "rewind_ack", ...result }));
+      } else if (msg.type === "skill_end") {
+        await b.endSkill();
       } else if (msg.type === "reset") {
         await b.reset();
       } else if (msg.type === "cancel" || msg.type === "stop") {

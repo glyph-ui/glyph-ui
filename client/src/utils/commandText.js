@@ -51,3 +51,20 @@ export function webSkills(skills) {
       return text ? { ...s, description: text, inputHint: undefined } : s;
     });
 }
+
+/**
+ * Startet diese Nachricht einen Ablauf (eigener Skill, „/name …“)? Spiegelt die
+ * Regel der °_Agent-Brücke (server/skillExpand.mjs): nur Skills aus dem eigenen
+ * Ordner, auf dem Web nur freigegebene. Liefert den Namen oder null.
+ */
+export function skillCallName(text, skills, { web = false } = {}) {
+  const m = /^\s*\/([a-z0-9][a-z0-9_-]*)(?:\s|$)/i.exec(String(text || ""));
+  if (!m) return null;
+  const name = m[1].toLowerCase();
+  const hit = (skills || []).find(
+    (s) => String(s?.name || "").replace(/^\//, "").toLowerCase() === name,
+  );
+  if (!hit || hit.source !== "user") return null;
+  if (web && hit.customer !== true) return null;
+  return name;
+}

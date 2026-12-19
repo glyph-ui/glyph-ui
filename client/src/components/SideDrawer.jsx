@@ -6,6 +6,7 @@
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { handleDialogTab } from "../utils/focusTrap.js";
+import { IconClose } from "./icons.jsx";
 
 /**
  * Stapel offener Panels. Mehrere SideDrawer können gleichzeitig offen sein
@@ -43,6 +44,8 @@ function isTopDrawer(id) {
  * @param {string} [props.closeLabel="Schließen"]  leer = kein Kopf-Schließen
  * @param {import("react").CSSProperties} [props.style]
  * @param {import("react").ReactNode} [props.gutter]
+ * @param {import("react").ReactNode} [props.footer]  feste Leiste unter dem Inhalt
+ * @param {boolean} [props.closeIcon]  Schließen als ✕-Symbol statt Textknopf
  */
 function SideDrawer({
   open,
@@ -60,6 +63,8 @@ function SideDrawer({
   closeLabel = "Schließen",
   style,
   gutter = null,
+  footer = null,
+  closeIcon = false,
 }) {
   const panelRef = useRef(null);
   const titleId = useId();
@@ -175,7 +180,17 @@ function SideDrawer({
         {(headExtra || closeLabel) ? (
           <div className="overview-head-actions app-drawer-head-actions">
             {headExtra}
-            {closeLabel ? (
+            {closeLabel && closeIcon ? (
+              <button
+                type="button"
+                className="app-drawer-close-icon"
+                onClick={onClose}
+                aria-label={closeLabel}
+                data-tip={closeLabel}
+              >
+                <IconClose size={18} />
+              </button>
+            ) : closeLabel ? (
               <button type="button" className="ghost" onClick={onClose}>
                 {closeLabel}
               </button>
@@ -184,6 +199,7 @@ function SideDrawer({
         ) : null}
       </header>
       <div className="app-drawer-body">{children}</div>
+      {footer ? <footer className="app-drawer-foot">{footer}</footer> : null}
     </aside>
   );
 }

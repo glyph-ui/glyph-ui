@@ -36,6 +36,7 @@ import {
 } from "./utils/slash.js";
 import { hardReloadUi } from "./utils/reloadUi.js";
 import { webMeterHint, webMeterLabel } from "./utils/webMeter.js";
+import { webSkills } from "./utils/commandText.js";
 import { providerErrorSummary } from "./utils/providerError.js";
 import { applyComposerMirrorMetrics } from "./utils/composerMirror.js";
 import { scrollChildIntoView } from "./utils/scrollChild.js";
@@ -244,9 +245,6 @@ Glyph durchsucht Auditberichte, Vorlagen, Notizen und PDFs und zeigt die Fundste
 Glyph plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 
 Faustregel: Antwort gesucht → Search · Text formulieren → Write · Fundstelle gesucht → Vault · groß und belegpflichtig → Swarm.`;
-
-/** Befehle & Skills — fester Intro-Text für das Panel, kein Modellaufruf. */
-const COMMANDS_HELP = `Das sind fertige Abläufe für wiederkehrende Aufgaben — aufrufbar über den Schrägstrich „/“ im Eingabefeld. Du tippst „/“, es erscheint eine Auswahlliste, du wählst den passenden Eintrag, ergänzt bei Bedarf noch ein Wort und schickst ab. Statt jedes Mal zu erklären, was du willst, sagst du einfach den Namen des Ablaufs.`;
 
 const COMPOSER_MODE_HELP = {
   chat: "Normale Nachricht an Glyph",
@@ -5690,8 +5688,7 @@ function AppInner() {
         onClose={closeDrawer}
         side={drawerSide}
         mode={drawerMode}
-        intro={COMMANDS_HELP}
-        skills={skills}
+        skills={webSurface ? webSkills(skills) : skills}
         agentCommands={agentCommands}
         internalHidden={Boolean(webSurface)}
         skillsHint={skillsHint}
@@ -5725,6 +5722,7 @@ function AppInner() {
               const ta = composerRef.current;
               if (!ta) return;
               const pos = cursor + inserted.length;
+              ta.focus({ preventScroll: true });
               try {
                 ta.setSelectionRange(pos, pos);
               } catch {

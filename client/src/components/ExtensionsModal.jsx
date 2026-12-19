@@ -11,18 +11,33 @@ import {
   withoutHiddenAgentCommands,
 } from "../utils/slash.js";
 import { scrollChildIntoView } from "../utils/scrollChild.js";
+import { cleanDescription } from "../utils/commandText.js";
+import { IconSearch } from "./icons.jsx";
 import { SideDrawer } from "./SideDrawer.jsx";
+import "../commandsDrawer.css";
 
-/** Unified badge label: SKILL / UI / USER */
-function badgeMeta(item) {
-  const kind = item?.kind;
-  if (kind === "ui") return { label: "UI", cls: "ui" };
-  if (kind === "skill") {
-    if (item?.source === "user") return { label: "USER", cls: "user" };
-    return { label: "SKILL", cls: "skill" };
-  }
-  // Agent-/command entries → USER (nutzer-/agent-seitig ausführbar)
-  return { label: "USER", cls: "user" };
+/*
+  Aufbau nach dem Figma-Vorschlag (Design-Runde 2026-12-19):
+  Kopf mit Titel und kurzer Zeile, Suche mit Lupe, Filter Alle/Befehle/Skills
+  (nur wenn es beides gibt), Gruppen mit Anzahl, unten „Ausgewählt … ·
+  Einfügen →“. Klick wählt aus; Einfügen, Enter oder Doppelklick setzt den
+  Eintrag ins Chatfeld und schließt die Leiste.
+*/
+
+const FILTERS = ["Alle", "Befehle", "Skills"];
+
+function IconArrowRight({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12h14m-5-5 5 5-5 5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 /**
@@ -31,7 +46,6 @@ function badgeMeta(item) {
  * @param {() => void} props.onClose
  * @param {Array<{ name: string, description?: string, inputHint?: string, kind?: string, source?: string }>} props.skills
  * @param {Array<{ name: string, description?: string, inputHint?: string }>} props.agentCommands
- * @param {string | null} [props.intro]  fester Erklärungstext über der Liste
  * @param {string | null} [props.skillsHint]
  * @param {boolean} [props.loading]
  * @param {string} [props.error]
@@ -39,6 +53,7 @@ function badgeMeta(item) {
  * @param {string} [props.initialQuery]  seed filter (e.g. from composer `/query`)
  * @param {"left"|"right"} [props.side]
  * @param {"push"|"overlay"} [props.mode]
+ * @param {boolean} [props.internalHidden]
  */
 function ExtensionsModal({
   open,
@@ -53,23 +68,22 @@ function ExtensionsModal({
   side = "right",
   mode = "overlay",
   internalHidden = false,
-  intro = null,
 }) {
   const [query, setQuery] = useState("");
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [filter, setFilter] = useState("Alle");
+  const [selectedKey, setSelectedKey] = useState("");
   const searchRef = useRef(null);
   const listRef = useRef(null);
   const rowRefs = useRef(new Map());
-  const openedRef = useRef(false);
+  const scrollOnSelect = useRef(false);
 
   const skillItems = useMemo(
     () =>
-      (skills || [])
-        .map((s) => ({
-          ...s,
-          kind: "skill",
-          name: String(s.name || "").replace(/^\//, ""),
-        })),
+      (skills || []).map((s) => ({
+        ...s,
+        kind: "skill",
+        name: String(s.name || "").replace(/^\//, ""),
+      })),
     [skills],
   );
 
@@ -92,21 +106,29 @@ function ExtensionsModal({
 
   // „/“ ist der gewohnte Auslöser — als Filter-Eingabe soll es nichts wegfiltern.
   const normQuery = query.replace(/^[/\s]+/, "");
-  const items = useMemo(
-    () => rankCatalog(skillItems, commandItems, normQuery),
-    [skillItems, commandItems, normQuery],
-  );
+  const groups = useMemo(() => {
+    const ranked = rankCatalog(skillItems, commandItems, normQuery);
+    const out = [
+      { label: "Befehle", entries: ranked.filter((i) => i.kind !== "skill") },
+      { label: "Skills", entries: ranked.filter((i) => i.kind === "skill") },
+    ];
+    return out.filter(
+      (g) => g.entries.length > 0 && (filter === "Alle" || filter === g.label),
+    );
+  }, [skillItems, commandItems, normQuery, filter]);
 
-  const filterEmpty = Boolean(query.trim()) && items.length === 0 && !loading;
+  const items = useMemo(() => groups.flatMap((g) => g.entries), [groups]);
+  const keyOf = (item) => `${item.kind}:${item.name}`;
+  const selected =
+    items.find((i) => keyOf(i) === selectedKey) || items[0] || null;
+  const showFilters = skillItems.length > 0 && commandItems.length > 0;
+  const filterEmpty = items.length === 0 && !loading && (Boolean(normQuery) || filter !== "Alle");
 
   useEffect(() => {
-    if (!open) {
-      openedRef.current = false;
-      return;
-    }
+    if (!open) return;
     setQuery(String(initialQuery || "").replace(/^[/\s]+/, ""));
-    setSelectedIndex(0);
-    openedRef.current = true;
+    setFilter("Alle");
+    setSelectedKey("");
     requestAnimationFrame(() => {
       if (listRef.current) listRef.current.scrollTop = 0;
     });
@@ -115,106 +137,120 @@ function ExtensionsModal({
   }, [open]);
 
   useEffect(() => {
-    if (items.length === 0) {
-      setSelectedIndex(0);
-      return;
-    }
-    setSelectedIndex((i) => Math.min(Math.max(0, i), items.length - 1));
-  }, [items.length, query]);
+    if (!open || !scrollOnSelect.current || !selected) return;
+    scrollOnSelect.current = false;
+    scrollChildIntoView(listRef.current, rowRefs.current.get(keyOf(selected)), {
+      block: "nearest",
+    });
+  }, [open, selected]);
 
-  useEffect(() => {
-    if (!open) return;
-    if (openedRef.current) {
-      openedRef.current = false;
-      return;
-    }
-    const item = items[selectedIndex];
+  const insert = (item) => {
     if (!item) return;
-    const el = rowRefs.current.get(`${item.kind}:${item.name}`);
-    scrollChildIntoView(listRef.current, el, { block: "nearest" });
-  }, [open, selectedIndex, items]);
-
-  const pick = (item, { close = false } = {}) => {
-    if (!item) return;
-    const phone =
-      typeof window !== "undefined" &&
-      window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
-    const shouldClose = close || phone;
-    onPick?.(item, { close: shouldClose });
-    if (shouldClose) {
-      onClose?.();
-      return;
-    }
-    requestAnimationFrame(() => searchRef.current?.focus());
+    onPick?.(item, { close: true });
+    onClose?.();
   };
 
-  const selected = items[selectedIndex] || null;
+  const move = (dir, focusRow = false) => {
+    if (!items.length) return;
+    const cur = selected ? items.findIndex((i) => keyOf(i) === keyOf(selected)) : -1;
+    const next = items[(cur + dir + items.length) % items.length];
+    scrollOnSelect.current = true;
+    setSelectedKey(keyOf(next));
+    if (focusRow) requestAnimationFrame(() => rowRefs.current.get(keyOf(next))?.focus());
+  };
+
+  const onKeys = (e, fromRow = false) => {
+    if (e.nativeEvent?.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      move(e.key === "ArrowDown" ? 1 : -1, fromRow);
+      return;
+    }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      insert(selected);
+    }
+  };
+
+  const footer = (
+    <>
+      <div className="cmd-foot-row">
+        <div className="cmd-foot-picked">
+          <span>{selected ? "Ausgewählt" : "Keine Auswahl"}</span>
+          {selected ? <code>{slashItemLabel(selected)}</code> : null}
+        </div>
+        <button
+          type="button"
+          className="cmd-insert"
+          disabled={!selected}
+          onClick={() => insert(selected)}
+        >
+          Einfügen <IconArrowRight size={15} />
+        </button>
+      </div>
+      <p className="cmd-foot-keys" aria-hidden="true">
+        <span><kbd>↑ ↓</kbd> wählen</span>
+        <span><kbd>Enter</kbd> einfügen</span>
+        <span><kbd>Esc</kbd> schließen</span>
+      </p>
+    </>
+  );
 
   return (
     <SideDrawer
       open={open}
       onClose={onClose}
-      kicker="Extensions"
       title="Befehle & Skills"
-      className="app-drawer--extensions"
-      ariaLabel="Erweiterungen und Befehle"
+      className="app-drawer--cmd"
+      ariaLabel="Befehle und Skills"
       initialFocusRef={searchRef}
       side={side}
       mode={mode}
-      meta={
-        <>
-          Auswahl setzt <code>/name</code> ins Eingabefeld — gesendet wird erst
-          dort.
-        </>
-      }
-      headExtra={
-        <button
-          type="button"
-          className="ghost extensions-head-zu"
-          disabled={!selected}
-          title="Ausgewählten Eintrag einfügen und Panel schließen"
-          onClick={() => pick(selected, { close: true })}
-        >
-          Einfügen &amp; zu
-        </button>
-      }
+      closeIcon
+      meta="Auswählen, ins Chatfeld einfügen und dort bearbeiten oder senden."
+      footer={footer}
     >
-      {intro ? <p className="overview-hint app-drawer-hint">{intro}</p> : null}
-      <p className="overview-hint app-drawer-hint">
-        <kbd>↑</kbd> <kbd>↓</kbd> wählen · <kbd>Enter</kbd> einfügen ·{" "}
-        <kbd>Esc</kbd> schließen · <kbd>/</kbd> öffnet dieses Panel auch im
-        Eingabefeld
-      </p>
-
-      <div className="extensions-search-row">
+      <div className="cmd-search">
+        <span className="cmd-search-icon" aria-hidden="true">
+          <IconSearch size={17} />
+        </span>
         <input
           ref={searchRef}
-          className="overview-search"
           type="search"
-          placeholder="Befehl oder Skill suchen …"
+          placeholder="Name oder Stichwort suchen …"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Befehle und Skills filtern"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") {
-              e.preventDefault();
-              setSelectedIndex((i) =>
-                Math.min(i + 1, Math.max(0, items.length - 1)),
-              );
-              return;
-            }
-            if (e.key === "ArrowUp") {
-              e.preventDefault();
-              setSelectedIndex((i) => Math.max(i - 1, 0));
-              return;
-            }
-            if (e.key === "Enter") {
-              e.preventDefault();
-              pick(items[selectedIndex], { close: e.metaKey || e.ctrlKey });
-            }
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelectedKey("");
           }}
+          aria-label="Befehle und Skills suchen"
+          aria-describedby="cmd-keys-help"
+          onKeyDown={(e) => onKeys(e)}
         />
       </div>
+      <p id="cmd-keys-help" className="sr-only">
+        Pfeiltasten wählen einen Eintrag, Enter fügt ihn ins Chatfeld ein, Escape
+        schließt die Leiste.
+      </p>
+
+      {showFilters ? (
+        <div className="cmd-filters" role="group" aria-label="Nach Typ filtern">
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              className={filter === f ? "is-on" : ""}
+              onClick={() => {
+                setFilter(f);
+                setSelectedKey("");
+              }}
+            >
+              {f}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       {error ? <p className="overview-hint overview-hint--error">{error}</p> : null}
       {loading ? <p className="overview-hint">Skills werden geladen…</p> : null}
@@ -222,38 +258,20 @@ function ExtensionsModal({
         <p className="overview-hint">{skillsHint}</p>
       ) : null}
 
-      <div
-        ref={listRef}
-        className="overview-list extensions-list"
-        role="listbox"
-        aria-label="Skills und Befehle"
-        onKeyDown={(e) => {
-          if (e.key === "ArrowDown") {
-            e.preventDefault();
-            setSelectedIndex((i) =>
-              Math.min(i + 1, Math.max(0, items.length - 1)),
-            );
-            return;
-          }
-          if (e.key === "ArrowUp") {
-            e.preventDefault();
-            setSelectedIndex((i) => Math.max(i - 1, 0));
-            return;
-          }
-          if (e.key === "Enter") {
-            e.preventDefault();
-            pick(items[selectedIndex], { close: e.metaKey || e.ctrlKey });
-          }
-        }}
-      >
+      <div ref={listRef} className="cmd-list">
+        <p role="status" className="sr-only">
+          {items.length} Treffer
+        </p>
         {filterEmpty ? (
-          <div className="extensions-empty">
-            <p className="slash-popup-empty">Keine Treffer</p>
+          <div className="cmd-empty">
+            <p className="cmd-empty-title">Keine Treffer</p>
+            <p>Versuche ein anderes Stichwort oder setze die Filter zurück.</p>
             <button
               type="button"
-              className="ghost extensions-reset-filter"
               onClick={() => {
                 setQuery("");
+                setFilter("Alle");
+                setSelectedKey("");
                 requestAnimationFrame(() => searchRef.current?.focus());
               }}
             >
@@ -261,64 +279,54 @@ function ExtensionsModal({
             </button>
           </div>
         ) : items.length === 0 && !loading ? (
-          <p className="slash-popup-empty" style={{ padding: 12 }}>
+          <p className="cmd-empty">
             Keine Einträge
-            {commandItems.length === 0
-              ? " — Agent-Commands erscheinen nach Verbindung."
+            {commandItems.length === 0 && skillItems.length === 0
+              ? " — sie erscheinen nach der Verbindung."
               : ""}
           </p>
         ) : (
-          items.map((item, i) => {
-            const key = `${item.kind}:${item.name}`;
-            const isSel = i === selectedIndex;
-            const badge = badgeMeta(item);
-            return (
-              <div
-                key={key}
-                className={`session-row extensions-row${isSel ? " is-selected" : ""}`}
-                onMouseEnter={() => setSelectedIndex(i)}
-              >
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={isSel}
-                  className="extensions-row-main"
-                  ref={(el) => {
-                    if (el) rowRefs.current.set(key, el);
-                    else rowRefs.current.delete(key);
-                  }}
-                  onClick={() => pick(item, { close: false })}
-                >
-                  <div className="session-main">
-                    <div className="extensions-row-title">
-                      <code>{slashItemLabel(item)}</code>
-                      <span className={`slash-badge slash-badge--${badge.cls}`}>
-                        {badge.label}
-                      </span>
-                      {item.source && item.source !== "user" ? (
-                        <span className="extensions-source">{item.source}</span>
-                      ) : null}
-                    </div>
-                    {item.description ? (
-                      <p className="session-summary">{item.description}</p>
-                    ) : null}
-                    {item.inputHint ? (
-                      <p className="extensions-hint-line">Args: {item.inputHint}</p>
-                    ) : null}
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  className="ghost extensions-row-zu"
-                  title="Einfügen & schließen"
-                  aria-label={`${slashItemLabel(item)} einfügen und schließen`}
-                  onClick={() => pick(item, { close: true })}
-                >
-                  Einfügen
-                </button>
-              </div>
-            );
-          })
+          groups.map((g) => (
+            <section key={g.label} className="cmd-group" aria-label={g.label}>
+              <h3 className="cmd-group-head">
+                {g.label}
+                <span className="cmd-count">{g.entries.length}</span>
+              </h3>
+              <ul>
+                {g.entries.map((item) => {
+                  const key = keyOf(item);
+                  const active = selected && keyOf(selected) === key;
+                  const desc = cleanDescription(item.description);
+                  return (
+                    <li key={key}>
+                      <button
+                        type="button"
+                        className={`cmd-row${active ? " is-selected" : ""}`}
+                        aria-pressed={Boolean(active)}
+                        ref={(el) => {
+                          if (el) rowRefs.current.set(key, el);
+                          else rowRefs.current.delete(key);
+                        }}
+                        onClick={() => setSelectedKey(key)}
+                        onDoubleClick={() => insert(item)}
+                        onKeyDown={(e) => onKeys(e, true)}
+                      >
+                        <span className="cmd-row-text">
+                          <code>{slashItemLabel(item)}</code>
+                          {desc ? <span className="cmd-row-desc">{desc}</span> : null}
+                        </span>
+                        {active ? (
+                          <span className="cmd-row-arrow">
+                            <IconArrowRight size={16} />
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))
         )}
       </div>
     </SideDrawer>

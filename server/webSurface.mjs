@@ -429,12 +429,23 @@ export function publicCwdForSeat(seat, cwd) {
  * Client braucht beides nicht). Gäste sehen zusätzlich nur freigegebene
  * Skills (`customer: true`).
  */
+/**
+ * Skills, die auf der Web-Fläche nie angeboten werden — für keinen Zugang.
+ * `merken` und `vault-ingest` arbeiten mit Vorlagen im privaten Arbeitsordner und schreiben
+ * in die Wissenssammlung; `grill-with-docs` legt Projektdateien an. Die Web-
+ * Fläche liest nur (Prüfung 2026-12-19). Glyph selbst sperrt dort zusätzlich
+ * alle Schreibwerkzeuge und nicht freigegebene Sammlungen (glyph-agent core/web_surface.py).
+ */
+export const WEB_BLOCKED_SKILLS = Object.freeze(["merken", "vault-ingest", "grill-with-docs"]);
+
 export function webSafeSkills(result, { guest = false } = {}) {
   const skills = Array.isArray(result?.skills) ? result.skills : [];
+  const blocked = new Set(WEB_BLOCKED_SKILLS);
   return {
     ...result,
     roots: [],
     skills: skills
+      .filter((s) => !blocked.has(String(s?.name || "").replace(/^\//, "")))
       .filter((s) => !guest || s?.customer === true)
       .map((s) => {
         const { path: _path, ...rest } = s || {};

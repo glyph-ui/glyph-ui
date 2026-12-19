@@ -413,14 +413,14 @@ describe("webSurface: keine lokalen Pfade auf der Web-Fläche", () => {
     const result = {
       roots: ["/Users/beispiel/.glyph/skills"],
       skills: [
-        { name: "merken", path: "/Users/beispiel/.glyph/skills/merken/SKILL.md", customer: true },
+        { name: "stop-slop", path: "/Users/beispiel/.glyph/skills/stop-slop/SKILL.md", customer: true },
         { name: "intern", path: "/Users/beispiel/.glyph/skills/intern/SKILL.md" },
       ],
       hint: "x",
     };
     const owner = webSafeSkills(result);
     assert.deepEqual(owner.roots, []);
-    assert.deepEqual(owner.skills.map((s) => s.name), ["merken", "intern"]);
+    assert.deepEqual(owner.skills.map((s) => s.name), ["stop-slop", "intern"]);
     assert.ok(!JSON.stringify(owner).includes("/Users/"));
     assert.equal(owner.hint, "x");
   });
@@ -431,6 +431,21 @@ describe("webSurface: keine lokalen Pfade auf der Web-Fläche", () => {
       { guest: true },
     );
     assert.deepEqual(guest.skills, [{ name: "a", customer: true }]);
+  });
+
+  it("Skills: schreibende Skills nie auf der Web-Fläche", () => {
+    const skills = [
+      { name: "merken", customer: true },
+      { name: "/vault-ingest", customer: true },
+      { name: "grill-with-docs", customer: true },
+      { name: "5-whys", customer: true },
+    ];
+    for (const guest of [false, true]) {
+      assert.deepEqual(
+        webSafeSkills({ skills }, { guest }).skills.map((s) => s.name),
+        ["5-whys"],
+      );
+    }
   });
 
   it("Skills: übersteht kaputte Eingaben", () => {

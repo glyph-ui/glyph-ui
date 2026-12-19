@@ -25,12 +25,12 @@ export const WEB_SKILL_TEXT = {
   grilling:
     "Plan prüfen: Glyph stellt kritische Fragen, bis die Idee wirklich durchdacht ist.",
   "stop-slop": "Knapp schreiben: Kern zuerst, keine Floskeln, nichts Erfundenes.",
+  pdf: "PDF auswerten: Text und Tabellen aus einer PDF herausziehen.",
+  docx: "Word-Dokument: Bericht oder Brief als Word-Datei aufsetzen.",
 };
 
 export const WEB_HIDDEN_SKILLS = new Set([
   "review",
-  "docx",
-  "pdf",
   "grill-with-docs",
   "merken",
   "vault-ingest",

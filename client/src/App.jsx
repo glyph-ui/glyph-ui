@@ -35,6 +35,7 @@ import {
   withUiReloadCommand,
 } from "./utils/slash.js";
 import { hardReloadUi } from "./utils/reloadUi.js";
+import { webMeterHint, webMeterLabel } from "./utils/webMeter.js";
 import { providerErrorSummary } from "./utils/providerError.js";
 import { applyComposerMirrorMetrics } from "./utils/composerMirror.js";
 import { scrollChildIntoView } from "./utils/scrollChild.js";
@@ -88,7 +89,7 @@ import { writeCardData } from "./utils/writeCard.js";
 import WriteCard from "./components/WriteCard.jsx";
 import { resolveSeat, seatFetch } from "./utils/seat.js";
 import { surfaceHeaderControls, webLogout } from "./utils/webSurface.js";
-import { DONATE_TOOLTIP, DONATE_URL } from "./utils/donate.js";
+import { DONATE_URL } from "./utils/donate.js";
 import { modelHudText, shortModelLabel } from "./utils/assistantTrace.js";
 import {
   contextFillRatio,
@@ -679,6 +680,11 @@ function AppInner() {
     scrollRatio: 1,
     hasOverflow: false,
   });
+  /**
+   * Tatsächliche Kosten dieses Gesprächs (OpenRouter `usage.cost`, US-Dollar).
+   * Lebt nur im offenen Chat; nichts wird gespeichert. Leerer Chat → 0.
+   */
+  const [chatCostUsd, setChatCostUsd] = useState(0);
 
   /**
    * Lokales Modell (27B): Zustand + echtes Kontextfenster.
@@ -1965,6 +1971,10 @@ function AppInner() {
         }
 
         if (msg.type === "turn_done") {
+          const addedCost = Number(msg.usage?.costUsd);
+          if (Number.isFinite(addedCost) && addedCost > 0) {
+            setChatCostUsd((prev) => (Number(prev) || 0) + addedCost);
+          }
           const added = Number(msg.usage?.totalTokens);
           if (
             webSurface &&
@@ -3320,6 +3330,11 @@ function AppInner() {
     return contextFillRatio(withOverhead, meterWindow);
   }, [contextInfo, estimatedUsed, meterWindow, meterOverhead]);
 
+  // Neuer/leerer Chat: Kosten wieder bei 0.
+  useEffect(() => {
+    if (messages.length === 0) setChatCostUsd(0);
+  }, [messages.length]);
+
   const goldFill = useMemo(
     () =>
       goldFillRatio(contextFill, scrollHud.scrollRatio, scrollHud.hasOverflow),
@@ -4183,7 +4198,7 @@ function AppInner() {
                       type="button"
                       className="pill pill-btn pill-btn--icon"
                       onClick={() => openDrawer("skills")}
-                      title="Befehle"
+                      data-tip="Befehle"
                       aria-label="Befehle"
                     >
                       <IconCommands size={18} />
@@ -4194,8 +4209,8 @@ function AppInner() {
                       type="button"
                       className="pill pill-btn pill-btn--icon"
                       onClick={toggleTheme}
-                      title="Theme"
-                      aria-label="Theme"
+                      data-tip="Hell/Dunkel"
+                      aria-label="Hell/Dunkel"
                     >
                       <IconTheme size={18} />
                     </button>
@@ -4207,7 +4222,7 @@ function AppInner() {
                         type="button"
                         className="pill pill-btn pill-btn--icon"
                         onClick={() => setWebPasswordOpen(true)}
-                        title="Kennwort und Gastzugang"
+                        data-tip="Kennwort"
                         aria-label="Kennwort und Gastzugang"
                       >
                         <IconKey size={18} />
@@ -4218,8 +4233,8 @@ function AppInner() {
                         type="button"
                         className="pill pill-btn pill-btn--icon"
                         onClick={() => hardReloadUi()}
-                        title="UI neu laden"
-                        aria-label="UI neu laden"
+                        data-tip="Neu beginnen"
+                        aria-label="Neu beginnen (Seite neu laden)"
                       >
                         <IconRefresh size={18} />
                       </button>
@@ -4231,7 +4246,7 @@ function AppInner() {
                         onClick={() => {
                           void webLogout().finally(() => window.location.reload());
                         }}
-                        title="Abmelden"
+                        data-tip="Abmelden"
                         aria-label="Abmelden"
                       >
                         <IconLogout size={18} />
@@ -4248,7 +4263,7 @@ function AppInner() {
                       href={DONATE_URL}
                       target="_blank"
                       rel="noreferrer"
-                      title={DONATE_TOOLTIP}
+                      data-tip="Spenden"
                       aria-label="Spenden (Ko-fi öffnet in einem neuen Tab)"
                     >
                       <IconHeart size={18} />
@@ -5068,15 +5083,39 @@ function AppInner() {
               overhead={meterOverhead}
               model={effectiveModel || contextInfo.model}
               estimated={displayEstimated}
-              pack={webSurface ? packMeter(chargedPack) : null}
+              /* glyph-ui.com: kein Guthaben-Paket (Bezahlmodell verworfen,
+                 es gibt den Spenden-Knopf). Der Balken zeigt Gesprächslänge
+                 und tatsächliche Kosten; voll → Seite neu, nicht komprimieren. */
+              pack={null}
+              plainLabel={
+                webSurface
+                  ? webMeterLabel({
+                      used: meterUsed,
+                      window: meterWindow,
+                      costUsd: chatCostUsd,
+                      estimated: displayEstimated,
+                    })
+                  : null
+              }
+              plainHint={
+                webSurface
+                  ? webMeterHint({
+                      used: meterUsed,
+                      window: meterWindow,
+                      costUsd: chatCostUsd,
+                      softCapPercent: contextInfo.softCapPercent || 80,
+                    })
+                  : null
+              }
               animateKey={sessionId || agent?.id || "new"}
               compactEnabled={
-                isGrokProfile &&
+                (webSurface || isGrokProfile) &&
                 connected &&
                 !busy &&
                 contextFill >= (contextInfo.softCapPercent || 80) / 100
               }
-              onCompact={sendCompact}
+              compactLabel={webSurface ? "Neu beginnen" : undefined}
+              onCompact={webSurface ? () => hardReloadUi() : sendCompact}
             />
           </div>
           <div className="composer-box-anchor">

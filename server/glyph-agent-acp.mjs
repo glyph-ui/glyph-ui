@@ -636,9 +636,13 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
     );
     let usedIn = 0;
     let usedOut = 0;
+    // Tatsächlich abgerechnete Kosten (OpenRouter `usage.cost`, US-Dollar).
+    let costUsd = 0;
     const addUsage = (done) => {
       const u = done?.usage;
       if (!u || typeof u !== "object") return;
+      const c = Number(u.cost_usd);
+      if (Number.isFinite(c) && c > 0) costUsd += c;
       const inp = Number(u.input) || 0;
       const out = Number(u.output) || 0;
       const total = Number(u.total) || 0;
@@ -779,6 +783,7 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
               totalTokens,
               inputTokens: usedIn,
               outputTokens: usedOut,
+              costUsd,
             },
           }
         : {}),

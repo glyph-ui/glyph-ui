@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./literata.css";
 import "./styles.css";
+import "./webPolish.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

@@ -56,6 +56,9 @@ function mixColor(a, b, t) {
  *   onCompact?: () => void,
  *   compactEnabled?: boolean,
  *   pack?: { label: string, fill: number, centsLeft: number, consumed: number, warn: boolean } | null,
+ *   plainLabel?: string | null,
+ *   plainHint?: string | null,
+ *   compactLabel?: string,
  * }} props
  */
 export function ContextLvlBar({
@@ -71,6 +74,9 @@ export function ContextLvlBar({
   onCompact = null,
   compactEnabled = false,
   pack = null,
+  plainLabel = null,
+  plainHint = null,
+  compactLabel = "Zusammenpressen",
 }) {
   const wrapRef = useRef(null);
   const canvasRef = useRef(null);
@@ -92,19 +98,29 @@ export function ContextLvlBar({
   const shownGold = packOn ? pack.fill : goldFill;
   const pct = Math.round(Math.min(1, Math.max(0, shownFill)) * 100);
   /* glyph-ui.com: Rest-Cent und Verbrauch (`200c · 0/512k`), Klartext im Tooltip. Schreibtisch: Fenster. */
+  /* glyph-ui.com: Klartext (Länge + Kosten), ohne „LVL“. */
+  const plainOn = !packOn && Boolean(plainLabel);
   const label = packOn
     ? pack.label
-    : formatLvlBarLabel(pct, estimated, {
+    : plainOn
+      ? plainLabel
+      : formatLvlBarLabel(pct, estimated, {
         tokens: true,
         used,
         window: windowTokens,
       });
-  const shownTooltip = packOn ? pack.hint || pack.label : tooltip;
+  const shownTooltip = packOn
+    ? pack.hint || pack.label
+    : plainOn
+      ? plainHint || plainLabel
+      : tooltip;
   const shortHint = packOn
     ? pack.warn
       ? `${label} — Guthaben wird knapp. ${pack.hint || ""}`.trim()
       : pack.hint || label
-    : pct <= 0
+    : plainOn
+      ? `${label}. Tippen für Erklärung.`
+      : pct <= 0
       ? `${label} — Kontext noch leer. Tippen für Legende.`
       : `${label} Kontext belegt. Tippen für Legende.`;
 
@@ -265,7 +281,7 @@ export function ContextLvlBar({
       className={`context-lvl-bar${open ? " is-open" : ""}${packOn && pack.warn ? " is-pack-warn" : ""}`}
       role="meter"
       tabIndex={0}
-      aria-label={packOn ? "Paket" : "Kontext-Füllung"}
+      aria-label={packOn ? "Paket" : plainOn ? "Gesprächslänge und Kosten" : "Kontext-Füllung"}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
@@ -297,6 +313,12 @@ export function ContextLvlBar({
               <span>Rest</span>
               <span>Verbrauch</span>
             </>
+          ) : plainOn ? (
+            <>
+              <span>Grau = Gesprächslänge</span>
+              <span>Gold = Leseposition</span>
+              <span>Strich = {Math.round(softCapRatio * 100)} %</span>
+            </>
           ) : (
             <>
               <span>Steine = Kontext</span>
@@ -313,7 +335,7 @@ export function ContextLvlBar({
                 onCompact();
               }}
             >
-              Zusammenpressen
+              {compactLabel}
             </button>
           ) : null}
           <span>{shownTooltip}</span>

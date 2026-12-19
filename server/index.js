@@ -48,6 +48,7 @@ import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import { startWsHeartbeat } from "./wsHeartbeat.mjs";
 import { discardUploads } from "./discardUploads.mjs";
+import { modelCatalog } from "./modelCatalog.mjs";
 import { parseSeat, SeatHub, webSeatKey, isWebSeatKey } from "./seats.js";
 import {
   WEB_AGENT_ID,
@@ -2747,6 +2748,16 @@ app.get("/api/context", async (req, res) => {
       ctx = await resolveContextDefaults({ profile, modelHint });
       if (sessionId) ctx = { ...ctx, sessionId };
     }
+    // Cloud-Modelle (°_Agent): Fenster automatisch aus dem OpenRouter-Katalog,
+    // passend zum Modell, das gerade antwortet (auch dem Ersatzmodell).
+    // Die Handtabelle bleibt nur Rückfall, wenn der Katalog nicht erreichbar ist.
+    if (profile !== "grok") {
+      const id = String(ctx.model || modelHint || "").trim();
+      if (id.includes("/")) {
+        const cl = await modelCatalog.contextLength(id);
+        if (cl) ctx = { ...ctx, window: cl, source: "openrouter" };
+      }
+    }
 
     res.json({
       ok: true,
@@ -3800,6 +3811,7 @@ class GrokBridge {
                 totalTokens,
                 inputTokens: Number(turnUsage.inputTokens) || 0,
                 outputTokens: Number(turnUsage.outputTokens) || 0,
+                costUsd: Math.max(0, Number(turnUsage.costUsd) || 0),
               },
             }
           : {}),

@@ -40,3 +40,34 @@ test("skillCallName: nur eigene Skills, auf dem Web nur freigegebene", async () 
   assert.equal(skillCallName("Warum? /5-whys", skills), null);
   assert.equal(skillCallName("/5-whysx", skills), null);
 });
+
+test("Alle bekannten Befehle und Skills haben einen deutschen Text", async () => {
+  const { GERMAN_TEXT, germanCommands, webSkills } = await import(
+    "../../client/src/utils/commandText.js"
+  );
+  // Stand 2026-12-19: Desktop-Liste (Grok-Befehle + Skills), ohne private Abläufe.
+  const names = `5-whys 5-whys-mirror always-approve code-review compact context
+    deep-research dream exa-search feedback flush goal implement learn-traces
+    long-running-background-tasks loop memory plugins precise-task reload-plugins
+    review session-info stop-slop workflow build-with-ai build-with-exa
+    create-skill create-workflow design docx domain-modeling einmal-job
+    execute-plan frontend-ux-engineer game-assets grill-with-docs grilling imagine
+    learn merken optionen-vergleichen pdf pptx pr-babysit resume-claude
+    resume-codex resume-cursor skill-design-principles statusline subagent-arena
+    tdd-intelligence threejs-frame-conventions tinyfish-authenticated
+    tinyfish-automation tinyfish-browser tinyfish-research tinyfish-web vault-ingest`
+    .split(/\s+/)
+    .filter(Boolean);
+  for (const n of names) assert.ok(GERMAN_TEXT[n], `fehlt: ${n}`);
+  for (const t of Object.values(GERMAN_TEXT)) {
+    assert.ok(!/\b(Use|Run|the|when|User)\b/.test(t), `englisch: ${t}`);
+  }
+  const out = germanCommands([
+    { name: "/compact", description: "Compress conversation history" },
+    { name: "neu", description: "unbekannt bleibt" },
+  ]);
+  assert.match(out[0].description, /^Verlauf verdichten/);
+  assert.equal(out[1].description, "unbekannt bleibt");
+  // Web behält seine eigenen Texte.
+  assert.match(webSkills([{ name: "docx", description: "x" }])[0].description, /aufsetzen/);
+});

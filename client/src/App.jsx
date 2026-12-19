@@ -36,7 +36,7 @@ import {
 } from "./utils/slash.js";
 import { hardReloadUi } from "./utils/reloadUi.js";
 import { webMeterHint, webMeterLabel } from "./utils/webMeter.js";
-import { skillCallName, webSkills } from "./utils/commandText.js";
+import { germanCommands, skillCallName, webSkills } from "./utils/commandText.js";
 import { providerErrorSummary } from "./utils/providerError.js";
 import { applyComposerMirrorMetrics } from "./utils/composerMirror.js";
 import { scrollChildIntoView } from "./utils/scrollChild.js";
@@ -5732,8 +5732,8 @@ function AppInner() {
         onClose={closeDrawer}
         side={drawerSide}
         mode={drawerMode}
-        skills={webSurface ? webSkills(skills) : skills}
-        agentCommands={agentCommands}
+        skills={webSurface ? webSkills(skills) : germanCommands(skills)}
+        agentCommands={germanCommands(agentCommands)}
         internalHidden={Boolean(webSurface)}
         skillsHint={skillsHint}
         loading={skillsLoading}

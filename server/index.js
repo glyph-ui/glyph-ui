@@ -47,6 +47,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import { startWsHeartbeat } from "./wsHeartbeat.mjs";
+import { discardUploads } from "./discardUploads.mjs";
 import { parseSeat, SeatHub, webSeatKey, isWebSeatKey } from "./seats.js";
 import {
   WEB_AGENT_ID,
@@ -214,9 +215,13 @@ const MAX_ATTACHMENT_BYTES = Number(
   process.env.GLYPH_UI_MAX_ATTACHMENT || 12 * 1024 * 1024,
 );
 const MAX_ATTACHMENTS_PER_MSG = 8;
-/** Drop files in uploads/ older than this (default 24h). */
+/**
+ * Drop files in uploads/ older than this (default 1h). °_Agent-Anhänge löscht
+ * chat() schon nach dem Turn; die Frist fängt nur Liegengebliebenes ab
+ * (nie abgeschickt, Grok-Profil, Fehler vor dem Senden).
+ */
 const UPLOAD_MAX_AGE_MS = Number(
-  process.env.GLYPH_UPLOAD_MAX_AGE_MS || 24 * 60 * 60 * 1000,
+  process.env.GLYPH_UPLOAD_MAX_AGE_MS || 60 * 60 * 1000,
 );
 const ALLOW_REMOTE =
   process.env.GLYPH_ALLOW_REMOTE === "1";
@@ -3800,6 +3805,10 @@ class GrokBridge {
           : {}),
       });
       this.broadcast(this.statusPayload({ busy: false, cancelling: false }));
+      // °_Agent: Anhänge stecken im Prompt, Folgefragen brauchen die Datei nicht.
+      if (this.agentId === "glyph-agent" || this.agentId === "agent") {
+        void discardUploads(UPLOAD_DIR, normalized).catch(() => {});
+      }
     }
     if (failed) throw failed;
   }

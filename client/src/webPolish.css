@@ -275,7 +275,8 @@
   color: var(--text);
 }
 
-@media (min-width: 900px) {
+/* Ab 640 px sichtbar, wie im Figma-Vorschlag (sm). */
+@media (min-width: 640px) {
   .composer-slash-hint {
     display: inline-flex;
   }

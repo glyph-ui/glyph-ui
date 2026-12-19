@@ -3702,6 +3702,23 @@ function AppInner() {
     window.location.reload();
   }, [buildMismatch, bridgeMeta?.build]);
 
+  // glyph-ui.com: ab 640 px steht „/ Befehle“ als Knopf in der Eingabezeile
+  // (wie im Figma-Vorschlag) — dann nicht noch einmal im Platzhalter.
+  const [slashHintShown, setSlashHintShown] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(min-width: 640px)").matches,
+  );
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
+    const mq = window.matchMedia("(min-width: 640px)");
+    const on = () => setSlashHintShown(mq.matches);
+    on();
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
+
   const composerPlaceholder = useMemo(() => {
     if (!connected) {
       return `Offline — tippen ok · / für Skills · senden nach ${agentLabel}-Verbindung`;
@@ -3740,8 +3757,11 @@ function AppInner() {
       return "Optional: Directive für den Fork… (leer = nur Session branchen)";
     }
     // Keep short: attach hints live in the empty state; long copy wraps badly on phones
+    if (webSurface && slashHintShown) return "Nachricht an Glyph …";
     return "Nachricht an Glyph …  ·  / für Befehle";
   }, [
+    webSurface,
+    slashHintShown,
     connected,
     isWorking,
     showStuffed,

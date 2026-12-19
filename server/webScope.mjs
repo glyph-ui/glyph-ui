@@ -74,7 +74,9 @@ function normPath(p) {
     }
     out.push(seg);
   }
-  return out.join("/");
+  // macOS liefert Umlaute zerlegt (NFD), getippte Pfade sind meist NFC.
+  // Ohne Angleich griff eine Sperre auf „…/Büro.pdf“ nur in einer Form.
+  return out.join("/").normalize("NFC");
 }
 
 /**

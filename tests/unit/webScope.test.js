@@ -121,3 +121,13 @@ describe("webScope: filterHits/filterVaults", () => {
     assert.equal(out.vaults[0].path, undefined);
   });
 });
+
+it("Sperre greift bei Umlauten in beiden Unicode-Formen", () => {
+  for (const stored of ["NFC", "NFD"]) {
+    const scope = { vaults: ["Wissen"], denyPaths: ["A/Büro.pdf".normalize(stored)] };
+    for (const form of ["NFC", "NFD"]) {
+      assert.equal(isPathAllowed("Wissen/A/Büro.pdf".normalize(form), scope), false);
+    }
+  }
+  assert.equal(isPathAllowed("Wissen/A/Bureau.pdf", { vaults: ["Wissen"], denyPaths: ["A/Büro.pdf"] }), true);
+});

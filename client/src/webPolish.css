@@ -92,3 +92,191 @@
     min-height: 2.75rem;
   }
 }
+
+/* ---- Anmeldeseite (Design-Runde 2026-12-19, nach dem Figma-Vorschlag) ---- */
+
+/* Das Wortbild enthält links die Feder. Bisher wurde Feder + Schriftzug als
+   Block zentriert, dadurch stand „Glyph“ rechts der Mitte und GLYPH-UI.COM
+   wirkte verrutscht. Jetzt steht das Wort auf der Achse, die Feder hängt
+   links davor (Feder 0–369 px, Wort 452–1455 px von 1456 px Bildbreite:
+   Wortmitte liegt 15,5 % rechts der Bildmitte). */
+.web-gate-wordmark {
+  transform: translateX(-15.5%);
+}
+
+/* Punkt hängt links außerhalb; die Sperrung nach dem letzten Buchstaben
+   wird ausgeglichen, damit der Schriftzug genau mittig steht. */
+.web-gate-kicker-text {
+  position: relative;
+  margin-right: -0.22em;
+}
+
+.web-gate-kicker .web-gate-kicker-dot {
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  margin-right: 0.7em;
+  transform: translateY(-50%);
+}
+
+/* Anmeldebereich mit feiner Goldkante */
+.web-gate-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 24px 22px 22px;
+  border: 1px solid color-mix(in srgb, var(--gold) 38%, transparent);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--gold) 4%, var(--panel));
+  box-shadow: 0 20px 55px rgb(0 0 0 / 0.22);
+}
+
+.web-gate-title {
+  margin: 0 0 6px;
+  font-family: "Playfair Display Variable", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.65rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.web-gate-panel .web-gate-copy {
+  margin: 0;
+}
+
+/* Feld mit Schloss */
+.web-gate-field {
+  position: relative;
+  display: block;
+}
+
+.web-gate-lock {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: color-mix(in srgb, var(--gold) 80%, var(--text));
+  pointer-events: none;
+}
+
+.web-gate-field .web-gate-input {
+  min-height: 2.75rem;
+  padding: 10px 12px 10px 40px;
+  border: 1px solid color-mix(in srgb, var(--text) 22%, var(--border));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+}
+
+.web-gate-field .web-gate-input:focus {
+  border-color: color-mix(in srgb, var(--gold) 75%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.web-gate-panel .web-gate-submit {
+  margin-top: 4px;
+  min-height: 2.75rem;
+  border-radius: 12px;
+}
+
+/* ---- Arbeitsbereich (Design-Runde 2026-12-19, nach dem Figma-Vorschlag) ---- */
+
+/* Feine Linie unter der Kopfzeile: trennt Kopf und Chat. */
+:root.web-surface .top {
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+}
+
+/* Zierlinie über „Womit kann ich helfen?“: Linie – Raute – Linie */
+.empty-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto 14px;
+}
+
+.empty-ornament > span:not(.empty-ornament-diamond) {
+  width: 28px;
+  height: 1px;
+  background: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.empty-ornament-diamond {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--gold);
+}
+
+:root[data-theme="light"] .empty-ornament-diamond {
+  background: var(--gold-deep, var(--gold));
+}
+
+/* Symbole ohne Kreis: kein Rand, keine Fläche — nur beim Darüberfahren
+   ein leiser Hintergrund. Gilt für die Kopfzeile und Anhang/Mikrofon. */
+:root.web-surface .top-actions :is(button, a).pill-btn.pill-btn--icon,
+:root.web-surface .composer-plus-btn,
+:root.web-surface .voice-mic-btn {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+:root.web-surface .top-actions :is(button, a).pill-btn.pill-btn--icon:hover,
+:root.web-surface .composer-plus-btn:hover:not(:disabled),
+:root.web-surface .voice-mic-btn:hover:not(:disabled) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  transform: none;
+}
+
+/* Herz (Spenden): ohne Ring, durch die Goldfarbe erkennbar. */
+:root.web-surface .top-actions .pill-btn--donate,
+:root.web-surface .top-actions .pill-btn--donate:hover {
+  color: var(--gold-bright, var(--gold));
+}
+
+:root.web-surface[data-theme="light"] .top-actions .pill-btn--donate,
+:root.web-surface[data-theme="light"] .top-actions .pill-btn--donate:hover {
+  color: var(--gold-deep, var(--gold));
+}
+
+/* „/ Befehle“ in der Eingabezeile (nur wo Platz ist, wie der Modus-Hinweis) */
+.composer-slash-hint {
+  display: none;
+  order: 2;
+  align-items: center;
+  gap: 6px;
+  min-height: 2.25rem;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.composer-slash-hint kbd {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: ui-monospace, "IBM Plex Mono", Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.composer-slash-hint:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+@media (min-width: 900px) {
+  .composer-slash-hint {
+    display: inline-flex;
+  }
+}

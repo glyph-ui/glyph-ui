@@ -20,7 +20,7 @@
   so Safari never auto-zooms the focused textarea.
 */
 :root {
-  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif;
   --type-chat: 0.85rem;
   --type-chat-leading: 1.48;
   --type-user: 0.85rem;
@@ -2992,8 +2992,9 @@ button.tool-card-summary:hover .tool-card-verb {
 .md-body {
   margin: 0;
   word-break: break-word;
-  /* Lesetext. Bedienung (Composer, eigene Nachrichten, Medaillen) bleibt die UI-Schrift. */
-  font-family: "Literata Variable", Literata, "Iowan Old Style", Palatino, Georgia, serif;
+  /* Lesetext in Inter wie die Bedienung (Design-Runde 2026-12-19: sauberer,
+     leichter lesbar als Literata). Literata bleibt geladen, falls man zurück will. */
+  font-family: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif;
   font-optical-sizing: auto;
   line-height: 1.58;
   font-size: var(--type-chat);
@@ -10929,7 +10930,7 @@ button.pill-btn {
   background: color-mix(in srgb, var(--text) 8%, var(--bg));
   color: var(--text);
   font: inherit;
-  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: "Inter Variable", Inter, "Segoe UI", system-ui, sans-serif;
   font-size: 11px;
   line-height: 1.35;
   cursor: pointer;

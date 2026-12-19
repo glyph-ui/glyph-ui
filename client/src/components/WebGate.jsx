@@ -77,15 +77,33 @@ export function WebGate({ onUnlocked, hint }) {
           />
         </h1>
         <p className="web-gate-kicker">
-          <span className="web-gate-kicker-dot" aria-hidden="true">•</span>
-          glyph-ui.com
+          {/* Punkt hängt links außerhalb: der Schriftzug selbst steht mittig. */}
+          <span className="web-gate-kicker-text">
+            <span className="web-gate-kicker-dot" aria-hidden="true">•</span>
+            glyph-ui.com
+          </span>
         </p>
         <div className="web-gate-divider" aria-hidden="true" />
-        <p className="web-gate-copy">
-          {hint || "Geschützter Arbeitsbereich – bitte Kennwort eingeben."}
-        </p>
-        <label className="web-gate-label">
+        {/* Anmeldebereich mit feiner Goldkante (Design-Runde 2026-12-19). */}
+        <div className="web-gate-panel">
+        <h2 className="web-gate-title">Arbeitsbereich öffnen</h2>
+        {hint ? <p className="web-gate-copy">{hint}</p> : null}
+        <label className="web-gate-label web-gate-field">
           <span className="sr-only">Passwort</span>
+          <svg
+            className="web-gate-lock"
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3" />
+          </svg>
           <input
             ref={inputRef}
             type="password"
@@ -128,6 +146,7 @@ export function WebGate({ onUnlocked, hint }) {
             "Öffnen"
           )}
         </button>
+        </div>
       </form>
       <p className="web-gate-foot">Zugang nur für berechtigte Personen</p>
       <p className="web-gate-foot web-gate-credit">{APP_CREDIT}</p>

@@ -4481,6 +4481,13 @@ function AppInner() {
             <div className="messages-content" ref={messagesContentRef}>
               {visibleMessages.length === 0 ? (
                 <div className="empty">
+                  {webSurface ? (
+                    <span className="empty-ornament" aria-hidden="true">
+                      <span />
+                      <span className="empty-ornament-diamond" />
+                      <span />
+                    </span>
+                  ) : null}
                   {webSurface
                     ? "Womit kann ich helfen?"
                     : `Schreib eine Nachricht — Glyph verbindet lokal per ACP mit ${agentLabel}.`}
@@ -4858,12 +4865,19 @@ function AppInner() {
                         </>
                       ) : (
                         <>
-                          <div className="role role-row">
-                            <span>
-                              {roleLabel}
-                              {m.streaming ? " …" : ""}
-                            </span>
-                          </div>
+                          {/* glyph-ui.com: kein Kopfname („°_Agent“) über der
+                              Antwort — für Außenstehende unverständlich; Feder,
+                              Schritte und die Trennung Frage/Antwort reichen. */}
+                          {webSurface && m.role === "assistant" ? (
+                            <span className="sr-only">Antwort</span>
+                          ) : (
+                            <div className="role role-row">
+                              <span>
+                                {roleLabel}
+                                {m.streaming ? " …" : ""}
+                              </span>
+                            </div>
+                          )}
                           {writeCardData(m) ? (
                             <WriteCard
                               {...writeCardData(m)}
@@ -5442,6 +5456,19 @@ function AppInner() {
               <span className="composer-mode-hint" aria-live="polite">
                 {composerModeHint(sendAction, agent?.id)}
               </span>
+              {webSurface ? (
+                /* Kurze Erklärung „/ Befehle“ (Design-Runde 2026-12-19):
+                   der Schrägstrich ist ein Bestandteil von Glyph. Tippen
+                   öffnet die Befehlsliste wie der Schnellstart-Knopf. */
+                <button
+                  type="button"
+                  className="composer-slash-hint"
+                  onClick={() => openDrawer("skills")}
+                  aria-label="Befehle anzeigen (Schrägstrich)"
+                >
+                  <kbd>/</kbd> Befehle
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={`voice-mic-btn${recording ? " is-recording" : ""}${

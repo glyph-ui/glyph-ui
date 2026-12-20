@@ -8,7 +8,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   APP_CREDIT,
   CONTACT_EMAIL,
-  LEGAL_LINKS,
   TERMS_VERSION,
   rememberTerms,
   termsRemembered,
@@ -201,15 +200,11 @@ export function WebGate({ onUnlocked, hint }) {
           {CONTACT_EMAIL}
         </a>
       </p>
+      {/* Nutzungsbedingungen und Datenschutz stehen schon im Zustimmungstext. */}
       <p className="web-gate-foot web-gate-legal">
-        {LEGAL_LINKS.map((l, i) => (
-          <span key={l.href}>
-            {i ? " · " : null}
-            <a className="web-gate-contact" href={l.href}>
-              {l.label}
-            </a>
-          </span>
-        ))}
+        <a className="web-gate-contact" href="/impressum">
+          Impressum
+        </a>
       </p>
     </div>
   );

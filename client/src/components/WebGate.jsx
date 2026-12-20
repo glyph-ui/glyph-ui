@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { APP_CREDIT, CONTACT_EMAIL } from "../utils/credit.js";
+import { APP_CREDIT, CONTACT_EMAIL, LEGAL_LINKS } from "../utils/credit.js";
 
 export function WebGate({ onUnlocked, hint }) {
   const [password, setPassword] = useState("");
@@ -154,6 +154,16 @@ export function WebGate({ onUnlocked, hint }) {
         <a className="web-gate-contact" href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
         </a>
+      </p>
+      <p className="web-gate-foot web-gate-legal">
+        {LEGAL_LINKS.map((l, i) => (
+          <span key={l.href}>
+            {i ? " · " : null}
+            <a className="web-gate-contact" href={l.href}>
+              {l.label}
+            </a>
+          </span>
+        ))}
       </p>
     </div>
   );

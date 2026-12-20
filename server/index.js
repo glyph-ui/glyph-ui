@@ -32,6 +32,7 @@
  *   { type: "error", message }
  */
 
+import { readLegal, renderDatenschutz, renderImpressum } from "./legalPages.mjs";
 import express from "express";
 import { createServer } from "node:http";
 import { spawn, execFile } from "node:child_process";
@@ -4386,6 +4387,20 @@ wss.on("connection", (ws, req) => {
   });
 
   ws.on("close", () => b.removeClient(ws));
+});
+
+// Impressum und Datenschutz: ohne Anmeldung erreichbar (keine /api-Pfade,
+// also vom Web-Tor ausgenommen). Name/Anschrift aus ~/.glyph-ui/legal.json.
+const LEGAL_FILE = path.join(STATE_DIR, "legal.json");
+app.get(["/impressum", "/datenschutz"], async (req, res, next) => {
+  try {
+    const legal = await readLegal(LEGAL_FILE);
+    const html = req.path === "/impressum" ? renderImpressum(legal) : renderDatenschutz(legal);
+    res.setHeader("Cache-Control", "no-store");
+    res.type("html").send(html);
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Static UI after all API routes (POST /api/* must not be swallowed).

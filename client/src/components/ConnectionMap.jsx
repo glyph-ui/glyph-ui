@@ -188,26 +188,27 @@ function LinkForm({ targets, fixedKey = "", busy, onSave, onCancel }) {
   );
 }
 
-/** Bestätigung vor dem Entfernen (Workflow, Web-Quelle). */
-function RemoveLine({ label, question, busy, onRemove }) {
-  const [ask, setAsk] = useState(false);
-  if (!ask) {
-    return (
-      <button type="button" className="cmap-textbtn is-danger" onClick={() => setAsk(true)}>
-        {label}
-      </button>
-    );
-  }
+/** Rückfrage nach „Löschen“: Entfernen oder Behalten. */
+function ConfirmRemove({ question, busy, onRemove, onKeep, confirmLabel = "Entfernen" }) {
   return (
     <div className="cmap-confirm">
       <span>{question}</span>
       <button type="button" className="cmap-btn is-danger" disabled={busy} onClick={() => void onRemove()}>
-        Entfernen
+        {confirmLabel}
       </button>
-      <button type="button" className="cmap-btn" onClick={() => setAsk(false)}>
+      <button type="button" className="cmap-btn" onClick={onKeep}>
         Behalten
       </button>
     </div>
+  );
+}
+
+/** „Löschen“ in der Zeile von Speichern/Abbrechen (rechts). */
+function RemoveButton({ busy, onClick, label = "Löschen" }) {
+  return (
+    <button type="button" className="cmap-btn is-danger cmap-btn--end" disabled={busy} onClick={onClick}>
+      {label}
+    </button>
   );
 }
 
@@ -215,9 +216,10 @@ const INSTRUCTION_HINT = "z. B. Antworte knapp, immer mit Fundstelle und Stand."
 
 /**
  * „Bearbeiten“ eines Workflows: Name, Beschreibung, Modell (leer = wie °_Agent),
- * Anweisung; darunter Löschen.
+ * Anweisung; Speichern, Abbrechen, Löschen in einer Zeile.
  */
 function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemove, onCancel }) {
+  const [ask, setAsk] = useState(false);
   const [label, setLabel] = useState(workflow.label);
   const [desc, setDesc] = useState(workflow.description || "");
   const [model, setModel] = useState(workflow.model || "");
@@ -262,7 +264,13 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
             onChange={(e) => setModel(e.target.value)}
             spellCheck={false}
             autoComplete="off"
-            placeholder={agentModel ? `leer = wie °_Agent (${agentModel})` : "leer = wie °_Agent"}
+            placeholder={
+              agentModel === "automatisch"
+                ? "leer = automatisch"
+                : agentModel
+                  ? `leer = wie °_Agent (${agentModel})`
+                  : "leer = wie °_Agent"
+            }
           />
           <datalist id="cmap-model-ideas">
             {suggestions.map((m) => (
@@ -291,18 +299,22 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
           <button type="button" className="cmap-btn" onClick={onCancel}>
             Abbrechen
           </button>
+          <RemoveButton busy={busy} onClick={() => setAsk(true)} />
         </div>
       </form>
-      <RemoveLine
-        busy={busy}
-        onRemove={onRemove}
-        label="Workflow löschen …"
-        question={
-          workflow.id === "vault"
-            ? `${workflow.label} löschen? Er verschwindet aus Karte und Chat. Die Ordnerrechte von °_Agent bleiben, die Ordner auch.`
-            : `${workflow.label} löschen? Seine Verbindungen zu Ordnern und Diensten gehen mit, die Ordner selbst bleiben.`
-        }
-      />
+      {ask ? (
+        <ConfirmRemove
+          busy={busy}
+          onRemove={onRemove}
+          onKeep={() => setAsk(false)}
+          confirmLabel="Löschen"
+          question={
+            workflow.id === "vault"
+              ? `${workflow.label} löschen? Er verschwindet aus Karte und Chat. Die Ordnerrechte von °_Agent bleiben, die Ordner auch.`
+              : `${workflow.label} löschen? Seine Verbindungen zu Ordnern und Diensten gehen mit, die Ordner selbst bleiben.`
+          }
+        />
+      ) : null}
     </div>
   );
 }
@@ -380,6 +392,7 @@ function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
 
 /** Eigene Web-Quelle: Name, Websites, Suchmaschine; neu auch gleich verbinden. */
 function SourceForm({ source, flows, busy, onSave, onRemove, onCancel }) {
+  const [ask, setAsk] = useState(false);
   const [label, setLabel] = useState(source?.label || "");
   const [sites, setSites] = useState((source?.domains || []).join("\n"));
   const [engine, setEngine] = useState(source?.engine || "both");
@@ -466,13 +479,15 @@ function SourceForm({ source, flows, busy, onSave, onRemove, onCancel }) {
           <button type="button" className="cmap-btn" onClick={onCancel}>
             Abbrechen
           </button>
+          {onRemove ? <RemoveButton busy={busy} onClick={() => setAsk(true)} /> : null}
         </div>
       </form>
-      {onRemove ? (
-        <RemoveLine
+      {onRemove && ask ? (
+        <ConfirmRemove
           busy={busy}
           onRemove={onRemove}
-          label="Quelle löschen …"
+          onKeep={() => setAsk(false)}
+          confirmLabel="Löschen"
           question={`${source.label} löschen? Alle Workflows verlieren diese Quelle.`}
         />
       ) : null}
@@ -545,7 +560,7 @@ function ProviderRow({ hop, bindings, busy, onPut }) {
         </div>
         <button
           type="button"
-          className="cmap-textbtn"
+          className="cmap-btn"
           onClick={() => {
             setHost(row.host);
             setKey("");
@@ -611,12 +626,8 @@ function ProviderRow({ hop, bindings, busy, onPut }) {
           <button type="button" className="cmap-btn" onClick={() => setOpen(false)}>
             Abbrechen
           </button>
+          {row.keySet ? <RemoveButton busy={busy} onClick={() => setAsk(true)} /> : null}
         </div>
-        {row.keySet && !ask ? (
-          <button type="button" className="cmap-textbtn is-danger" onClick={() => setAsk(true)}>
-            Schlüssel entfernen …
-          </button>
-        ) : null}
         {ask ? (
           <div className="cmap-confirm">
             <span>Schlüssel für {label} löschen? Ohne Schlüssel antwortet dieser Weg nicht mehr.</span>
@@ -644,7 +655,247 @@ function ProviderRow({ hop, bindings, busy, onPut }) {
  * „Bearbeiten“ bei °_Agent: Modell und Ersatzmodell, darunter die beiden
  * Anbieter als Zeilen. Gleicher Aufbau wie bei den Workflows.
  */
-function AgentForm({ bindings, onBindingsChange, onDone, onCancel }) {
+/** Modell-Scout (glyph-agent /scout) über die Bridge; gibt { data } oder { error } zurück. */
+async function callScout(method, path = "", body) {
+  try {
+    const res = await fetch(`/api/scout${path}`, {
+      method,
+      cache: "no-store",
+      ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data.ok === false) return { error: data.error || `HTTP ${res.status}` };
+    return { data };
+  } catch (e) {
+    return { error: e.message || String(e) };
+  }
+}
+
+const CAP_WORDS = { sparsam: "Sparsam", normal: "Normal", grosszuegig: "Großzügig" };
+const BASE_WORDS = { search: "Search", write: "Write", vault: "Vault", swarm: "Swarm" };
+const usd = (n) => String(n).replace(".", ",");
+/** Preis wie bei OpenRouter: 2 Nachkommastellen, kleine Beträge 3. */
+const price = (n) => Number(n || 0).toFixed(Number(n) >= 0.1 ? 2 : 3);
+
+
+/** Kurzzeile für °_Agent: „Modellwahl: automatisch · Sparsam“. */
+export function scoutLine(scout) {
+  const s = scout?.settings;
+  if (!s) return "";
+  if (s.mode !== "auto") return "Modellwahl: manuell";
+  const st = scout.budget?.state;
+  const free =
+    st === "empty"
+      ? " · Guthaben leer: kostenlose Modelle"
+      : st === "cap"
+        ? " · Monatsgrenze erreicht: kostenlose Modelle"
+        : st === "reserve"
+          ? " · Guthaben unter der Grenze: kostenlose Modelle"
+          : "";
+  return `Modellwahl: automatisch · ${CAP_WORDS[s.cap] || s.cap}${free}`;
+}
+
+/** Automatische Wahl für eine Workflow-Art (oder null). */
+export function scoutPick(scout, base) {
+  if (scout?.settings?.mode !== "auto") return null;
+  return scout?.choices?.[base] || scout?.choices?.search || null;
+}
+
+function scoutAge(ts) {
+  if (!ts) return "noch nicht abgeglichen";
+  const min = Math.max(0, Math.round((Date.now() / 1000 - ts) / 60));
+  return min < 1 ? "gerade abgeglichen" : min < 90 ? `abgeglichen vor ${min} Min.` : `abgeglichen vor ${Math.round(min / 60)} Std.`;
+}
+
+/** Modellwahl: Automatisch/Manuell, Kostenrahmen, Monatsgrenze, Entscheider. */
+function ScoutForm({ scout, onScout }) {
+  const s = scout?.settings || {};
+  const auto = s.mode === "auto";
+  const savedMonthly = s.monthly ? usd(s.monthly) : "";
+  const savedLow = s.reserve_low ? usd(s.reserve_low) : "";
+  const savedHigh = s.reserve_high ? usd(s.reserve_high) : "";
+  const [cap, setCap] = useState(s.cap || "sparsam");
+  const [monthly, setMonthly] = useState(savedMonthly);
+  const [low, setLow] = useState(savedLow);
+  const [high, setHigh] = useState(savedHigh);
+  const [decider, setDecider] = useState(s.decider !== false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [ok, setOk] = useState("");
+  const dirty =
+    cap !== (s.cap || "sparsam") ||
+    monthly.trim() !== savedMonthly ||
+    low.trim() !== savedLow ||
+    high.trim() !== savedHigh ||
+    decider !== (s.decider !== false);
+
+  async function send(method, path, body, message) {
+    setBusy(true);
+    setErr("");
+    setOk("");
+    const r = await callScout(method, path, body);
+    setBusy(false);
+    if (r.error) {
+      setErr(r.error);
+      return;
+    }
+    onScout?.(r.data);
+    setOk(message);
+  }
+
+  if (!scout) {
+    return <p className="cmap-note is-soft">Modellwahl wird geladen …</p>;
+  }
+  const picks = Object.entries(BASE_WORDS).filter(([b]) => scout.choices?.[b]);
+  return (
+    <form
+      className="cmap-subform"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!dirty || busy) return;
+        void send(
+          "PATCH",
+          "",
+          { cap, monthly: monthly.trim() || null, reserve_low: low.trim() || 0, reserve_high: high.trim() || 0, decider },
+          "Gespeichert.",
+        );
+      }}
+    >
+      <div className="cmap-seg" role="group" aria-label="Modellwahl">
+        <button
+          type="button"
+          className={`cmap-btn${auto ? " is-primary" : ""}`}
+          aria-pressed={auto}
+          disabled={busy}
+          onClick={() => !auto && void send("PATCH", "", { mode: "auto" }, "Automatik an.")}
+        >
+          Automatisch
+        </button>
+        <button
+          type="button"
+          className={`cmap-btn${auto ? "" : " is-primary"}`}
+          aria-pressed={!auto}
+          disabled={busy}
+          onClick={() => auto && void send("PATCH", "", { mode: "manual" }, "Feste Modelle gelten.")}
+        >
+          Manuell
+        </button>
+      </div>
+      {auto ? (
+        <>
+          <label className="cmap-field">
+            Kostenrahmen
+            <select value={cap} onChange={(e) => setCap(e.target.value)}>
+              {(scout.caps || []).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label} – bis {usd(c.usd_per_million)} $ je Mio. Token
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="cmap-field">
+            Monatsgrenze in $
+            <input
+              type="text"
+              inputMode="decimal"
+              value={monthly}
+              spellCheck={false}
+              autoComplete="off"
+              placeholder="keine – nur das Guthaben zählt"
+              onChange={(e) => setMonthly(e.target.value)}
+            />
+          </label>
+          <div className="cmap-field-pair">
+            <label className="cmap-field">
+              Kostenlos unter $
+              <input
+                type="text"
+                inputMode="decimal"
+                value={low}
+                spellCheck={false}
+                autoComplete="off"
+                placeholder="aus"
+                onChange={(e) => setLow(e.target.value)}
+              />
+            </label>
+            <label className="cmap-field">
+              Bezahlt wieder ab $
+              <input
+                type="text"
+                inputMode="decimal"
+                value={high}
+                spellCheck={false}
+                autoComplete="off"
+                placeholder="aus"
+                onChange={(e) => setHigh(e.target.value)}
+              />
+            </label>
+          </div>
+          <label className="cmap-check">
+            <input type="checkbox" checked={decider} onChange={(e) => setDecider(e.target.checked)} />
+            Schwierigkeit vorab einschätzen lassen{scout.decider ? ` (${scout.decider.split("/").pop()})` : ""}
+          </label>
+          {picks.length ? (
+            <ul className="cmap-scout-picks">
+              {picks.map(([b, word]) => {
+                const c = scout.choices[b];
+                return (
+                  <li key={b}>
+                    <strong>{word}</strong>
+                    <span>{c.model}</span>
+                    <span>
+                      {c.free
+                        ? "kostenlos"
+                        : `${usd(price(c.in_per_m))} / ${usd(price(c.out_per_m))} $ je Mio. Token (Eingabe / Ausgabe)`}
+                    </span>
+
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          <p className="cmap-note is-soft">
+            {scoutAge(scout.last_run)}
+            {scout.model_count ? ` · ${scout.model_count} Modelle geprüft` : ""}
+            {scout.budget?.balance_now != null ? ` · Guthaben ${usd(Number(scout.budget.balance_now).toFixed(2))} $` : ""}
+            {scout.budget?.usage_monthly != null ? ` · diesen Monat ${usd(Number(scout.budget.usage_monthly).toFixed(2))} $` : ""}
+          </p>
+          {scout.last_error ? <p className="cmap-note is-error">{scout.last_error}</p> : null}
+          <div className="cmap-actions">
+            <button type="submit" className="cmap-btn is-primary" disabled={busy || !dirty}>
+              Speichern
+            </button>
+            <button
+              type="button"
+              className="cmap-btn"
+              disabled={busy}
+              onClick={() => void send("POST", "/refresh", null, "Abgeglichen.")}
+            >
+              Jetzt abgleichen
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="cmap-note is-soft">
+          Automatisch: °_Agent wählt je Workflow selbst, beginnt beim günstigsten brauchbaren Modell und nimmt bei
+          leerem Guthaben kostenlose. Ein im Workflow eingetragenes Modell gilt immer.
+        </p>
+      )}
+      {err ? (
+        <p className="cmap-note is-error" role="alert">
+          {err}
+        </p>
+      ) : null}
+      {ok ? (
+        <p className="cmap-feedback" role="status">
+          {ok}
+        </p>
+      ) : null}
+    </form>
+  );
+}
+
+function AgentForm({ bindings, onBindingsChange, scout, onScout, onDone, onCancel }) {
   const shown = modelsForHead(bindings, "agent");
   const [primary, setPrimary] = useState(shown.primary);
   const [fallback, setFallback] = useState(shown.fallback);
@@ -693,6 +944,10 @@ function AgentForm({ bindings, onBindingsChange, onDone, onCancel }) {
 
   return (
     <div className="cmap-form">
+      <p className="cmap-h4">Modellwahl</p>
+      <ScoutForm scout={scout} onScout={onScout} />
+
+      <p className="cmap-h4 cmap-form-sep">{scout?.settings?.mode === "auto" ? "Feste Modelle (wenn die Automatik nichts findet)" : "Feste Modelle"}</p>
       <form
         className="cmap-subform"
         onSubmit={async (e) => {
@@ -859,22 +1114,16 @@ function FolderForm({ item, busy, onSave, onDetach, onCancel }) {
         <button type="button" className="cmap-btn" onClick={onCancel}>
           Abbrechen
         </button>
+        <RemoveButton busy={busy} label="Entfernen" onClick={() => setConfirm(true)} />
       </div>
       {confirm ? (
-        <p className="cmap-confirm">
-          <span>Ordner von der Karte nehmen? Alle seine Verbindungen gehen, die Dateien bleiben unberührt.</span>
-          <button type="button" className="cmap-btn is-danger" disabled={busy} onClick={onDetach}>
-            Entfernen
-          </button>
-          <button type="button" className="cmap-btn" onClick={() => setConfirm(false)}>
-            Behalten
-          </button>
-        </p>
-      ) : (
-        <button type="button" className="cmap-textbtn is-danger" onClick={() => setConfirm(true)}>
-          Ordner von der Karte nehmen …
-        </button>
-      )}
+        <ConfirmRemove
+          busy={busy}
+          onRemove={onDetach}
+          onKeep={() => setConfirm(false)}
+          question="Ordner von der Karte nehmen? Alle seine Verbindungen gehen, die Dateien bleiben unberührt."
+        />
+      ) : null}
     </form>
   );
 }
@@ -891,6 +1140,8 @@ export function ConnectionMap({
   const vaults = useBindResource({ apiBase: "/api/vaults", listKey: "vaults", autoload: false });
   const [bindings, setBindings] = useState(null);
   const [models, setModels] = useState({ model: "", fallback: "" });
+  /** Modell-Scout: Automatik/Manuell und aktuelle Wahl (nur Mac). */
+  const [scout, setScout] = useState(null);
   /** Dienste + Modell je Workflow (glyph-agent /workflows). */
   const [wfSettings, setWfSettings] = useState(null);
   const [wfBusy, setWfBusy] = useState(false);
@@ -910,6 +1161,35 @@ export function ConnectionMap({
   const [geo, setGeo] = useState({ w: 0, h: 0, pts: {} });
 
   const stageRef = useRef(null);
+  const panelRef = useRef(null);
+
+  /*
+   * Steht links ein Formular-Kasten, beginnt rechts der erste Verbindungs-
+   * Kasten auf derselben Oberkante; „Verbindungen (n)“ steht darüber.
+   */
+  useLayoutEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return undefined;
+    const align = () => {
+      const main = panel.querySelector(":scope > .cmap-panel-main");
+      const links = panel.querySelector(":scope > .cmap-panel-links");
+      const form = main?.querySelector(":scope > .cmap-form");
+      if (!links) return;
+      links.style.paddingTop = "";
+      const sideBySide = main && Math.abs(main.getBoundingClientRect().top - links.getBoundingClientRect().top) < 2;
+      const box = links.querySelector(".cmap-list, .cmap-note");
+      if (!form || !sideBySide || !box) return;
+      const formTop = form.getBoundingClientRect().top - main.getBoundingClientRect().top;
+      const boxTop = box.getBoundingClientRect().top - links.getBoundingClientRect().top;
+      links.style.paddingTop = `${Math.max(0, Math.round(formTop - boxTop))}px`;
+    };
+    align();
+    const ro = new ResizeObserver(align);
+    ro.observe(panel);
+    const main = panel.querySelector(":scope > .cmap-panel-main");
+    if (main) ro.observe(main);
+    return () => ro.disconnect();
+  });
   const closeRef = useRef(null);
   const viewportRef = useRef(null);
   const contentRef = useRef(null);
@@ -946,6 +1226,9 @@ export function ConnectionMap({
     }
     if (web) return;
     void vaults.refresh();
+    void callScout("GET").then((r) => {
+      if (r.data) setScout(r.data);
+    });
     try {
       const res = await fetch("/api/workflows", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
@@ -1659,15 +1942,21 @@ export function ConnectionMap({
           <div className="cmap-panel-main">
             <p className="cmap-kicker">Zugang</p>
             <h3>°_Agent</h3>
-            <p className="cmap-sub">{modelLine || "Modell unbekannt"}</p>
+            <p className="cmap-sub">
+              {!web && scout?.settings?.mode === "auto" ? scoutLine(scout) : modelLine || "Modell unbekannt"}
+            </p>
             <p className="cmap-note">
-              Workflows ohne eigenes Modell nutzen dieses Modell.
+              {!web && scout?.settings?.mode === "auto"
+                ? "Workflows ohne eigenes Modell bekommen ihr Modell automatisch."
+                : "Workflows ohne eigenes Modell nutzen dieses Modell."}
               {web ? "" : " Ordner und Dienste verbindest du beim jeweiligen Workflow; Vault nutzt die Ordnerrechte von °_Agent."}
             </p>
             {!web && editor === "edit" ? (
               <AgentForm
                 bindings={bindings}
                 onBindingsChange={setBindings}
+                scout={scout}
+                onScout={setScout}
                 onCancel={() => setEditor(null)}
                 onDone={(msg) => {
                   setEditor(null);
@@ -1714,7 +2003,11 @@ export function ConnectionMap({
             <p className="cmap-kicker">{w.label === baseLabel ? "Workflow" : `Workflow · arbeitet wie ${baseLabel}`}</p>
             <h3>{w.label}</h3>
             <p className="cmap-sub">
-              {own ? `Modell: ${own}` : `Modell wie °_Agent${models.model ? ` (${models.model})` : ""}`}
+              {own
+                ? `Modell: ${own}`
+                : !web && scoutPick(scout, w.base)
+                  ? `Modell: automatisch (${scoutPick(scout, w.base).model})`
+                  : `Modell wie °_Agent${models.model ? ` (${models.model})` : ""}`}
             </p>
             <p className="cmap-note">{w.note}</p>
             {!web && w.instructions && editor !== "edit" ? (
@@ -1724,7 +2017,7 @@ export function ConnectionMap({
               <WorkflowForm
                 key={w.id}
                 workflow={w}
-                agentModel={models.model}
+                agentModel={!web && scoutPick(scout, w.base) ? "automatisch" : models.model}
                 suggestions={suggestions}
                 busy={busy}
                 onCancel={() => setEditor(null)}
@@ -2055,7 +2348,9 @@ export function ConnectionMap({
                   "°_Agent",
                   web
                     ? models.model
-                    : `${accLive("agent") ? "bereit" : "nicht erreichbar"}${models.model ? ` · ${models.model}` : ""}`,
+                    : `${accLive("agent") ? "bereit" : "nicht erreichbar"}${
+                        scout?.settings?.mode === "auto" ? " · automatisch" : models.model ? ` · ${models.model}` : ""
+                      }`,
                   "agent",
                   currentAcc === "agent" && working ? " is-working" : "",
                 )}
@@ -2159,7 +2454,7 @@ export function ConnectionMap({
         </div>
 
         {panelOpen ? (
-          <aside className="cmap-panel" aria-label="Details zur Auswahl">
+          <aside ref={panelRef} className="cmap-panel" aria-label="Details zur Auswahl">
             <PanelCatch>{renderPanel()}</PanelCatch>
           </aside>
         ) : null}

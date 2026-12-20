@@ -39,6 +39,7 @@ function AssistantMeta({ trace }) {
               <>
               <li><b>Provider:</b> {trace.provider || "unbekannt"}</li>
               <li><b>Modell:</b> {modelLabel(trace.model)}</li>
+              {trace.model_reason ? <li><b>Gewählt:</b> automatisch · {trace.model_reason}</li> : null}
               <li><b>Fallback:</b> {trace.fallback_used ? "ja" : "nein"}</li>
               <li><b>Request-ID:</b> {trace.request_id === "local" ? "lokal (keine externe ID)" : String(trace.request_id ?? "unbekannt")}</li>
               </>

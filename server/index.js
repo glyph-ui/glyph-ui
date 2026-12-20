@@ -2039,6 +2039,33 @@ proxyAgent("workflows");
 proxyAgent("websources");
 
 /**
+ * Modell-Scout (glyph-agent /scout): Automatik/Manuell, Kostenrahmen,
+ * Monatsgrenze, aktuelle Wahl je Workflow. Nur Mac (WEB_ADMIN_PREFIXES).
+ */
+async function forwardScout(req, res, relPath, method, timeoutMs) {
+  try {
+    const base = await glyphAgentBaseUrl();
+    const init = { method, signal: AbortSignal.timeout(timeoutMs) };
+    if (method !== "GET") {
+      init.headers = { "Content-Type": "application/json" };
+      init.body = JSON.stringify(req.body || {});
+    }
+    const r = await fetch(`${base}${relPath}`, init);
+    const json = await r.json().catch(() => ({}));
+    if (r.status === 404 && (!json.error || json.error === "Not found")) {
+      res.status(502).json({ ok: false, error: "Modellwahl: Endpoint fehlt (glyph-agent neu starten)." });
+      return;
+    }
+    res.status(r.ok ? 200 : r.status === 400 ? 400 : 502).json(json);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+  }
+}
+app.get("/api/scout", (req, res) => forwardScout(req, res, "/scout", "GET", 15000));
+app.patch("/api/scout", (req, res) => forwardScout(req, res, "/scout", "PATCH", 60000));
+app.post("/api/scout/refresh", (req, res) => forwardScout(req, res, "/scout/refresh", "POST", 60000));
+
+/**
  * Manuelle Ordner-Suche (°_Agent): POST /api/vault/find → glyph-agent /vault/find
  */
 app.post("/api/vault/find", async (req, res) => {

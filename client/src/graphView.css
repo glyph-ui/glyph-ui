@@ -367,7 +367,17 @@
 }
 
 .cmap-btn.is-danger {
+  border-color: color-mix(in srgb, #e06c5a 45%, var(--cmap-border));
   color: color-mix(in srgb, #e06c5a 85%, var(--lage-fg));
+}
+
+.cmap-btn.is-danger:hover:not(:disabled) {
+  border-color: #e06c5a;
+}
+
+/* Löschen/Entfernen: in der Zeile von Speichern/Abbrechen, rechts */
+.cmap-btn--end {
+  margin-left: auto;
 }
 
 .cmap-btn:disabled {
@@ -676,7 +686,6 @@
   accent-color: var(--gold);
 }
 
-.cmap-textbtn,
 .cmap-textlink {
   padding: 0;
   border: 0;
@@ -691,15 +700,6 @@
 
 .cmap-textlink {
   color: inherit;
-}
-
-.cmap-textbtn {
-  align-self: flex-start;
-  margin-top: 0.4rem;
-}
-
-.cmap-textbtn.is-danger {
-  color: color-mix(in srgb, #e06c5a 75%, var(--lage-mute));
 }
 
 .cmap-feedback {
@@ -833,8 +833,7 @@
   white-space: nowrap;
 }
 
-.cmap-provider .cmap-textbtn {
-  margin-top: 0;
+.cmap-provider .cmap-btn {
   flex: none;
 }
 
@@ -944,4 +943,44 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Modellwahl (Modell-Scout): Schalter Automatisch/Manuell und Wahl je Workflow */
+.cmap-seg {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.cmap-seg .cmap-btn {
+  flex: 1 1 0;
+}
+
+.cmap-scout-picks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmap-scout-picks li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.cmap-scout-picks span {
+  color: var(--lage-mute);
+  overflow-wrap: anywhere;
+}
+
+.cmap-field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
 }

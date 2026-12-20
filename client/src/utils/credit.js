@@ -13,3 +13,23 @@ export const LEGAL_LINKS = [
 
 /** Fassung der Nutzungsbedingungen — muss TERMS_VERSION in server/legalPages.mjs entsprechen. */
 export const TERMS_VERSION = "2026-12";
+
+const TERMS_KEY = "gbt-terms";
+
+/** Hat dieser Browser der aktuellen Fassung schon einmal zugestimmt? */
+export function termsRemembered(storage = globalThis.localStorage) {
+  try {
+    return storage?.getItem(TERMS_KEY) === TERMS_VERSION;
+  } catch {
+    return false;
+  }
+}
+
+/** Zustimmung für diesen Browser merken (nur lokal, geht an niemanden). */
+export function rememberTerms(storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(TERMS_KEY, TERMS_VERSION);
+  } catch {
+    /* privates Fenster o. ä.: dann eben beim nächsten Mal erneut */
+  }
+}

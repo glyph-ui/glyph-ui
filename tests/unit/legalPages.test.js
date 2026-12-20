@@ -17,7 +17,11 @@ import {
   termsAccepted,
 } from "../../server/legalPages.mjs";
 import { isWebGateExempt } from "../../server/webSurface.mjs";
-import { TERMS_VERSION as CLIENT_TERMS_VERSION } from "../../client/src/utils/credit.js";
+import {
+  TERMS_VERSION as CLIENT_TERMS_VERSION,
+  rememberTerms,
+  termsRemembered,
+} from "../../client/src/utils/credit.js";
 
 const SAMPLE = {
   name: "Erika Muster",
@@ -115,6 +119,8 @@ describe("renderNutzungsbedingungen", () => {
     assert.match(html, /Ihre Eingaben/);
     // Was jemand eingibt, verantwortet er selbst — keine Vorgaben zur Nutzung.
     assert.doesNotMatch(html, /Arbeitgeber|beruflich/);
+    assert.match(html, /ohne Angabe von Gründen/);
+    assert.match(html, /wir prüfen sie nicht/);
     assert.match(html, /Zuwendung ohne Gegenleistung/);
     assert.match(html, /keine Zuwendungsbestätigung|Spendenquittung/);
     assert.match(html, /Vorsatz und grober Fahrlässigkeit/);
@@ -158,5 +164,31 @@ describe("termsAccepted", () => {
 
   it("client and server agree on the version", () => {
     assert.equal(CLIENT_TERMS_VERSION, TERMS_VERSION);
+  });
+});
+
+describe("remembered consent", () => {
+  const mem = () => {
+    const m = new Map();
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v) };
+  };
+
+  it("asks once per browser and version", () => {
+    const st = mem();
+    assert.equal(termsRemembered(st), false);
+    rememberTerms(st);
+    assert.equal(termsRemembered(st), true);
+  });
+
+  it("asks again after a new version", () => {
+    const st = mem();
+    st.setItem("gbt-terms", "2020-01");
+    assert.equal(termsRemembered(st), false);
+  });
+
+  it("survives a blocked storage", () => {
+    const broken = { getItem() { throw new Error("x"); }, setItem() { throw new Error("x"); } };
+    assert.equal(termsRemembered(broken), false);
+    assert.doesNotThrow(() => rememberTerms(broken));
   });
 });

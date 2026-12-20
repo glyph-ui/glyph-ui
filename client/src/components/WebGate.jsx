@@ -5,14 +5,23 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { APP_CREDIT, CONTACT_EMAIL, LEGAL_LINKS, TERMS_VERSION } from "../utils/credit.js";
+import {
+  APP_CREDIT,
+  CONTACT_EMAIL,
+  LEGAL_LINKS,
+  TERMS_VERSION,
+  rememberTerms,
+  termsRemembered,
+} from "../utils/credit.js";
 
 export function WebGate({ onUnlocked, hint }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [capsOn, setCapsOn] = useState(false);
-  const [accepted, setAccepted] = useState(false);
+  // Einmal pro Browser und Fassung zustimmen; neue Fassung → wieder fragen.
+  const [remembered] = useState(() => termsRemembered());
+  const [accepted, setAccepted] = useState(remembered);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -49,6 +58,7 @@ export function WebGate({ onUnlocked, hint }) {
         });
         return;
       }
+      rememberTerms();
       onUnlocked?.();
       // Nach dem Login hart neu laden: die Seite VOR dem Tor lief mit altem
       // Bundle und ohne WS-Token — Search-Modus und „Im Vault
@@ -140,27 +150,37 @@ export function WebGate({ onUnlocked, hint }) {
             {error}
           </p>
         ) : null}
-        <label className="web-gate-terms">
-          <input
-            type="checkbox"
-            checked={accepted}
-            onChange={(e) => {
-              setAccepted(e.target.checked);
-              if (error) setError("");
-            }}
-          />
-          <span>
-            Ich stimme den{" "}
+        {remembered ? (
+          <p className="web-gate-terms web-gate-terms--done">
+            Sie haben den{" "}
             <a href="/nutzungsbedingungen" target="_blank" rel="noopener">
               Nutzungsbedingungen
             </a>{" "}
-            zu und habe den{" "}
-            <a href="/datenschutz" target="_blank" rel="noopener">
-              Datenschutzhinweis
-            </a>{" "}
-            gelesen.
-          </span>
-        </label>
+            bereits zugestimmt.
+          </p>
+        ) : (
+          <label className="web-gate-terms">
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={(e) => {
+                setAccepted(e.target.checked);
+                if (error) setError("");
+              }}
+            />
+            <span>
+              Ich stimme den{" "}
+              <a href="/nutzungsbedingungen" target="_blank" rel="noopener">
+                Nutzungsbedingungen
+              </a>{" "}
+              zu und habe den{" "}
+              <a href="/datenschutz" target="_blank" rel="noopener">
+                Datenschutzhinweis
+              </a>{" "}
+              gelesen.
+            </span>
+          </label>
+        )}
         <button
           type="submit"
           className="web-gate-submit"

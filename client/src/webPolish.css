@@ -387,3 +387,9 @@
 .web-gate-terms a:focus-visible {
   color: var(--gold);
 }
+.web-gate-terms--done {
+  display: block;
+  text-align: center;
+  cursor: default;
+  opacity: 0.8;
+}

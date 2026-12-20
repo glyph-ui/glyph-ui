@@ -178,7 +178,7 @@ ${contactBlock(l)}
 <p>Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO).</p>
 
 <h2>§ Anmeldung und Cookie</h2>
-<p>Nach der Anmeldung setzen wir das technisch notwendige Cookie <code>glyph_web</code> mit einer zufälligen Sitzungskennung. Es gilt höchstens 30 Tage; für diese Dauer speichern wir die Kennung auch bei uns. Einstellungen der Oberfläche speichert die Seite nur in Ihrem Browser.</p>
+<p>Nach der Anmeldung setzen wir das technisch notwendige Cookie <code>glyph_web</code> mit einer zufälligen Sitzungskennung. Es gilt höchstens 30 Tage; für diese Dauer speichern wir die Kennung auch bei uns. Einstellungen der Oberfläche und Ihre Zustimmung zu den Nutzungsbedingungen speichert die Seite nur in Ihrem Browser.</p>
 <p>Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG sowie Art. 6 Abs. 1 lit. b DSGVO.</p>
 
 <h2>§ Chat-Anfragen</h2>
@@ -226,10 +226,10 @@ export function renderNutzungsbedingungen(legal) {
 <p>Diese Bedingungen gelten für die Nutzung von glyph-ui.com. Mit dem Häkchen bei der Anmeldung stimmen Sie ihnen zu. Anbieter ist die im <a href="/impressum">Impressum</a> genannte Person.</p>
 
 <h2>§ Leistung und Zugang</h2>
-<p>Die Nutzung ist kostenlos. Ein Anspruch auf Nutzung, Verfügbarkeit oder bestimmte Funktionen besteht nicht. Wir können das Angebot jederzeit ändern oder einstellen und Zugänge jederzeit sperren. Ihr Zugang ist persönlich; geben Sie ihn nicht weiter.</p>
+<p>Die Nutzung ist kostenlos. Ein Anspruch auf Nutzung, Verfügbarkeit oder bestimmte Funktionen besteht nicht. Wir können das Angebot jederzeit und ohne Angabe von Gründen ändern, einschränken oder einstellen und Zugänge sperren. Ihr Zugang ist persönlich; geben Sie ihn nicht weiter.</p>
 
 <h2>§ Ihre Eingaben</h2>
-<p>Sie sind für Ihre Eingaben und Dateien selbst verantwortlich. Geben Sie keine personenbezogenen Daten anderer Personen, keine Kundendaten und keine Betriebs- oder Geschäftsgeheimnisse ein.</p>
+<p>Sie sind für Ihre Eingaben und Dateien selbst verantwortlich; wir prüfen sie nicht. Geben Sie keine personenbezogenen Daten anderer Personen, keine Kundendaten und keine Betriebs- oder Geschäftsgeheimnisse ein.</p>
 
 <h2>§ Antworten</h2>
 <p>Antworten werden von KI-Modellen erzeugt, können fehlerhaft sein und ersetzen keine fachliche oder rechtliche Beratung. Prüfen Sie sie vor jeder Verwendung.</p>
@@ -238,7 +238,7 @@ ${support}
 <p>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Im Übrigen ist unsere Haftung ausgeschlossen, soweit gesetzlich zulässig.</p>
 
 <h2>§ Änderungen</h2>
-<p>Wir können diese Bedingungen ändern. Bei wesentlichen Änderungen ist bei der nächsten Anmeldung eine neue Zustimmung erforderlich.</p>
+<p>Wir können diese Bedingungen ändern. Die geänderte Fassung gilt, sobald Sie ihr bei einer Anmeldung zugestimmt haben.</p>
 
 <h2>§ Recht</h2>
 <p>Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften Ihres Aufenthaltsstaates bleiben unberührt.</p>`),

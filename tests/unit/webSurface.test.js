@@ -492,11 +492,27 @@ describe("webSurface: Antwort-Spur ohne Technik", () => {
     };
     const safe = webSafeTrace(trace);
     const text = JSON.stringify(safe);
-    for (const word of ["direct", "muse", "Exa", "TinyFish", "WebSearch", "fallback", "request_id"]) {
+    for (const word of ["direct", "meta/", "muse-ember", ":free", "Exa", "TinyFish", "WebSearch", "fallback", "request_id"]) {
       assert.ok(!text.includes(word), word);
     }
     assert.deepEqual(safe.sources, trace.sources);
     assert.deepEqual(safe.retrieval, trace.retrieval);
+    // Nur der lesbare Name des Modells, das geantwortet hat.
+    assert.equal(safe.model_name, "Muse Ember 1.1");
+    assert.equal(safe.model, undefined);
+  });
+
+  it("macht Modell-IDs lesbar", async () => {
+    const { webModelName } = await import("../../server/webSurface.mjs");
+    assert.equal(webModelName("mistralai/mistral-5-nano"), "Mistral 5 Nano");
+    assert.equal(webModelName("deepseek/deepseek-v4.1-flash-1214"), "DeepSeek V4.1 Flash 1214");
+    assert.equal(webModelName(""), "");
+    assert.equal(webModelName("local"), "");
+  });
+
+  it("feste Hilfe-Antwort ohne Modellnamen", () => {
+    const safe = webSafeTrace({ model: "mistralai/mistral-5-nano", steps: [{ step: "self-id" }] });
+    assert.equal(safe.model_name, undefined);
   });
 
   it("lässt leere Spuren durch", () => {

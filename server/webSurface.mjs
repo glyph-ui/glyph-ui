@@ -482,7 +482,56 @@ export function webSafeTrace(trace) {
   } = trace;
   // Feste Hilfe-Antwort (self-id): ohne Suche beantwortet, kein „Vault-Recall“.
   const direct = Array.isArray(_steps) && _steps.some((s) => s?.step === "self-id");
-  return { ...rest, tool_calls: [], steps: [], surface: "web", ...(direct ? { direct: true } : {}) };
+  // Nur der lesbare Name des Modells, das tatsächlich geantwortet hat —
+  // kein Anbieter, keine Roh-ID, kein Ersatzmodell-Kennzeichen.
+  const modelName = direct ? "" : webModelName(_model);
+  return {
+    ...rest,
+    tool_calls: [],
+    steps: [],
+    surface: "web",
+    ...(direct ? { direct: true } : {}),
+    ...(modelName ? { model_name: modelName } : {}),
+  };
+}
+
+const MODEL_FAMILY = {
+  mistral: "Mistral",
+  deepseek: "DeepSeek",
+  gpt: "GPT",
+  claude: "Claude",
+  gemini: "Gemini",
+  gemma: "Gemma",
+  llama: "Llama",
+  qwen: "Qwen",
+  grok: "Grok",
+  kimi: "Kimi",
+  glm: "GLM",
+  minimax: "MiniMax",
+  nemotron: "Nemotron",
+};
+
+/**
+ * Lesbarer Modellname für die Web-Fläche: „mistralai/mistral-5-nano“ →
+ * „Mistral 5 Nano“, „deepseek/deepseek-v4.1-flash-1214“ → „DeepSeek V4.1 Flash 1214“.
+ * Anbieter-Präfix und „:free“ fallen weg. Leer, wenn kein Modell bekannt ist.
+ * @param {unknown} model
+ * @returns {string}
+ */
+export function webModelName(model) {
+  const raw = String(model || "").trim();
+  if (!raw || raw === "local" || raw === "unbekannt") return "";
+  const bare = (raw.split("/").pop() || raw).replace(/:[a-z]+$/i, "");
+  return bare
+    .split(/[-_\s]+/)
+    .filter(Boolean)
+    .map((t) => {
+      const lower = t.toLowerCase();
+      if (MODEL_FAMILY[lower]) return MODEL_FAMILY[lower];
+      if (/^v\d/.test(lower)) return `V${t.slice(1)}`;
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    })
+    .join(" ");
 }
 
 const STEP_TECH =

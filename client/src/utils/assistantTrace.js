@@ -338,8 +338,14 @@ export function buildCompact(trace) {
   if (trace.surface === "web") {
     // Feste Hilfe-Antwort oder keine Suche gelaufen (z. B. /5-whys):
     // nicht „Vault-Recall · keine Quellen gefunden“.
-    if (trace.direct || trace.searched === false) return "ohne Suche beantwortet";
-    return activity ? `${activity} · ${status}` : status;
+    const what =
+      trace.direct || trace.searched === false
+        ? "ohne Suche beantwortet"
+        : activity
+          ? `${activity} · ${status}`
+          : status;
+    // Welches Modell geantwortet hat (Server liefert nur den lesbaren Namen).
+    return trace.model_name ? `${what} · ${trace.model_name}` : what;
   }
   let line = activity
     ? `${activity} · ${provider} / ${model} · ${status}`

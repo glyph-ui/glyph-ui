@@ -401,5 +401,12 @@
     padding-bottom: calc(
       var(--web-dock-h, calc(8.5rem + env(safe-area-inset-bottom, 0px) * 0.5)) + 6px
     );
+    /* Kein Abstand unter der Kopflinie: der Chat wird genau an der Linie
+       abgeschnitten, nicht 12 px darunter (6 px Lücke + 6 px Außenabstand). */
+    gap: 0;
+  }
+
+  .app--web .messages-shell {
+    margin-top: 0;
   }
 }

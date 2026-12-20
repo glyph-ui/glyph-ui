@@ -517,17 +517,30 @@
 }
 
 .cmap-x {
+  display: grid;
+  place-items: center;
   flex: 0 0 auto;
-  width: 1.8rem;
-  height: 1.8rem;
-  margin-right: 0.35rem;
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 0.4rem 0 0;
+  padding: 0;
   border: 1px solid var(--cmap-border);
   border-radius: 50%;
   background: none;
   color: var(--lage-mute);
-  font: inherit;
-  line-height: 1;
+  line-height: 0;
   cursor: pointer;
+}
+
+.cmap-x svg {
+  display: block;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  fill: none;
 }
 
 .cmap-x:hover:not(:disabled) {
@@ -755,4 +768,180 @@
 
 .cmap-note.is-error {
   color: color-mix(in srgb, #e06c5a 85%, var(--lage-fg));
+}
+
+/* °_Agent bearbeiten: gleicher Aufbau wie bei den Workflows */
+.cmap-subform {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cmap-form input[type="url"],
+.cmap-form input[type="password"] {
+  width: 100%;
+}
+
+.cmap-hint {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--lage-mute);
+}
+
+.cmap-form .cmap-note {
+  margin: 0;
+  font-size: 0.74rem;
+}
+
+.cmap-form-sep {
+  margin: 0.9rem 0 0.2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--cmap-border);
+}
+
+.cmap-providers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmap-provider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.cmap-provider > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cmap-provider > div span {
+  overflow: hidden;
+  color: var(--lage-mute);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmap-provider .cmap-textbtn {
+  margin-top: 0;
+  flex: none;
+}
+
+.cmap-provider.is-open {
+  display: block;
+}
+
+.cmap-provider strong {
+  color: var(--lage-fg);
+  font-weight: 600;
+}
+
+/* Eigene Workflows und Web-Quellen: Hinzufügen-Kachel, Auswahl, Formulare */
+.cmap-addtile {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0 0.8rem;
+  border: 1px dashed var(--cmap-border);
+  border-radius: 12px;
+  background: none;
+  color: var(--lage-mute);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmap-col--right .cmap-addtile {
+  margin-top: 0.45rem;
+}
+
+.cmap-addtile:hover,
+.cmap-addtile:focus-visible {
+  border-color: var(--gold);
+  color: var(--lage-fg);
+}
+
+.cmap-choices {
+  margin-top: 0.9rem;
+}
+
+.cmap-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 10px;
+  background: var(--cmap-field);
+  color: var(--lage-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmap-choice span {
+  color: var(--lage-mute);
+  font-size: 0.75rem;
+}
+
+.cmap-choice:hover,
+.cmap-choice:focus-visible {
+  border-color: var(--gold);
+}
+
+.cmap-form textarea {
+  width: 100%;
+  min-height: 4.2rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 10px;
+  background: var(--cmap-field);
+  color: var(--lage-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.cmap-hint.is-error {
+  color: color-mix(in srgb, #e06c5a 85%, var(--lage-fg));
+}
+
+.cmap-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cmap-fieldset legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--lage-fg);
+}
+
+.cmap-quote {
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

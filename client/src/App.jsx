@@ -49,6 +49,14 @@ import {
   resolveComposerAction,
 } from "./utils/composerActions.js";
 import {
+  agentModeOptions,
+  builtinHidden,
+  customFlow,
+  customFlowHint,
+  effectiveAction,
+  isCustomFlowId,
+} from "./utils/agentFlows.js";
+import {
   IconSearch,
   IconCompose,
   IconCommands,
@@ -454,7 +462,8 @@ function AppInner() {
         v === "chat" ||
         v === "swarm" ||
         v === "vault" ||
-        v === "write"
+        v === "write" ||
+        isCustomFlowId(v)
       ) {
         return v;
       }
@@ -463,6 +472,13 @@ function AppInner() {
     }
     return "chat";
   });
+  /** Workflows von °_Agent (eingebaut + eigene) aus glyph-agent /workflows (nur Mac). */
+  const [agentFlows, setAgentFlows] = useState(null);
+  /** Modus, mit dem gesendet wird (eigener Workflow → seine Grundart). */
+  const flowAction = effectiveAction(sendAction, agentFlows);
+  const activeFlow = customFlow(sendAction, agentFlows);
+  const activeFlowRef = useRef(null);
+  activeFlowRef.current = activeFlow;
   /** Compact mode dropdown. Gesperrte Modi fehlen. Vault nur bei °_Agent. */
   const [modeMenuOpen, setModeMenuOpen] = useState(false);
   const modeMenuRef = useRef(null);
@@ -2241,7 +2257,7 @@ function AppInner() {
 
   /** Send a prepared payload to the agent (live turn). */
   const dispatchPayload = useCallback(
-    ({ text, action, displayText, attachments, vaultSearch, vaultSelected, write }) => {
+    ({ text, action, displayText, attachments, vaultSearch, vaultSelected, write, workflow }) => {
       if (!wsRef.current || wsRef.current.readyState !== 1) return;
 
       const wire =
@@ -2310,6 +2326,7 @@ function AppInner() {
             type: "swarm",
             text,
             ...(wire.length ? { attachments: wire } : {}),
+            ...(workflow ? { workflow } : {}),
           }),
         );
       } else if (action === "fork") {
@@ -2330,6 +2347,7 @@ function AppInner() {
             text,
             ...(wire.length ? { attachments: wire } : {}),
             ...(write === true ? { write: true } : vault),
+            ...(workflow ? { workflow } : {}),
           }),
         );
         if (agent?.id === "glyph-agent" || agent?.id === "agent") {
@@ -2482,7 +2500,12 @@ function AppInner() {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify({ query: q, ...(scope ? { folder: scope } : {}) }),
+        body: JSON.stringify({
+          query: q,
+          ...(scope ? { folder: scope } : {}),
+          // Eigener Vault-Workflow: nur seine Ordner.
+          ...(activeFlowRef.current ? { workflow: activeFlowRef.current.id } : {}),
+        }),
         signal: ac.signal,
       });
       const json = await res.json().catch(() => ({}));
@@ -2537,12 +2560,12 @@ function AppInner() {
       hardReloadUi();
       return;
     }
-    if (!text && vaultSearchBusy && sendAction !== "fork") {
+    if (!text && vaultSearchBusy && flowAction !== "fork") {
       abortVaultSearch();
       return;
     }
 
-    if (sendAction === "chat" && text) {
+    if (flowAction === "chat" && text) {
       if (/^\/(?:rewind|undo)(?:\s|$)/i.test(text)) {
         setInput("");
         setRewindOpen(true);
@@ -2583,7 +2606,7 @@ function AppInner() {
 
     if (!connected || !wsRef.current) return;
 
-    const resolved = resolveComposerAction(sendAction, text);
+    const resolved = resolveComposerAction(flowAction, text);
     const action = resolved.action;
     const body = resolved.text;
 
@@ -2616,7 +2639,7 @@ function AppInner() {
     }
 
     const vaultMode =
-      isAgentProfile && action === "chat" && sendAction === "vault";
+      isAgentProfile && action === "chat" && flowAction === "vault";
     const writeMode = isAgentProfile && action === "chat" && resolved.write === true;
     let vaultSelected = [];
     if (vaultMode) {
@@ -2630,11 +2653,13 @@ function AppInner() {
     }
 
     const displayText = buildDisplayText(action, body, atts);
+    const flowId = isAgentProfile && activeFlow && (action === "chat" || action === "swarm") ? activeFlow.id : "";
     const payload = {
       id: `q-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       text: body,
       action,
       displayText,
+      ...(flowId ? { workflow: flowId } : {}),
       ...(atts.length ? { attachments: atts } : {}),
       ...(writeMode
         ? { write: true }
@@ -2700,7 +2725,8 @@ function AppInner() {
     messages,
     pendingAttachments,
     scrollToBottom,
-    sendAction,
+    flowAction,
+    activeFlow,
     buildDisplayText,
     dispatchPayload,
     vaultSearchBusy,
@@ -3251,19 +3277,46 @@ function AppInner() {
   // A persisted "deep-search" choice must not survive a switch to an agent
   // that cannot run it — fall back to plain chat.
   useEffect(() => {
-    if (!canDeepSearch && sendAction === "deep-search") {
+    if (!canDeepSearch && flowAction === "deep-search") {
       setSendAction("chat");
     }
-    if (!canSwarmAction && sendAction === "swarm") {
+    if (!canSwarmAction && flowAction === "swarm") {
       setSendAction("chat");
     }
-    if (!canForkAction && sendAction === "fork") {
+    if (!canForkAction && flowAction === "fork") {
       setSendAction("chat");
     }
-    if (!isAgentProfile && (sendAction === "vault" || sendAction === "write")) {
+    if (!isAgentProfile && (flowAction === "vault" || flowAction === "write")) {
       setSendAction("chat");
     }
-  }, [canDeepSearch, canSwarmAction, canForkAction, isAgentProfile, sendAction]);
+    // Eigener Workflow gelöscht/ausgeblendet oder eingebauter Modus ausgeblendet.
+    if (isCustomFlowId(sendAction) && (!isAgentProfile || (agentFlows && !activeFlow))) {
+      setSendAction("chat");
+    } else if (isAgentProfile && sendAction !== "chat" && builtinHidden(sendAction, agentFlows)) {
+      setSendAction("chat");
+    }
+  }, [canDeepSearch, canSwarmAction, canForkAction, isAgentProfile, sendAction, flowAction, agentFlows, activeFlow]);
+
+  // Workflows von °_Agent laden (nur Mac): Modusmenü folgt Karte und Agent.
+  useEffect(() => {
+    if (webSurface || !isAgentProfile) return undefined;
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/workflows", { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        if (alive && res.ok && data.workflows) setAgentFlows(data);
+      } catch {
+        /* Menü bleibt bei den eingebauten Modi */
+      }
+    };
+    void load();
+    window.addEventListener("glyph:workflows-changed", load);
+    return () => {
+      alive = false;
+      window.removeEventListener("glyph:workflows-changed", load);
+    };
+  }, [webSurface, isAgentProfile]);
 
   // Same for panels that are open when the agent changes under them.
   // Kalender-Panel bleibt offen (Tab Plan gilt für alle Profile; Aktivität ggf. deaktiviert).
@@ -3282,8 +3335,8 @@ function AppInner() {
   const onSendButton = useCallback(() => {
     const canQueue =
       input.trim() ||
-      sendAction === "fork" ||
-      (pendingAttachments.length > 0 && sendAction !== "fork");
+      flowAction === "fork" ||
+      (pendingAttachments.length > 0 && flowAction !== "fork");
     if (isWorking) {
       if (canQueue) {
         sendTapAtRef.current = Date.now();
@@ -3307,7 +3360,7 @@ function AppInner() {
     isWorking,
     pendingAttachments.length,
     send,
-    sendAction,
+    flowAction,
     snackDemo,
   ]);
   /** Demo forces the working send face so the stuffed board is visible. */
@@ -3565,7 +3618,7 @@ function AppInner() {
 
   const prevSessionRef = useRef(sessionId);
   useEffect(() => {
-    const on = isAgentProfile && sendAction === "vault";
+    const on = isAgentProfile && flowAction === "vault";
     if (!isAgentProfile) {
       setVaultHits(null);
       setVaultHitOn(new Set());
@@ -3584,7 +3637,7 @@ function AppInner() {
       setVaultHitOn(new Set());
       setVaultSearchError("");
     }
-  }, [sessionId, isAgentProfile, sendAction]);
+  }, [sessionId, isAgentProfile, sendAction, flowAction]);
   const workingSeconds = useWorkingSeconds(showWorking);
 
   /** Session, paths, and build — only in the subtitle tooltip (quiet by default). */
@@ -3770,22 +3823,22 @@ function AppInner() {
     if (isAgentProfile && vaultSearchBusy) {
       return "Suche im Vault…";
     }
-    if (sendAction === "vault" && vaultHits) {
+    if (flowAction === "vault" && vaultHits) {
       return "Treffer in der Leiste anwählen · Mit Auswahl senden";
     }
-    if (sendAction === "vault") {
+    if (flowAction === "vault") {
       return "Vault… Arbeitsordner, Treffer in der Leiste";
     }
-    if (sendAction === "deep-search") {
+    if (flowAction === "deep-search") {
       return "Deep Search Query… z. B. Compare Postgres 17 vs MySQL 9";
     }
-    if (sendAction === "swarm") {
+    if (flowAction === "swarm") {
       return "Thema eingeben — Swarm sucht und belegt mit Quellen";
     }
-    if (sendAction === "write") {
+    if (flowAction === "write") {
       return "Text oder Stichpunkte einfügen — optional mit Auftrag, z. B. „als E-Mail“";
     }
-    if (sendAction === "fork") {
+    if (flowAction === "fork") {
       return "Optional: Directive für den Fork… (leer = nur Session branchen)";
     }
     // Keep short: attach hints live in the empty state; long copy wraps badly on phones
@@ -3799,7 +3852,7 @@ function AppInner() {
     showStuffed,
     snackDemo,
     cancelling,
-    sendAction,
+    flowAction,
     workingSeconds,
     agentLabel,
     isAgentProfile,
@@ -5516,13 +5569,13 @@ function AppInner() {
                   className={`composer-mode-btn${modeMenuOpen ? " is-open" : ""}`}
                   aria-haspopup="listbox"
                   aria-expanded={modeMenuOpen}
-                  aria-label={`Modus: ${composerActionLabel(sendAction, agent?.id)}`}
-                  title={composerModeHint(sendAction, agent?.id)}
+                  aria-label={`Modus: ${activeFlow ? activeFlow.label : composerActionLabel(sendAction, agent?.id)}`}
+                  title={activeFlow ? customFlowHint(activeFlow) : composerModeHint(sendAction, agent?.id)}
                   disabled={!connected}
                   onClick={() => setModeMenuOpen((o) => !o)}
                 >
                   <span className="composer-mode-label">
-                    {composerActionLabel(sendAction, agent?.id)}
+                    {activeFlow ? activeFlow.label : composerActionLabel(sendAction, agent?.id)}
                   </span>
                   <span className="composer-mode-chevron" aria-hidden="true">
                     ▾
@@ -5534,10 +5587,14 @@ function AppInner() {
                     role="listbox"
                     aria-label="Sendemodus"
                   >
-                    {composerModeOptions(agent?.id, {
-                      deepSearch: canDeepSearch,
-                      swarm: canSwarmAction,
-                    }).map((opt) => {
+                    {(isAgentProfile
+                      ? agentModeOptions(
+                          composerModeOptions(agent?.id, { deepSearch: canDeepSearch, swarm: canSwarmAction }),
+                          agentFlows,
+                          { custom: !webSurface },
+                        )
+                      : composerModeOptions(agent?.id, { deepSearch: canDeepSearch, swarm: canSwarmAction })
+                    ).map((opt) => {
                       const active = sendAction === opt.id;
                       return (
                         <button
@@ -5548,7 +5605,11 @@ function AppInner() {
                           className={`composer-mode-option${
                             active ? " is-active" : ""
                           }`}
-                          title={composerModeHint(opt.id, agent?.id)}
+                          title={
+                            isCustomFlowId(opt.id)
+                              ? customFlowHint(customFlow(opt.id, agentFlows))
+                              : composerModeHint(opt.id, agent?.id)
+                          }
                           disabled={!connected}
                           onClick={() => {
                             setSendAction(opt.id);
@@ -5563,7 +5624,7 @@ function AppInner() {
                 ) : null}
               </div>
               <span className="composer-mode-hint" aria-live="polite">
-                {composerModeHint(sendAction, agent?.id)}
+                {activeFlow ? customFlowHint(activeFlow) : composerModeHint(sendAction, agent?.id)}
               </span>
               {webSurface ? (
                 /* Kurze Erklärung „/ Befehle“ (Design-Runde 2026-12-19):
@@ -5632,7 +5693,7 @@ function AppInner() {
                       cancelling ||
                       attachBusy ||
                       (webSurface && packMeter(chargedPack).blocked && !isWorking) ||
-                      (sendAction !== "fork" &&
+                      (flowAction !== "fork" &&
                         !input.trim() &&
                         pendingAttachments.length === 0 &&
                         !isWorking)
@@ -5650,15 +5711,15 @@ function AppInner() {
                         : cancelling
                           ? "Bricht ab…"
                           : "Stopp — Raupe / Apfel · Klick bricht ab"
-                      : sendAction === "deep-search"
+                      : flowAction === "deep-search"
                         ? seat === "phone"
                           ? "Deep Search starten"
                           : "Deep Search starten (↵ Enter)"
-                        : sendAction === "swarm"
+                        : flowAction === "swarm"
                           ? seat === "phone"
                             ? "Swarm starten"
                             : "Swarm starten (↵ Enter)"
-                          : sendAction === "fork"
+                          : flowAction === "fork"
                             ? seat === "phone"
                               ? "Session forken"
                               : "Session forken (↵ Enter)"
@@ -5673,11 +5734,11 @@ function AppInner() {
                       ? input.trim() || pendingAttachments.length
                         ? "In Warteschlange"
                         : "Antwort stoppen"
-                      : sendAction === "deep-search"
+                      : flowAction === "deep-search"
                         ? "Deep Search starten"
-                        : sendAction === "swarm"
+                        : flowAction === "swarm"
                           ? "Swarm starten"
-                          : sendAction === "fork"
+                          : flowAction === "fork"
                             ? "Fork starten"
                             : "Senden"
                 }

@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULT_SETTINGS,
+  folderHeadsFor,
+  servicesFor,
   folderMode,
   nodeOfHead,
   usesServices,
@@ -89,6 +91,34 @@ describe("connectionMap", () => {
       ["search->tinyfish", "write->exa", "swarm->exa", "swarm->tinyfish"],
     );
     assert.equal(usesServices("vault"), false);
+  });
+
+  it("Registry: eigene Workflows und Quellen erscheinen, ausgeblendete nicht", () => {
+    const registry = {
+      workflows: {
+        write: { enabled: false, services: [] },
+        "wf-audit-1a2b": { label: "Audit", base: "vault", services: [] },
+        "wf-recht-3c4d": { label: "Recht", base: "search", services: ["svc-dguv-9f9f", "exa"] },
+      },
+      order: ["wf-recht-3c4d", "search", "write", "vault", "swarm", "wf-audit-1a2b"],
+      services: { "svc-dguv-9f9f": { label: "DGUV", engine: "both", domains: ["dguv.de"] } },
+    };
+    assert.deepEqual(
+      workflowsFor({ registry }).map((w) => w.id),
+      ["wf-recht-3c4d", "search", "vault", "swarm", "wf-audit-1a2b"],
+    );
+    assert.deepEqual(workflowsFor({ registry, web: true }).map((w) => w.id), ["wf-recht-3c4d", "search", "swarm"]);
+    assert.deepEqual(servicesFor(registry).map((x) => `${x.id}:${x.note}`), [
+      "exa:Websuche",
+      "tinyfish:Websuche",
+      "svc-dguv-9f9f:dguv.de",
+    ]);
+    const folder = [{ id: "a", heads: { "wf-audit-1a2b": "r" } }];
+    const links = mapLinks(folder, { registry });
+    assert.ok(links.some((l) => l.from === "wf-audit-1a2b" && l.to === "a" && l.mode === "r"));
+    assert.ok(links.some((l) => l.from === "wf-recht-3c4d" && l.to === "svc-dguv-9f9f" && l.mode === "call"));
+    assert.equal(usesServices("wf-audit-1a2b", registry), false);
+    assert.deepEqual(folderHeadsFor(registry), ["grok", "agent", "wf-recht-3c4d", "search", "swarm", "wf-audit-1a2b"]);
   });
 
   it("Karte: jeder Workflow hat eigene Ordner", () => {

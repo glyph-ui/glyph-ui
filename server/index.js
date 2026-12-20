@@ -1437,8 +1437,11 @@ app.get("/api/web/anbindungen", async (req, res) => {
   } catch {
     /* nur Anzeige */
   }
-  // Dienste und Modell je Workflow — ohne Ordner (die bleiben auf dem Mac).
+  // Workflows mit Diensten und Modellnamen — ohne Ordner, ohne Anweisungen,
+  // ohne Website-Listen (die bleiben auf dem Mac).
   let workflows = null;
+  let order = null;
+  let services = null;
   try {
     const base = await glyphAgentBaseUrl();
     const r = await fetch(`${base}/workflows`, { signal: AbortSignal.timeout(5000) });
@@ -1447,15 +1450,24 @@ app.get("/api/web/anbindungen", async (req, res) => {
       workflows = {};
       for (const [id, w] of Object.entries(json.workflows)) {
         workflows[id] = {
+          label: String(w?.label || id).slice(0, 40),
+          base: String(w?.base || ""),
+          builtin: w?.builtin === true,
+          enabled: w?.enabled !== false,
           services: Array.isArray(w?.services) ? w.services.filter((s) => typeof s === "string") : [],
           model: webModelName(w?.model) || "",
         };
+      }
+      order = Array.isArray(json.order) ? json.order.filter((x) => typeof x === "string") : null;
+      services = {};
+      for (const [id, s] of Object.entries(json.services || {})) {
+        services[id] = { label: String(s?.label || id).slice(0, 40), custom: !["exa", "tinyfish"].includes(id) };
       }
     }
   } catch {
     workflows = null;
   }
-  res.json({ model, fallback, workflows });
+  res.json({ model, fallback, workflows, order, services });
 });
 
 
@@ -2024,6 +2036,8 @@ proxyAgent("vaults", {
  * Web-Dienste und Modell je °_Agent-Workflow. Nur Mac (WEB_ADMIN_PREFIXES).
  */
 proxyAgent("workflows");
+/** Eigene Web-Quellen (Website-Listen) für Workflows. Nur Mac. */
+proxyAgent("websources");
 
 /**
  * Manuelle Ordner-Suche (°_Agent): POST /api/vault/find → glyph-agent /vault/find
@@ -2034,6 +2048,8 @@ app.post("/api/vault/find", async (req, res) => {
     // glyph-ui.com: Agent schwärzt die Treffer dauerhaft (surface vom Server gesetzt,
     // nicht vom Browser — ein Web-Client kann sich nicht als Desktop ausgeben).
     const findBody = { ...(req.body || {}), surface: isWebRequest(req) ? "web" : "desk" };
+    // Eigene Workflows (eigene Ordner) nur am Mac.
+    if (isWebRequest(req) || typeof findBody.workflow !== "string") delete findBody.workflow;
     const r = await fetch(`${base}/vault/find`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3849,6 +3865,10 @@ class GrokBridge {
         }
         // Write: nur formulieren, keine Suche (Engine zweigt vor dem Tool-Loop ab).
         if (opts.write === true) glyph.write = true;
+        // Gewählter Workflow (eingebaut oder eigen): Ordner, Dienste, Modell, Anweisung.
+        if (typeof opts.workflow === "string" && /^[a-z0-9-]{1,80}$/.test(opts.workflow)) {
+          glyph.workflow = opts.workflow;
+        }
       }
       if (opts.swarm === true) glyph.swarm = true;
       result = await this.connection.agent.request(
@@ -3933,7 +3953,7 @@ class GrokBridge {
    * @param {string} query
    * @param {Array} [attachments]
    */
-  async swarm(query, attachments = []) {
+  async swarm(query, attachments = [], opts = {}) {
     if (!canSwarm(this.agentId)) {
       throw new Error(
         "Swarm läuft über °_Agent und ^_Code (Grok: Deep Search).",
@@ -3946,7 +3966,7 @@ class GrokBridge {
       type: "system",
       text: "Swarm gestartet. Bericht kommt in diesen Chat.",
     });
-    await this.chat(q, atts, { swarm: true });
+    await this.chat(q, atts, { swarm: true, workflow: opts.workflow });
   }
 
   /**
@@ -4411,6 +4431,7 @@ wss.on("connection", (ws, req) => {
           vaultSearch: msg.vaultSearch,
           vaultSelected: msg.vaultSelected,
           write: msg.write === true,
+          workflow: msg.workflow,
         });
       } else if (msg.type === "deep_search" || msg.type === "deep-search") {
         await b.deepSearch(
@@ -4421,6 +4442,7 @@ wss.on("connection", (ws, req) => {
         await b.swarm(
           msg.text || msg.query || "",
           normalizeAttachments(msg.attachments),
+          { workflow: msg.workflow },
         );
       } else if (msg.type === "fork") {
         const result = await b.forkSession(msg.text || msg.directive || "");

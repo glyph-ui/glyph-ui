@@ -669,6 +669,10 @@ app.onRequest(acp.methods.agent.session.prompt, async (ctx) => {
       ...agentVaultBodyFromMeta(glyphMeta, { isCode: IS_CODE }),
       ...(glyphMeta.swarm === true ? { swarm: true } : {}),
       ...(!IS_CODE && glyphMeta.write === true ? { write: true } : {}),
+      // Eigene Workflows nur am Mac (glyph-ui.com: eingebaute Abläufe).
+      ...(!IS_CODE && process.env.GLYPH_SURFACE !== "web" && typeof glyphMeta.workflow === "string"
+        ? { workflow: glyphMeta.workflow }
+        : {}),
     }
 
     let { answerText, stepBlocks, trace, final } = await streamChat(

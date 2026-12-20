@@ -2,8 +2,8 @@
  * connectionMap — Daten der Verbindungsansicht (Graph): wer greift worauf zu.
  * Reine Funktionen, testbar ohne DOM.
  *
- * Links: Grok Build und °_Agent mit den Workflows Search, Write, Vault, Swarm.
- * Rechts: Web-Dienste und Ordner. Recht je Paar aus item.heads:
+ * Links: Grok Build und °_Agent mit seinen Workflows (eingebaute und eigene).
+ * Rechts: Web-Dienste (Exa, TinyFish, eigene Quellen) und Ordner. Recht je Paar aus item.heads:
  * rw = Schreiben, r = Lesen, private = Privat, unbound = keine Verbindung.
  *
  * Copyright (c) 2026 Alexander Hubert
@@ -32,20 +32,31 @@ export const ACCESS = [
 export const FILTERS = ["all", "rw", "r", "private", "call"];
 
 /**
- * Workflows von °_Agent (glyph-agent core/workflow_scope.py). Jeder hat eigene
- * Ordner (Kopf search/write/swarm in den Ordnerrechten), eigene Web-Dienste
- * und optional ein eigenes Modell. Vault nutzt die Ordnerrechte von °_Agent.
+ * Grundarten der Workflows von °_Agent (glyph-agent core/workflow_scope.py).
+ * Eingebaut gibt es je Grundart einen Workflow; eigene Workflows bauen auf
+ * einer Grundart auf und haben eigenen Namen, eigene Ordner (Kopf = ihre
+ * Kennung), eigene Dienste, eigenes Modell und eine eigene Anweisung.
  */
-export const WORKFLOWS = [
+export const BASES = [
   { id: "search", label: "Search", note: "Sucht im Web und in den angebundenen Ordnern." },
   { id: "write", label: "Write", note: "Formuliert Texte; angebundene Ordner und Dienste liefern Material." },
-  { id: "vault", label: "Vault", note: "Durchsucht die Ordner mit den Rechten von °_Agent.", agentRights: true },
+  { id: "vault", label: "Vault", note: "Durchsucht Ordner und zeigt Fundstellen." },
   { id: "swarm", label: "Swarm", note: "Plant Suchanfragen, sucht und fasst mit Quellen zusammen." },
 ];
+
+/** Eingebaute Workflows (Kompatibilität). Vault nutzt die Ordnerrechte von °_Agent. */
+export const WORKFLOWS = BASES.map((b) => ({ ...b, base: b.id, builtin: true, agentRights: b.id === "vault" }));
+WORKFLOWS[2] = { ...WORKFLOWS[2], note: "Durchsucht die Ordner mit den Rechten von °_Agent." };
 
 export const SERVICES = [
   { id: "exa", label: "Exa", note: "Websuche" },
   { id: "tinyfish", label: "TinyFish", note: "Websuche" },
+];
+
+export const ENGINES = [
+  { id: "both", label: "Exa und TinyFish" },
+  { id: "exa", label: "Exa" },
+  { id: "tinyfish", label: "TinyFish" },
 ];
 
 /** Ausgangsstand wie im Agent, falls die Einstellungen (noch) nicht geladen sind. */
@@ -56,10 +67,57 @@ export const DEFAULT_SETTINGS = {
   swarm: { services: ["exa", "tinyfish"], model: "" },
 };
 
-/** Ordnerköpfe in den Rechten eines Ordners. */
-export const FOLDER_HEADS = ["grok", "agent", "search", "write", "swarm"];
+/**
+ * Registry wie vom Agent (GET /workflows): { workflows, order, services }.
+ * Fehlendes wird mit dem Ausgangsstand gefüllt. Ein reines
+ * { id: {services, model} }-Objekt (ältere Antwort) wird übernommen.
+ */
+export function normalizeRegistry(raw) {
+  const reg = raw && typeof raw === "object" ? raw : {};
+  const looksOld = !reg.workflows && Object.keys(reg).some((k) => DEFAULT_SETTINGS[k]);
+  const src = looksOld ? reg : reg.workflows && typeof reg.workflows === "object" ? reg.workflows : {};
+  const workflows = {};
+  for (const b of BASES) {
+    const w = src[b.id] || {};
+    workflows[b.id] = {
+      label: b.label,
+      base: b.id,
+      builtin: true,
+      enabled: w.enabled !== false,
+      services: Array.isArray(w.services) ? w.services : DEFAULT_SETTINGS[b.id].services,
+      model: typeof w.model === "string" ? w.model : "",
+      instructions: typeof w.instructions === "string" ? w.instructions : "",
+    };
+  }
+  for (const [id, w] of Object.entries(src)) {
+    if (workflows[id] || !/^wf-/.test(id) || !w || !BASES.some((b) => b.id === w.base)) continue;
+    workflows[id] = {
+      label: String(w.label || id),
+      base: w.base,
+      builtin: false,
+      enabled: w.enabled !== false,
+      services: Array.isArray(w.services) ? w.services : [],
+      model: typeof w.model === "string" ? w.model : "",
+      instructions: typeof w.instructions === "string" ? w.instructions : "",
+    };
+  }
+  const order = (Array.isArray(reg.order) ? reg.order : []).filter((id) => workflows[id]);
+  for (const id of Object.keys(workflows)) if (!order.includes(id)) order.push(id);
+  const services = {};
+  for (const s of SERVICES) services[s.id] = { label: s.label, engine: s.id, domains: [], custom: false };
+  for (const [id, sv] of Object.entries(reg.services && typeof reg.services === "object" ? reg.services : {})) {
+    if (services[id] || !/^svc-/.test(id)) continue;
+    services[id] = {
+      label: String(sv?.label || id),
+      engine: sv?.engine || "both",
+      domains: Array.isArray(sv?.domains) ? sv.domains : [],
+      custom: true,
+    };
+  }
+  return { workflows, order, services };
+}
 
-/** Knoten auf der Karte → Ordnerkopf (Vault nutzt °_Agent). */
+/** Knoten auf der Karte → Ordnerkopf (der eingebaute Vault nutzt °_Agent). */
 export function headOf(fromId) {
   return fromId === "vault" ? "agent" : fromId;
 }
@@ -69,39 +127,72 @@ export function nodeOfHead(head) {
   return head === "agent" ? "vault" : head;
 }
 
-/** Kann dieser Workflow Web-Dienste nutzen? (Vault nicht.) */
-export function usesServices(wfId) {
-  return WORKFLOWS.some((w) => w.id === wfId && !w.agentRights);
+/**
+ * Workflows in Reihenfolge, je Fläche: auf dem Web ohne Vault-Grundart.
+ * @param {{ web?: boolean, registry?: object, all?: boolean }} [opts] all: auch ausgeblendete
+ */
+export function workflowsFor({ web = false, registry = null, all = false } = {}) {
+  const reg = normalizeRegistry(registry);
+  const out = [];
+  for (const id of reg.order) {
+    const w = reg.workflows[id];
+    if (!w || (!all && !w.enabled)) continue;
+    if (web && w.base === "vault") continue;
+    const base = BASES.find((b) => b.id === w.base);
+    out.push({
+      id,
+      ...w,
+      note: id === "vault" ? WORKFLOWS[2].note : base?.note || "",
+      agentRights: id === "vault",
+    });
+  }
+  return out;
 }
 
-function settingsOf(settings, wfId) {
-  return (settings && settings[wfId]) || DEFAULT_SETTINGS[wfId] || { services: [], model: "" };
+/** Web-Dienste: Exa, TinyFish und eigene Quellen (Website-Listen). */
+export function servicesFor(registry = null) {
+  const reg = normalizeRegistry(registry);
+  return Object.entries(reg.services).map(([id, s]) => ({
+    id,
+    ...s,
+    note: s.custom ? s.domains.join(", ") || "Websites" : "Websuche",
+  }));
+}
+
+/** Ordnerköpfe: Grok Build, °_Agent (Vault) und jeder Workflow außer dem eingebauten Vault. */
+export function folderHeadsFor(registry = null, { all = false } = {}) {
+  return ["grok", "agent", ...workflowsFor({ registry, all }).map((w) => w.id).filter((id) => id !== "vault")];
+}
+
+/** Standard-Ordnerköpfe (eingebaute Workflows). */
+export const FOLDER_HEADS = folderHeadsFor(null);
+
+/** Kann dieser Workflow Web-Dienste nutzen? (Grundart Vault nicht.) */
+export function usesServices(wfId, registry = null) {
+  const w = normalizeRegistry(registry).workflows[wfId];
+  return Boolean(w) && w.base !== "vault";
 }
 
 /**
  * Alle Linien der Karte.
  * @param {Array<object>} items Ordner
- * @param {{ web?: boolean, settings?: object }} [opts] web: ohne Ordner, ohne Grok Build, ohne Vault
+ * @param {{ web?: boolean, registry?: object, settings?: object }} [opts]
+ *   web: ohne Ordner, ohne Grok Build, ohne Vault · settings: Kurzform (nur Workflows)
  */
-export function mapLinks(items, { web = false, settings = null } = {}) {
+export function mapLinks(items, { web = false, registry = null, settings = null } = {}) {
+  const reg = normalizeRegistry(registry || settings);
   const out = [];
   if (!web) {
-    for (const l of connectionsOf(items)) out.push({ ...l, from: nodeOfHead(l.from) });
+    for (const l of connectionsOf(items, folderHeadsFor(reg))) out.push({ ...l, from: nodeOfHead(l.from) });
   }
-  for (const w of workflowsFor({ web })) {
-    if (!usesServices(w.id)) continue;
-    for (const svc of SERVICES) {
-      if (settingsOf(settings, w.id).services.includes(svc.id)) {
-        out.push({ from: w.id, to: svc.id, mode: "call" });
-      }
+  const services = Object.keys(reg.services);
+  for (const w of workflowsFor({ web, registry: reg })) {
+    if (w.base === "vault") continue;
+    for (const sid of services) {
+      if (w.services.includes(sid)) out.push({ from: w.id, to: sid, mode: "call" });
     }
   }
   return out;
-}
-
-/** Workflows je Fläche: auf dem Web ohne Vault. */
-export function workflowsFor({ web = false } = {}) {
-  return WORKFLOWS.filter((w) => !(web && w.agentRights));
 }
 
 /** @param {string} mode */
@@ -114,11 +205,11 @@ export function rightWord(mode) {
  * @param {Array<object>} items Ordner (Vaults)
  * @returns {Array<{from: string, to: string, mode: string}>}
  */
-export function connectionsOf(items) {
+export function connectionsOf(items, heads = FOLDER_HEADS) {
   const out = [];
   for (const item of Array.isArray(items) ? items : []) {
     if (!item?.id) continue;
-    for (const head of FOLDER_HEADS) {
+    for (const head of heads) {
       const mode = folderMode(item, head);
       if (mode !== "unbound") out.push({ from: head, to: item.id, mode });
     }

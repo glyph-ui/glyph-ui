@@ -229,7 +229,7 @@ export function renderNutzungsbedingungen(legal) {
 <p>Die Nutzung ist kostenlos. Ein Anspruch auf Nutzung, Verfügbarkeit oder bestimmte Funktionen besteht nicht. Wir können das Angebot jederzeit ändern oder einstellen und Zugänge jederzeit sperren. Ihr Zugang ist persönlich; geben Sie ihn nicht weiter.</p>
 
 <h2>§ Ihre Eingaben</h2>
-<p>Sie sind für Ihre Eingaben und Dateien selbst verantwortlich. Geben Sie keine personenbezogenen Daten anderer Personen, keine Kundendaten und keine Betriebs- oder Geschäftsgeheimnisse ein. Klären Sie vor einer beruflichen Nutzung mit Ihrem Arbeitgeber, ob sie erlaubt ist.</p>
+<p>Sie sind für Ihre Eingaben und Dateien selbst verantwortlich. Geben Sie keine personenbezogenen Daten anderer Personen, keine Kundendaten und keine Betriebs- oder Geschäftsgeheimnisse ein.</p>
 
 <h2>§ Antworten</h2>
 <p>Antworten werden von KI-Modellen erzeugt, können fehlerhaft sein und ersetzen keine fachliche oder rechtliche Beratung. Prüfen Sie sie vor jeder Verwendung.</p>

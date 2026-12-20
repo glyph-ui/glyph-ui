@@ -113,7 +113,8 @@ describe("renderNutzungsbedingungen", () => {
   it("covers inputs, AI answers, donations and the liability limits", () => {
     const html = renderNutzungsbedingungen();
     assert.match(html, /Ihre Eingaben/);
-    assert.match(html, /mit Ihrem Arbeitgeber/);
+    // Was jemand eingibt, verantwortet er selbst — keine Vorgaben zur Nutzung.
+    assert.doesNotMatch(html, /Arbeitgeber|beruflich/);
     assert.match(html, /Zuwendung ohne Gegenleistung/);
     assert.match(html, /keine Zuwendungsbestätigung|Spendenquittung/);
     assert.match(html, /Vorsatz und grober Fahrlässigkeit/);

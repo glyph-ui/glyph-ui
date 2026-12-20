@@ -659,6 +659,8 @@ function AppInner() {
   const [slashQuery, setSlashQuery] = useState("");
   const [slashIndex, setSlashIndex] = useState(0);
   const composerRef = useRef(null);
+  /** Eingabebereich (Footer) — auf dem Handy festgepinnt, Höhe wird gemessen. */
+  const composerDockRef = useRef(null);
   const [cancelling, setCancelling] = useState(false);
   const cancellingRef = useRef(false);
   /**
@@ -3923,6 +3925,27 @@ function AppInner() {
     resizeComposer();
   }, [input, resizeComposer, webUnlocked]);
 
+  /* Handy (glyph-ui.com): Der Eingabebereich ist unten festgepinnt. Seine echte
+     Höhe (Hinweiszeile, Token-Leiste, mehrzeilige Eingabe) wird als
+     --web-dock-h gesetzt, damit der Chat genau darüber endet und die letzte
+     Zeile einer Antwort nicht unter dem Eingabefeld verschwindet. */
+  useEffect(() => {
+    if (!webSurface) return undefined;
+    const el = composerDockRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const root = document.documentElement;
+    const apply = () => {
+      root.style.setProperty("--web-dock-h", `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--web-dock-h");
+    };
+  }, [webSurface, webUnlocked]);
+
   /* Keep mirror width in sync when the composer pane is resized. */
   useEffect(() => {
     const ta = composerRef.current;
@@ -5009,7 +5032,7 @@ function AppInner() {
           ) : null}
         </div>
 
-        <footer className="composer composer--grok">
+        <footer className="composer composer--grok" ref={composerDockRef}>
           {activeTask &&
           (agent?.id === "_tick" ||
           agent?.id === "tick" ||

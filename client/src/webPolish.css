@@ -393,3 +393,13 @@
   cursor: default;
   opacity: 0.8;
 }
+
+/* Handy: Chat endet genau über dem festgepinnten Eingabebereich. Die Höhe
+   misst App.jsx (--web-dock-h); der feste Wert ist nur der Rückfall. */
+@media (max-width: 640px) {
+  .app--web .app-main {
+    padding-bottom: calc(
+      var(--web-dock-h, calc(8.5rem + env(safe-area-inset-bottom, 0px) * 0.5)) + 6px
+    );
+  }
+}

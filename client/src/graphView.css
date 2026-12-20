@@ -3,15 +3,22 @@
    Einstellfeld unter der Karte. Farben aus .lage-stage, damit hell/dunkel mitgehen. */
 
 .cmap {
+  /* Neutrale Flächen (Graphit), Gold nur als Akzent: Auswahl, schreibende Verbindung.
+     --text ist im dunklen Modus hell, im hellen dunkel — die Mischungen gehen mit. */
+  --lage-fg: color-mix(in srgb, var(--text) 94%, var(--lage-ink));
+  --lage-mute: color-mix(in srgb, var(--text) 58%, var(--lage-ink));
   --cmap-rw: var(--gold);
-  --cmap-r: color-mix(in srgb, var(--gold) 62%, var(--lage-fg));
-  --cmap-private: color-mix(in srgb, var(--gold) 36%, var(--lage-shade));
+  --cmap-r: color-mix(in srgb, var(--text) 62%, var(--lage-ink));
+  --cmap-private: color-mix(in srgb, var(--text) 30%, var(--lage-ink));
   --cmap-call: #cba8db;
-  --cmap-border: color-mix(in srgb, var(--gold) 24%, var(--lage-shade));
-  --cmap-tile: color-mix(in srgb, var(--gold) 7%, var(--lage-ink));
-  --cmap-tile-on: color-mix(in srgb, var(--gold) 16%, var(--lage-ink));
-  --cmap-field: color-mix(in srgb, var(--gold) 4%, var(--lage-ink));
-  --cmap-dot: color-mix(in srgb, var(--gold) 26%, var(--lage-shade));
+  --cmap-border: color-mix(in srgb, var(--text) 24%, var(--lage-ink));
+  --cmap-tile: color-mix(in srgb, var(--text) 10%, var(--lage-ink));
+  --cmap-tile-top: color-mix(in srgb, var(--text) 14%, var(--lage-ink));
+  --cmap-tile-on: color-mix(in srgb, var(--gold) 16%, var(--cmap-tile));
+  --cmap-field: color-mix(in srgb, var(--text) 3%, var(--lage-ink));
+  /* Punkte im Grund: nur eine leise Struktur, nie lauter als die Kacheln */
+  --cmap-dot: color-mix(in srgb, var(--text) 10%, var(--lage-ink));
+  --cmap-glass: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent), 0 1px 4px rgb(0 0 0 / 0.45);
   font-size: 0.86rem;
 }
 
@@ -245,7 +252,9 @@
   padding: 0.5rem 0.8rem;
   border: 1px solid var(--cmap-border);
   border-radius: 12px;
-  background: var(--cmap-tile);
+  /* deckend, mit leichtem Glanz oben: Kacheln heben sich vom Punktgrund ab */
+  background: linear-gradient(180deg, var(--cmap-tile-top), var(--cmap-tile));
+  box-shadow: var(--cmap-glass);
   color: var(--lage-fg);
   font: inherit;
   text-align: left;
@@ -259,21 +268,24 @@
 
 .cmap-card:hover,
 .cmap-card.is-hot {
-  border-color: color-mix(in srgb, var(--gold) 70%, var(--lage-shade));
+  border-color: color-mix(in srgb, var(--gold) 65%, var(--cmap-border));
 }
 
 .cmap-card.is-picked {
   border-color: var(--gold);
   background: var(--cmap-tile-on);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--gold) 14%, transparent);
+  box-shadow: var(--cmap-glass), 0 0 24px color-mix(in srgb, var(--gold) 14%, transparent);
 }
 
-.cmap-card.is-dim {
-  opacity: 0.4;
-}
-
+/* Nicht beteiligt: Kachel bleibt deckend, nur Inhalt und Rand treten zurück */
+.cmap-card.is-dim,
 .cmap-card.is-off:not(.is-picked):not(.is-hot) {
-  opacity: 0.45;
+  border-color: color-mix(in srgb, var(--text) 10%, var(--lage-ink));
+}
+
+.cmap-card.is-dim > *,
+.cmap-card.is-off:not(.is-picked):not(.is-hot) > * {
+  opacity: 0.55;
 }
 
 .cmap-card.is-working {
@@ -297,6 +309,11 @@
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+  color: var(--lage-mute);
+}
+
+.cmap-card.is-picked .cmap-icon,
+.cmap-card.is-hot .cmap-icon {
   color: var(--gold);
 }
 
@@ -855,7 +872,7 @@
   padding: 0 0.8rem;
   border: 1px dashed var(--cmap-border);
   border-radius: 12px;
-  background: none;
+  background: var(--cmap-field);
   color: var(--lage-mute);
   font: inherit;
   font-size: 0.8rem;
@@ -983,4 +1000,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
+}
+
+/* Knöpfe auf der Karte (Zoom, Einpassen): deckend wie die Kacheln */
+.cmap-zoom .cmap-btn {
+  background: linear-gradient(180deg, var(--cmap-tile-top), var(--cmap-tile));
+  box-shadow: var(--cmap-glass);
 }

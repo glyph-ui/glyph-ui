@@ -25,6 +25,9 @@ import {
   sourceRelPath,
   sourceTitle,
   sourceVault,
+  citedInText,
+  isCitedPath,
+  isCitedUrl,
 } from "../../client/src/utils/sourceLinks.js";
 
 const PDF = {
@@ -521,5 +524,24 @@ describe("Retest 2026-12-12: Stand und Trefferart der Vault-Knöpfe", () => {
     assert.equal(sourceLegend([{ full_text: true }]), "✓ vollständig gelesen");
     assert.match(sourceLegend([{ treffer: "name" }, { full_text: true }]), /✓ vollständig gelesen · Name = /);
     assert.equal(sourceLegend([{ treffer: "auszug" }]), "");
+  });
+});
+
+describe("citedInText — Leiste ohne Doppelungen", () => {
+  it("erkennt Vault-Links und Web-Links im Text", () => {
+    const text =
+      "Siehe [BA Stapler](vaultopen:/Arbeit/BA/BA%20Stapler.pdf) und " +
+      "[Quelle](https://example.org/seite/) sowie https://foo.test/a#x.";
+    const c = citedInText(text);
+    assert.equal(isCitedPath("/Arbeit/BA/BA Stapler.pdf", c), true);
+    assert.equal(isCitedPath("/Arbeit/BA/BA Leiter.pdf", c), false);
+    assert.equal(isCitedUrl("https://example.org/seite", c), true);
+    assert.equal(isCitedUrl("https://foo.test/a", c), true);
+    assert.equal(isCitedUrl("https://andere.test/", c), false);
+  });
+
+  it("leerer Text zitiert nichts", () => {
+    const c = citedInText("");
+    assert.deepEqual(c, { paths: [], urls: [] });
   });
 });

@@ -7,12 +7,22 @@
  *
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
-import { buildSourceList, buildWebList, sourceKindLabel, sourceLegend } from "../utils/sourceLinks.js";
+import {
+  buildSourceList,
+  buildWebList,
+  citedInText,
+  isCitedPath,
+  isCitedUrl,
+  sourceKindLabel,
+  sourceLegend,
+} from "../utils/sourceLinks.js";
 import { openVaultSource } from "../utils/sourceOpen.js";
 
-function SourceChips({ sources, web, onOpen }) {
-  const list = buildSourceList(sources);
-  const webs = buildWebList(web);
+function SourceChips({ sources, web, text, onOpen }) {
+  // Was der Text schon als Link zeigt, steht hier nicht noch einmal.
+  const cited = citedInText(text);
+  const list = buildSourceList(sources).filter((f) => !isCitedPath(f.path, cited));
+  const webs = buildWebList(web).filter((w) => !isCitedUrl(w.url, cited));
   if (!list.length && !webs.length) return null;
 
   const openFile = (f) => {

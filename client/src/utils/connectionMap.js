@@ -46,10 +46,14 @@ export const BASES = [
 
 /** Startbelegung (solange der Agent nichts anderes meldet). */
 const SEED_DESCRIPTIONS = {
-  search: "Antwort gesucht.",
-  write: "Text formulieren, ohne Recherche.",
-  vault: "Fundstelle in deinen Ordnern gesucht (Rechte von °_Agent).",
-  swarm: "Groß und belegpflichtig.",
+  search:
+    "Fragen mit Websuche beantworten: mehrere Suchen, Seiten lesen, Antwort auf Deutsch mit Belegen, nichts erfinden.",
+  write:
+    "Vorgegebenen Text auf Deutsch umformulieren oder als Brief oder E-Mail fassen, Anweisungen genau befolgen; keine Recherche, keine Werkzeuge, keine neuen Fakten.",
+  vault:
+    "In eigenen Ordnern suchen, lange PDFs lesen, Fundstellen wörtlich und genau wiedergeben, nichts erfinden.",
+  swarm:
+    "Große Recherche in mehreren Schritten: planen, viele Quellen suchen und lesen, Ergebnisse zusammenführen, jede Aussage belegt.",
 };
 
 export const WORKFLOWS = BASES.map((b) => ({

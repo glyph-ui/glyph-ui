@@ -410,6 +410,54 @@ export function classifyLink(href, origin = "") {
   return { kind: "internal" };
 }
 
+/**
+ * Welche Quellen der Antworttext schon selbst verlinkt (Markdown-Links, Pfade, URLs).
+ * Die Leiste unter der Antwort zeigt nur, was im Text nicht vorkommt — sonst stünde
+ * jede Quelle doppelt da.
+ * @param {string} text
+ * @returns {{ paths: string[], urls: string[] }}
+ */
+export function citedInText(text) {
+  const raw = String(text || "");
+  const paths = new Set();
+  const urls = new Set();
+  const take = (href) => {
+    const hit = classifyLink(href, "http://glyph.local");
+    if (hit.kind === "vault" && hit.path) paths.add(_normPath(hit.path));
+    else if (hit.kind === "web" && hit.url) urls.add(_normUrl(hit.url));
+  };
+  for (const m of raw.matchAll(/\]\(\s*<?([^)>]+?)>?\s*(?:"[^"]*")?\)/g)) take(m[1]);
+  for (const m of raw.matchAll(/https?:\/\/[^\s<>()"']+/g)) take(m[0].replace(/[.,;:!?]+$/, ""));
+  for (const p of extractVaultPaths(raw, 64)) paths.add(_normPath(p));
+  return { paths: [...paths], urls: [...urls] };
+}
+
+function _normPath(p) {
+  return _decodePath(p).replace(/^\/+/, "").toLowerCase();
+}
+
+function _normUrl(u) {
+  try {
+    const x = new URL(u);
+    x.hash = "";
+    return x.href.replace(/\/$/, "").toLowerCase();
+  } catch {
+    return String(u || "").toLowerCase();
+  }
+}
+
+/** Steht diese Vault-Datei schon im Text? Pfade vergleichen bis zum gemeinsamen Ende. */
+export function isCitedPath(path, cited) {
+  const p = _normPath(path);
+  if (!p) return false;
+  return (cited?.paths || []).some((c) => c === p || c.endsWith(`/${p}`) || p.endsWith(`/${c}`));
+}
+
+/** Steht diese Web-Adresse schon im Text? */
+export function isCitedUrl(url, cited) {
+  return (cited?.urls || []).includes(_normUrl(url));
+}
+
 // --- Vault-Namen (enthalten Leerzeichen → Anker statt Whitespace-Grenze) ---
 let _vaults = [];
 let _vaultsVersion = 0;

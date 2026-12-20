@@ -5065,6 +5065,7 @@ function AppInner() {
                           m.trace?.sources?.web ||
                           (Array.isArray(m.trace?.sources) && m.trace.sources.length) ? (
                             <SourceChips
+                              text={m.text}
                               sources={m.trace.sources.vault}
                               web={
                                 m.trace.sources.web ||

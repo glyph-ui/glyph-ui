@@ -246,13 +246,13 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
           <input type="text" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} />
         </label>
         <label className="cmap-field">
-          Beschreibung
+          Aufgabe
           <input
             type="text"
             value={desc}
             maxLength={300}
             onChange={(e) => setDesc(e.target.value)}
-            placeholder="Wofür ist dieser Workflow da?"
+            placeholder="Was genau tut dieser Workflow? Danach wählt Glyph das Modell."
           />
         </label>
         <label className="cmap-field">
@@ -360,13 +360,13 @@ function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
           />
         </label>
         <label className="cmap-field">
-          Beschreibung (optional)
+          Aufgabe
           <input
             type="text"
             value={desc}
             maxLength={300}
             onChange={(e) => setDesc(e.target.value)}
-            placeholder="Wofür ist dieser Workflow da?"
+            placeholder="Was genau tut dieser Workflow? Danach wählt Glyph das Modell."
           />
         </label>
         <label className="cmap-field">
@@ -1076,41 +1076,32 @@ function AttachForm({ heads, busy, onAttach, onCancel }) {
 }
 
 /** „Bearbeiten“ eines Ordners: nur seine eigenen Eigenschaften. */
-function FolderForm({ item, busy, onSave, onDetach, onCancel }) {
-  const wasOn = item.enabled !== false;
-  const [on, setOn] = useState(wasOn);
+function FolderForm({ item, agentReads = true, busy, onSave, onDetach, onCancel }) {
   const [first, setFirst] = useState(Boolean(item.primary));
   const [confirm, setConfirm] = useState(false);
-  const changed = on !== wasOn || first !== Boolean(item.primary);
+  /* „Zuerst nehmen“ nur, wo °_Agent den Ordner lesen darf; sonst gibt es nichts zu speichern. */
+  const canFirst = agentReads && !item.primary;
   return (
     <form
       className="cmap-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!changed || busy) return;
-        void onSave({
-          ...(on !== wasOn ? { enabled: on } : {}),
-          ...(first && !item.primary ? { primary: true } : {}),
-        });
+        if (!first || !canFirst || busy) return;
+        void onSave({ primary: true });
       }}
     >
-      <label className="cmap-check">
-        <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} />
-        Eingeschaltet
-      </label>
-      <label className="cmap-check">
-        <input
-          type="checkbox"
-          checked={first}
-          disabled={Boolean(item.primary)}
-          onChange={(e) => setFirst(e.target.checked)}
-        />
-        Zuerst nehmen
-      </label>
+      {canFirst ? (
+        <label className="cmap-check">
+          <input type="checkbox" checked={first} onChange={(e) => setFirst(e.target.checked)} />
+          Zuerst nehmen
+        </label>
+      ) : null}
       <div className="cmap-actions">
-        <button type="submit" className="cmap-btn is-primary" disabled={busy || !changed}>
-          Speichern
-        </button>
+        {canFirst ? (
+          <button type="submit" className="cmap-btn is-primary" disabled={busy || !first}>
+            Speichern
+          </button>
+        ) : null}
         <button type="button" className="cmap-btn" onClick={onCancel}>
           Abbrechen
         </button>
@@ -2141,6 +2132,9 @@ export function ConnectionMap({
               <FolderForm
                 key={it.id}
                 item={it}
+                agentReads={folderLinks.some(
+                  (l) => l.to === it.id && l.from !== "grok" && (l.mode === "r" || l.mode === "rw"),
+                )}
                 busy={busy}
                 onCancel={() => setEditor(null)}
                 onSave={async (body) => {

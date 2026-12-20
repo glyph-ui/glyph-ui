@@ -92,18 +92,20 @@ describe("renderImpressum", () => {
 describe("renderDatenschutz", () => {
   it("names every service the web surface actually uses", () => {
     const html = renderDatenschutz(SAMPLE);
-    for (const name of ["Cloudflare", "OpenRouter", "Exa", "TinyFish"]) {
+    for (const name of ["Cloudflare", "OpenRouter", "Anbieter von Sprachmodellen", "Anbieter von Websuchdiensten"]) {
       assert.ok(html.includes(name), name);
     }
     assert.match(html, /glyph_web/);
     assert.match(html, /keinen Angemessenheitsbeschluss/);
-    assert.match(html, /Drittstaaten verarbeitet, darunter Staaten ohne Angemessenheitsbeschluss/);
+    assert.match(html, /Für andere Drittstaaten, etwa China, gibt es keinen Angemessenheitsbeschluss/);
     // Modellnamen wechseln: der Hinweis nennt nur Herkunftsländer.
     assert.doesNotMatch(html, /Mistral|DeepSeek/);
     assert.match(html, /Postfach eines E-Mail-Anbieters/);
     assert.match(html, /in der Regel nur E-Mails/);
     assert.match(html, /Art\. 77 DSGVO/);
     assert.doesNotMatch(html, /Ko-fi|Spende/);
+    // Bewusst knapp: keine Infrastruktur, keine freiwilligen Zusagen.
+    assert.doesNotMatch(html, /Rechner des Anbieters|Inhaber oder Gast|Tracking|Art\. 22|Protokolle/);
   });
 });
 
@@ -112,20 +114,21 @@ describe("renderNutzungsbedingungen", () => {
     const html = renderNutzungsbedingungen();
     assert.match(html, /Ihre Eingaben/);
     assert.match(html, /mit Ihrem Arbeitgeber/);
-    assert.match(html, /freiwillige Zuwendung ohne Gegenleistung/);
+    assert.match(html, /Zuwendung ohne Gegenleistung/);
     assert.match(html, /keine Zuwendungsbestätigung|Spendenquittung/);
     assert.match(html, /Vorsatz und grober Fahrlässigkeit/);
     assert.match(html, /Leben, Körper oder Gesundheit/);
     assert.match(html, /href="\/nutzungsbedingungen"/);
-    assert.match(html, /<h2>10\. Recht<\/h2>/);
+    assert.match(html, /<h2>8\. Recht<\/h2>/);
+    assert.doesNotMatch(html, /Rechte an Inhalten|Massenabfragen/);
   });
 
   it("private stage: no donation section, sections renumbered", () => {
     const html = renderNutzungsbedingungen({ stage: "privat" });
     assert.doesNotMatch(html, /Unterstützung|Zuwendung|Spendenquittung/);
-    assert.match(html, /<h2>7\. Haftung<\/h2>/);
-    assert.match(html, /<h2>9\. Recht<\/h2>/);
-    assert.match(html, /<h2>4\. Ihre Eingaben<\/h2>/);
+    assert.match(html, /<h2>5\. Haftung<\/h2>/);
+    assert.match(html, /<h2>7\. Recht<\/h2>/);
+    assert.match(html, /<h2>3\. Ihre Eingaben<\/h2>/);
   });
 });
 

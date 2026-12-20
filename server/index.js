@@ -86,6 +86,7 @@ import {
   sessionTtlS,
   WEB_SESSIONS_MAX,
   clearWebCookieHeader,
+  webModelName,
 } from "./webSurface.mjs";
 import {
   filterHits as webFilterHits,
@@ -1410,6 +1411,34 @@ app.post("/api/web-gate/password", async (req, res) => {
  * GET  /api/web-gate/guest  → { enabled }
  * POST /api/web-gate/guest  { password } → setzt oder löscht (leer) den Gastzugang
  */
+/**
+ * Anbindungen (Graph) auf glyph-ui.com: nur der Hauptzugang, nur lesbare
+ * Modellnamen. Keine Ordner, keine Schlüssel, kein Grok Build — die liefert
+ * diese Route bewusst nicht. Am Mac (keine Web-Anfrage) gilt die Admin-Fläche.
+ */
+app.get("/api/web/anbindungen", async (req, res) => {
+  if (isWebRequest(req)) {
+    if (!hasWebSession(req)) {
+      res.status(401).json({ error: "Web-Tor", gate: true });
+      return;
+    }
+    if (webSessionRole(req) !== "owner") {
+      res.status(403).json({ error: "Nur der Hauptzugang" });
+      return;
+    }
+  }
+  try {
+    const file = await readBindingsFile(bindingsPath(STATE_DIR));
+    const shared = file?.models?.shared || {};
+    res.json({
+      model: webModelName(shared.primary) || "",
+      fallback: webModelName(shared.fallback) || "",
+    });
+  } catch {
+    res.json({ model: "", fallback: "" });
+  }
+});
+
 app.get("/api/web-gate/guest", (req, res) => {
   if (!isWebRequest(req)) {
     res.status(403).json({ error: "Nur auf der Web-Fläche" });

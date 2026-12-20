@@ -1,0 +1,754 @@
+/* Graph — Workflow-Anbindungen (components/ConnectionMap.jsx).
+   Anlehnung an den Figma-Entwurf: gepunkteter Grund, ruhige Kacheln,
+   Einstellfeld unter der Karte. Farben aus .lage-stage, damit hell/dunkel mitgehen. */
+
+.cmap {
+  --cmap-rw: var(--gold);
+  --cmap-r: color-mix(in srgb, var(--gold) 62%, var(--lage-fg));
+  --cmap-private: color-mix(in srgb, var(--gold) 36%, var(--lage-shade));
+  --cmap-call: #cba8db;
+  --cmap-border: color-mix(in srgb, var(--gold) 24%, var(--lage-shade));
+  --cmap-tile: color-mix(in srgb, var(--gold) 7%, var(--lage-ink));
+  --cmap-tile-on: color-mix(in srgb, var(--gold) 16%, var(--lage-ink));
+  --cmap-field: color-mix(in srgb, var(--gold) 4%, var(--lage-ink));
+  --cmap-dot: color-mix(in srgb, var(--gold) 26%, var(--lage-shade));
+  font-size: 0.86rem;
+}
+
+/* ── Kopfzeile ───────────────────────────────────────────────── */
+.cmap-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--cmap-border);
+}
+
+.cmap-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.cmap-count {
+  margin: 0 0.4rem 0 0;
+  font-size: 0.76rem;
+  color: var(--lage-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmap-filters {
+  display: flex;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.cmap-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lage-mute);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.cmap-filter:not(.is-all)::before {
+  content: "";
+  width: 1rem;
+  border-top: 2px solid var(--cmap-rw);
+}
+
+.cmap-filter.is-r::before {
+  border-top-style: dashed;
+  border-top-color: var(--cmap-r);
+}
+
+.cmap-filter.is-private::before {
+  border-top-style: dotted;
+  border-top-color: var(--cmap-private);
+}
+
+.cmap-filter.is-call::before {
+  border-top-style: dotted;
+  border-top-color: var(--cmap-call);
+}
+
+.cmap-filter.is-on {
+  color: var(--lage-fg);
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--lage-shade));
+  background: var(--cmap-tile-on);
+}
+
+.cmap-search {
+  flex: 0 1 12rem;
+  min-width: 6rem;
+  min-height: 2rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 999px;
+  background: var(--lage-ink);
+  color: var(--lage-fg);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+/* ── Fläche ──────────────────────────────────────────────────── */
+.cmap-body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cmap-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 12rem;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background-color: var(--cmap-field);
+  background-image: radial-gradient(circle, var(--cmap-dot) 1px, transparent 1.2px);
+}
+
+.cmap-viewport:active {
+  cursor: grabbing;
+}
+
+.cmap-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(10rem, 15rem) minmax(4rem, 1fr) minmax(11rem, 19rem);
+  align-items: start;
+  min-width: 27rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 4.25rem;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.cmap-content.is-loading {
+  opacity: 0.6;
+}
+
+.cmap-lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cmap-line {
+  fill: none;
+  stroke: var(--cmap-rw);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.6;
+  transition: opacity 0.15s, stroke-width 0.15s;
+}
+
+.cmap-line.is-r {
+  stroke: var(--cmap-r);
+  stroke-dasharray: 7 6;
+}
+
+.cmap-line.is-private {
+  stroke: var(--cmap-private);
+  stroke-dasharray: 1 6;
+}
+
+.cmap-line.is-call {
+  stroke: var(--cmap-call);
+  stroke-dasharray: 1 6;
+}
+
+.cmap-line.is-hot {
+  opacity: 1;
+  stroke-width: 2.5;
+}
+
+.cmap-line.is-dim {
+  opacity: 0.1;
+}
+
+.cmap-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.cmap-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.cmap-col--left {
+  grid-column: 1;
+}
+
+.cmap-col--right {
+  grid-column: 3;
+}
+
+.cmap-col-head {
+  margin: 0 0 0.1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  color: color-mix(in srgb, var(--lage-fg) 80%, var(--lage-mute));
+}
+
+.cmap-col-head--gap {
+  margin-top: 0.9rem;
+}
+
+/* °_Agent mit seinen Workflows */
+.cmap-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.cmap-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-left: 1.1rem;
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--cmap-border);
+}
+
+/* ── Kacheln ─────────────────────────────────────────────────── */
+.cmap-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 12px;
+  background: var(--cmap-tile);
+  color: var(--lage-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: opacity 0.15s, border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
+}
+
+.cmap-card--wf {
+  min-height: 2.6rem;
+}
+
+.cmap-card:hover,
+.cmap-card.is-hot {
+  border-color: color-mix(in srgb, var(--gold) 70%, var(--lage-shade));
+}
+
+.cmap-card.is-picked {
+  border-color: var(--gold);
+  background: var(--cmap-tile-on);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+.cmap-card.is-dim {
+  opacity: 0.4;
+}
+
+.cmap-card.is-off:not(.is-picked):not(.is-hot) {
+  opacity: 0.45;
+}
+
+.cmap-card.is-working {
+  border-color: var(--accent);
+}
+
+.cmap-card:focus-visible,
+.cmap-btn:focus-visible,
+.cmap-filter:focus-visible,
+.cmap-link-row:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cmap-icon {
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--gold);
+}
+
+.cmap-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.cmap-card-text strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmap-card-text small {
+  font-size: 0.72rem;
+  color: var(--lage-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Zoomleiste (unten links in der Karte) ───────────────────── */
+.cmap-zoom {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* ── Knöpfe ──────────────────────────────────────────────────── */
+.cmap-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 10px;
+  background: var(--lage-ink);
+  color: var(--lage-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cmap-btn:hover:not(:disabled),
+.cmap-btn[aria-pressed="true"],
+.cmap-btn.is-on {
+  border-color: var(--gold);
+}
+
+.cmap-btn.is-primary {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #21180d;
+  font-weight: 600;
+}
+
+.cmap-btn.is-danger {
+  color: color-mix(in srgb, #e06c5a 85%, var(--lage-fg));
+}
+
+.cmap-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ── Einstellfeld unter der Karte ────────────────────────────── */
+.cmap-panel {
+  flex: 0 0 auto;
+  max-height: 42%;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border-top: 1px solid var(--cmap-border);
+  background: var(--lage-ink);
+}
+
+.cmap-panel > .lage-alert {
+  grid-column: 1 / -1;
+}
+
+.cmap-panel-main,
+.cmap-panel-links {
+  min-width: 0;
+}
+
+.cmap-panel h3 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cmap-kicker,
+.cmap-h4 {
+  margin: 0 0 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--lage-mute);
+}
+
+.cmap-h4 {
+  margin-top: 0.2rem;
+}
+
+.cmap-form .cmap-h4 {
+  margin-top: 0.9rem;
+}
+
+.cmap-sub {
+  margin: 0 0 0.35rem;
+  font-size: 0.82rem;
+  color: color-mix(in srgb, var(--gold) 80%, var(--lage-fg));
+  overflow-wrap: anywhere;
+}
+
+.cmap-note {
+  margin: 0.3rem 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--lage-mute);
+  overflow-wrap: anywhere;
+}
+
+.cmap-note.is-soft {
+  font-style: italic;
+}
+
+.cmap-arrow {
+  color: var(--lage-mute);
+}
+
+.cmap-star {
+  color: var(--gold);
+}
+
+.cmap-access {
+  color: var(--cmap-rw);
+}
+
+.cmap-access.is-r {
+  color: var(--cmap-r);
+}
+
+.cmap-access.is-private {
+  color: var(--cmap-private);
+}
+
+.cmap-access.is-call {
+  color: var(--cmap-call);
+}
+
+.cmap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmap-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 12px;
+  background: var(--cmap-tile);
+}
+
+.cmap-link-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--lage-fg);
+  font: inherit;
+  font-size: 0.8rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cmap-link-row:hover {
+  background: var(--cmap-tile-on);
+}
+
+.cmap-link-row strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cmap-link-row span:not(.cmap-access) {
+  color: var(--lage-mute);
+}
+
+.cmap-x {
+  flex: 0 0 auto;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-right: 0.35rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 50%;
+  background: none;
+  color: var(--lage-mute);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cmap-x:hover:not(:disabled) {
+  color: var(--lage-fg);
+  border-color: var(--gold);
+}
+
+.cmap-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--lage-mute);
+}
+
+.cmap-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.cmap-legend li::before {
+  content: "";
+  flex: 0 0 1.6rem;
+  border-top: 2px solid var(--cmap-rw);
+}
+
+.cmap-legend li.is-r::before {
+  border-top-style: dashed;
+  border-top-color: var(--cmap-r);
+}
+
+.cmap-legend li.is-private::before {
+  border-top-style: dotted;
+  border-top-color: var(--cmap-private);
+}
+
+.cmap-legend li.is-call::before {
+  border-top-style: dotted;
+  border-top-color: var(--cmap-call);
+}
+
+.cmap-legend strong {
+  color: var(--lage-fg);
+  font-weight: 600;
+}
+
+.cmap-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.cmap-form input,
+.cmap-form select {
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 10px;
+  background: var(--cmap-field);
+  color: var(--lage-fg);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.cmap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.cmap-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+}
+
+.cmap-confirm span {
+  flex: 1 1 100%;
+}
+
+.cmap-setup {
+  margin-top: 0.6rem;
+}
+
+/* Formulare wie im Figma-Entwurf: Feld über Feld, Knöpfe darunter */
+.cmap-form {
+  margin-top: 0.9rem;
+  padding: 0.8rem;
+  border: 1px solid var(--cmap-border);
+  border-radius: 12px;
+  background: var(--cmap-field);
+}
+
+.cmap-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--lage-fg);
+}
+
+.cmap-form input[type="text"],
+.cmap-form select {
+  width: 100%;
+}
+
+.cmap-form .cmap-actions {
+  margin-top: 0.25rem;
+}
+
+.cmap-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  font-size: 0.82rem;
+  color: var(--lage-fg);
+}
+
+.cmap-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--gold);
+}
+
+.cmap-textbtn,
+.cmap-textlink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lage-mute);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.cmap-textlink {
+  color: inherit;
+}
+
+.cmap-textbtn {
+  align-self: flex-start;
+  margin-top: 0.4rem;
+}
+
+.cmap-textbtn.is-danger {
+  color: color-mix(in srgb, #e06c5a 75%, var(--lage-mute));
+}
+
+.cmap-feedback {
+  margin: 0.6rem 0 0;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--gold) 80%, var(--lage-fg));
+}
+
+.cmap-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.cmap-head-actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+
+/* ── Schmal (Handy, schmales Fenster) ────────────────────────── */
+@media (max-width: 720px) {
+  .cmap-head {
+    padding: 0.5rem 0.6rem;
+  }
+
+  .cmap-search {
+    flex: 1 1 100%;
+    margin-left: 0;
+    order: 5;
+  }
+
+  .cmap-content {
+    grid-template-columns: 8.5rem minmax(2.5rem, 1fr) minmax(8.5rem, 13rem);
+    min-width: 0;
+    padding: 1rem 0.6rem 4rem;
+  }
+
+  .cmap-group-items {
+    margin-left: 0.5rem;
+    padding-left: 0.5rem;
+  }
+
+  .cmap-card {
+    padding: 0.4rem 0.5rem;
+  }
+
+  .cmap-panel {
+    grid-template-columns: 1fr;
+    max-height: 48%;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .cmap-btn {
+    min-height: 2.6rem;
+  }
+}
+
+/* Web-Fläche hat keine Seitenleiste: Anbindungen über die ganze Breite. */
+.lage-stage.cmap.is-web {
+  left: 0;
+}

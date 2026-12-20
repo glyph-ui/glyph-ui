@@ -11,6 +11,7 @@ import "./fonts.css";
 import "./literata.css";
 import "./styles.css";
 import "./webPolish.css";
+import "./graphView.css";
 
 stripReloadParam();
 

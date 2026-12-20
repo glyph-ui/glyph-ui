@@ -166,7 +166,7 @@ import {
 } from "./version.js";
 
 const GraphModal = lazy(() =>
-  import("./components/CableLage.jsx").then((m) => ({ default: m.GraphModal })),
+  import("./components/ConnectionMap.jsx").then((m) => ({ default: m.GraphModal })),
 );
 const CommandLegend = lazy(() =>
   import("./components/CommandLegend.jsx").then((m) => ({
@@ -4137,7 +4137,7 @@ function AppInner() {
           aria-label="Graph öffnen"
           aria-pressed={showLage}
           onMouseEnter={() => {
-            void import("./components/CableLage.jsx");
+            void import("./components/ConnectionMap.jsx");
           }}
         >
           <IconLage />
@@ -4290,6 +4290,25 @@ function AppInner() {
                     {/* Nur der Hauptzugang sieht den Schlüssel: ein Gast darf
                         den Zugang nicht ändern — sonst könnte er das Passwort
                         neu setzen und alle anderen aussperren. */}
+                    {/* Anbindungen (Graph): nur Hauptzugang; der Gast sieht den
+                        Knopf nicht, der Server sperrt die Daten zusätzlich. */}
+                    {webRole === "owner" ? (
+                      <button
+                        type="button"
+                        className="pill pill-btn pill-btn--icon"
+                        onClick={() => {
+                          setLageFocus("");
+                          setShowLage(true);
+                        }}
+                        onMouseEnter={() => {
+                          void import("./components/ConnectionMap.jsx");
+                        }}
+                        data-tip="Anbindungen"
+                        aria-label="Anbindungen"
+                      >
+                        <IconLage size={18} />
+                      </button>
+                    ) : null}
                     {webRole === "owner" ? (
                       <button
                         type="button"
@@ -5711,7 +5730,7 @@ function AppInner() {
         onPick={(p) => requestRewind(p.index, p.text)}
       />
 
-      {showLage && !webSurface ? (
+      {showLage && (!webSurface || webRole === "owner") ? (
         <Suspense
           fallback={<LageFallback onClose={() => setShowLage(false)} />}
         >
@@ -5721,6 +5740,7 @@ function AppInner() {
             focus={lageFocus}
             activeProfile={agent?.id || ""}
             working={isWorking}
+            surface={webSurface ? "web" : "desk"}
           />
         </Suspense>
       ) : null}

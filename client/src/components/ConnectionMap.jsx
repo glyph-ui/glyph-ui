@@ -215,7 +215,7 @@ const INSTRUCTION_HINT = "z. B. Antworte knapp, immer mit Fundstelle und Stand."
 
 /**
  * „Bearbeiten“ eines Workflows: Name, Beschreibung, Modell (leer = wie °_Agent),
- * Anweisung; darunter Löschen. Der Baustein bleibt (neu zusammenstecken = neuer Workflow).
+ * Anweisung; darunter Löschen.
  */
 function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemove, onCancel }) {
   const [label, setLabel] = useState(workflow.label);
@@ -307,7 +307,7 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
   );
 }
 
-/** Neuer Workflow: Baustein wählen, Name, Beschreibung, Anweisung. */
+/** Neuer Workflow: „Arbeitet wie“, Name, Beschreibung, Anweisung. */
 function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
   const [label, setLabel] = useState("");
   const [base, setBase] = useState(modules[0]?.id || "search");
@@ -326,7 +326,7 @@ function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
         }}
       >
         <label className="cmap-field">
-          Baustein
+          Arbeitet wie
           <select value={base} onChange={(e) => setBase(e.target.value)}>
             {modules.map((b) => (
               <option key={b.id} value={b.id}>
@@ -483,7 +483,7 @@ function SourceForm({ source, flows, busy, onSave, onRemove, onCancel }) {
 /** „+ Hinzufügen“: was soll neu dazukommen? */
 function AddChooser({ onChoose }) {
   const choices = [
-    { id: "newwf", label: "Workflow", note: "Aus einem Baustein zusammenstecken: Name, Ordner, Dienste, Modell, Anweisung." },
+    { id: "newwf", label: "Workflow", note: "Neuer Workflow mit Name, Ordnern, Diensten, Modell und Anweisung." },
     { id: "newsvc", label: "Web-Quelle", note: "Suche nur auf bestimmten Websites, z. B. Behörden oder Normen." },
     { id: "new", label: "Ordner", note: "Ordner anbinden und einem Workflow oder Grok Build freigeben." },
   ];
@@ -1695,22 +1695,6 @@ export function ConnectionMap({
             ) : (
               <p className="cmap-note">Kein Workflow. Im Chat antwortet °_Agent dann allgemein.</p>
             )}
-            {!web ? (
-              <>
-                <p className="cmap-h4 cmap-h4--gap">Bausteine ({modules.length})</p>
-                <ul className="cmap-modules">
-                  {modules.map((m) => (
-                    <li key={m.id}>
-                      <strong>{m.label}</strong>
-                      <span>{m.note}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="cmap-note is-soft">
-                  Bausteine sind die Abläufe im Agent. Workflows steckst du daraus zusammen: „+ Workflow“.
-                </p>
-              </>
-            ) : null}
           </div>
         </>
       );
@@ -1727,7 +1711,7 @@ export function ConnectionMap({
       return (
         <>
           <div className="cmap-panel-main">
-            <p className="cmap-kicker">Workflow · Baustein {baseLabel}</p>
+            <p className="cmap-kicker">{w.label === baseLabel ? "Workflow" : `Workflow · arbeitet wie ${baseLabel}`}</p>
             <h3>{w.label}</h3>
             <p className="cmap-sub">
               {own ? `Modell: ${own}` : `Modell wie °_Agent${models.model ? ` (${models.model})` : ""}`}

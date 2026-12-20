@@ -89,5 +89,5 @@ export function agentModeOptions(baseOptions, registry, { custom = true } = {}) 
 /** Hinweis unter dem Modusknopf für einen Workflow aus dem Baukasten. */
 export function customFlowHint(flow) {
   if (!flow) return "";
-  return flow.description || `Workflow · Baustein ${MODULE_LABEL[flow.base] || flow.base}`;
+  return flow.description || `Workflow · arbeitet wie ${MODULE_LABEL[flow.base] || flow.base}`;
 }

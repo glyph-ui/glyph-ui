@@ -178,7 +178,7 @@ ${contactBlock(l)}
 <p>Rechtsgrundlage ist unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Cloudflare ist unter dem EU-US Data Privacy Framework zertifiziert (Art. 45 DSGVO).</p>
 
 <h2>§ Anmeldung und Cookie</h2>
-<p>Nach der Anmeldung setzen wir das technisch notwendige Cookie <code>glyph_web</code> mit einer zufälligen Sitzungskennung. Es gilt höchstens 30 Tage; für diese Dauer speichern wir die Kennung auch bei uns. Einstellungen der Oberfläche und Ihre Zustimmung zu den Nutzungsbedingungen speichert die Seite nur in Ihrem Browser.</p>
+<p>Nach der Anmeldung setzen wir das technisch notwendige Cookie <code>glyph_web</code> mit einer zufälligen Sitzungskennung. Es gilt 30 Tage, beim Gastzugang 30 Minuten. Für diese Dauer speichern wir die Kennung auch bei uns. Einstellungen der Oberfläche und Ihre Zustimmung zu den Nutzungsbedingungen speichert die Seite nur in Ihrem Browser.</p>
 <p>Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG sowie Art. 6 Abs. 1 lit. b DSGVO.</p>
 
 <h2>§ Chat-Anfragen</h2>

@@ -110,6 +110,8 @@ describe("renderDatenschutz", () => {
     assert.doesNotMatch(html, /Ko-fi|Spende/);
     // Bewusst knapp: keine Infrastruktur, keine freiwilligen Zusagen.
     assert.doesNotMatch(html, /Rechner des Anbieters|Inhaber oder Gast|Tracking|Art\. 22|Protokolle/);
+    // Gastzugang läuft nach 30 Minuten ab — muss im Text stehen (WEB_GUEST_SESSION_TTL_S).
+    assert.match(html, /beim Gastzugang 30 Minuten/);
   });
 });
 

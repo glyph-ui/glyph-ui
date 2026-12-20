@@ -331,6 +331,8 @@ function AppInner() {
     }
   }, []);
   const [webGateHint, setWebGateHint] = useState("");
+  /** Hobbyphase: auf dem Web kein Spendenknopf (bis die Antwort da ist: aus). */
+  const [privateStage, setPrivateStage] = useState(true);
   const [webPasswordOpen, setWebPasswordOpen] = useState(false);
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -349,6 +351,7 @@ function AppInner() {
         if (cancelled) return;
         setWebUnlocked(Boolean(j?.ok) || j?.required === false);
         setPackAccess(j?.access?.opened ? j.access : null);
+        setPrivateStage(j?.privateStage === true);
       })
       .catch(() => {
         if (!cancelled) setWebUnlocked(false);
@@ -4300,6 +4303,7 @@ function AppInner() {
                       </button>
                     ) : null}
                   </div>
+                  {webSurface && privateStage ? null : (
                   <div
                     className="top-actions-group top-actions-group--support"
                     data-group="support"
@@ -4316,6 +4320,7 @@ function AppInner() {
                       <IconHeart size={18} />
                     </a>
                   </div>
+                  )}
                 </div>
                 {/*
                  * Hier stand ein „···"-Menü mit Neuer Chat / Befehle & Skills /

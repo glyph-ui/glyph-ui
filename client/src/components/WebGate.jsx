@@ -5,13 +5,14 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { APP_CREDIT, CONTACT_EMAIL, LEGAL_LINKS } from "../utils/credit.js";
+import { APP_CREDIT, CONTACT_EMAIL, LEGAL_LINKS, TERMS_VERSION } from "../utils/credit.js";
 
 export function WebGate({ onUnlocked, hint }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [capsOn, setCapsOn] = useState(false);
+  const [accepted, setAccepted] = useState(false);
   const inputRef = useRef(null);
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function WebGate({ onUnlocked, hint }) {
 
   async function submit(e) {
     e.preventDefault();
-    if (busy) return;
+    if (busy || !accepted) return;
     setBusy(true);
     setError("");
     try {
@@ -36,7 +37,7 @@ export function WebGate({ onUnlocked, hint }) {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ password, terms: accepted ? TERMS_VERSION : "" }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.ok) {
@@ -139,7 +140,32 @@ export function WebGate({ onUnlocked, hint }) {
             {error}
           </p>
         ) : null}
-        <button type="submit" className="web-gate-submit" disabled={busy || !password}>
+        <label className="web-gate-terms">
+          <input
+            type="checkbox"
+            checked={accepted}
+            onChange={(e) => {
+              setAccepted(e.target.checked);
+              if (error) setError("");
+            }}
+          />
+          <span>
+            Ich stimme den{" "}
+            <a href="/nutzungsbedingungen" target="_blank" rel="noopener">
+              Nutzungsbedingungen
+            </a>{" "}
+            zu und habe den{" "}
+            <a href="/datenschutz" target="_blank" rel="noopener">
+              Datenschutzhinweis
+            </a>{" "}
+            gelesen.
+          </span>
+        </label>
+        <button
+          type="submit"
+          className="web-gate-submit"
+          disabled={busy || !password || !accepted}
+        >
           {busy ? (
             <img src="/glyph-quill-writing.svg" alt="" className="web-gate-spinner" />
           ) : (

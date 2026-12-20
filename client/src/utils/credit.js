@@ -8,4 +8,8 @@ export const CONTACT_EMAIL = "kontakt@glyph-ui.com";
 export const LEGAL_LINKS = [
   { href: "/impressum", label: "Impressum" },
   { href: "/datenschutz", label: "Datenschutz" },
+  { href: "/nutzungsbedingungen", label: "Nutzungsbedingungen" },
 ];
+
+/** Fassung der Nutzungsbedingungen — muss TERMS_VERSION in server/legalPages.mjs entsprechen. */
+export const TERMS_VERSION = "2026-12";

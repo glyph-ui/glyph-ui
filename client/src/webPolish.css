@@ -356,3 +356,34 @@
   color: var(--gold);
   border-bottom-color: currentColor;
 }
+
+/* Zustimmung zu den Nutzungsbedingungen auf der Anmeldeseite. */
+.web-gate-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 2px 0 10px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: left;
+  color: color-mix(in srgb, var(--text) 72%, var(--muted));
+  cursor: pointer;
+}
+.web-gate-terms input {
+  flex: none;
+  margin: 2px 0 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.web-gate-terms a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--gold) 70%, transparent);
+  text-underline-offset: 2px;
+}
+.web-gate-terms a:hover,
+.web-gate-terms a:focus-visible {
+  color: var(--gold);
+}

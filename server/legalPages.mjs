@@ -3,8 +3,8 @@
  *
  * Beide Seiten sind ohne Anmeldung erreichbar (/impressum, /datenschutz) und
  * werden auf dem Server als schlichtes HTML erzeugt. Name und Anschrift stehen
- * NICHT im Repo: Sie kommen aus ~/.glyph-ui/legal.json. Fehlt dort etwas,
- * erscheint ein sichtbarer Platzhalter.
+ * NICHT im Repo: Sie kommen aus ~/.glyph-ui/legal.json. Leere Felder werden
+ * weggelassen.
  *
  * Inhalt beschreibt die tatsächlichen Datenwege der Web-Fläche (Stand 12/2026):
  * Cloudflare (DNS, Tunnel, Mail-Weiterleitung an einen E-Mail-Anbieter, bewusst ohne Namen), Cookie glyph_web, OpenRouter →
@@ -18,7 +18,18 @@
 import fs from "node:fs/promises";
 
 export const LEGAL_STAND = "Dezember 2026";
-export const LEGAL_PLACEHOLDER = "[wird ergänzt]";
+/**
+ * Fassung der Nutzungsbedingungen. Die Anmeldeseite schickt sie mit, sobald
+ * das Häkchen gesetzt ist; der Server lässt nur mit passender Fassung herein.
+ * Bei wesentlichen Änderungen hochzählen (auch in client/src/utils/credit.js),
+ * dann muss bei der nächsten Anmeldung neu zugestimmt werden.
+ */
+export const TERMS_VERSION = "2026-12";
+
+/** Hat die Anmeldung der aktuellen Fassung zugestimmt? */
+export function termsAccepted(body) {
+  return String(body?.terms ?? "") === TERMS_VERSION;
+}
 const DEFAULT_EMAIL = "kontakt@glyph-ui.com";
 
 /** HTML-Sonderzeichen maskieren. */
@@ -32,22 +43,28 @@ export function esc(value) {
 }
 
 /**
- * Angaben aus legal.json säubern. Unbekannte Felder fallen weg, leere werden
- * zum Platzhalter (außer Telefon: das ist freiwillig).
+ * Angaben aus legal.json säubern. Unbekannte Felder fallen weg, leere bleiben
+ * leer und werden auf der Seite einfach weggelassen (kein Platzhalter).
+ * stage "privat": privates Projekt im geschlossenen Kreis — die Seite sagt das
+ * und nennt keine Paragrafen. Beim Angebot an alle Feld leeren oder entfernen.
  * @param {unknown} raw
  */
 export function normalizeLegal(raw) {
   const src = raw && typeof raw === "object" ? raw : {};
   const pick = (k) => String(src[k] ?? "").trim();
-  const email = pick("email") || DEFAULT_EMAIL;
+  // Idempotent: readLegal säubert schon, die render*-Funktionen säubern noch
+  // einmal — bereits gesäuberte Felder (postalCity, private) bleiben erhalten.
+  const street = pick("street");
+  const postalCity =
+    [pick("postalCode"), pick("city")].filter(Boolean).join(" ") || pick("postalCity");
   return {
-    name: pick("name") || LEGAL_PLACEHOLDER,
-    street: pick("street") || LEGAL_PLACEHOLDER,
-    postalCity:
-      [pick("postalCode"), pick("city")].filter(Boolean).join(" ") || LEGAL_PLACEHOLDER,
-    country: pick("country") || "Deutschland",
-    email,
+    name: pick("name"),
+    street,
+    postalCity,
+    country: street || postalCity ? pick("country") || "Deutschland" : "",
+    email: pick("email") || DEFAULT_EMAIL,
     phone: pick("phone"),
+    private: pick("stage").toLowerCase() === "privat" || src.private === true,
   };
 }
 
@@ -61,7 +78,8 @@ export async function readLegal(file) {
 }
 
 function addressBlock(l) {
-  return `<p>${esc(l.name)}<br>${esc(l.street)}<br>${esc(l.postalCity)}<br>${esc(l.country)}</p>`;
+  const lines = [l.name, l.street, l.postalCity, l.country].filter(Boolean).map(esc);
+  return lines.length ? `<p>${lines.join("<br>")}</p>` : "";
 }
 
 function contactBlock(l) {
@@ -99,27 +117,33 @@ function page(title, body) {
 <body>
 <main>
 ${body}
-<nav><a href="/">Zurück zu glyph-ui</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a></nav>
+<nav><a href="/">Zurück zu glyph-ui</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="/nutzungsbedingungen">Nutzungsbedingungen</a></nav>
 </main>
 </body>
 </html>`;
 }
 
-/** Impressum nach § 5 DDG. */
+/** Impressum: § 5 DDG / § 18 Abs. 1 MStV, im Stadium „privat“ ohne Paragrafen. */
 export function renderImpressum(legal) {
   const l = normalizeLegal(legal);
+  const intro = l.private
+    ? `<div class="hinweis"><strong>Privates, nicht kommerzielles Projekt.</strong> glyph-ui ist ein Hobbyprojekt in Entwicklung und kein öffentlich angebotenes Produkt. Der Zugang ist passwortgeschützt und auf einzelne persönlich eingeladene Personen beschränkt. Es gibt keine Werbung und keine kostenpflichtigen Leistungen.</div>`
+    : `<p class="stand">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG) und § 18 Abs. 1 Medienstaatsvertrag (MStV)</p>`;
+  const odr = l.private
+    ? ""
+    : `
+<h2>Verbraucherstreitbeilegung</h2>
+<p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>`;
   return page(
     "Impressum",
     `<h1>Impressum</h1>
-<p class="stand">Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)</p>
-<h2>Anbieter</h2>
+${intro}
+<h2>${l.private ? "Verantwortlich" : "Anbieter"}</h2>
 ${addressBlock(l)}
 <h2>Kontakt</h2>
 ${contactBlock(l)}
 <h2>Hinweis zum Angebot</h2>
-<p>glyph-ui ist ein Recherche- und Schreibassistent. Die Antworten werden von KI-Modellen erzeugt und können Fehler enthalten; sie ersetzen keine fachliche oder rechtliche Prüfung.</p>
-<h2>Verbraucherstreitbeilegung</h2>
-<p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>`,
+<p>glyph-ui ist ein Recherche- und Schreibassistent. Die Antworten werden von KI-Modellen erzeugt und können Fehler enthalten; sie ersetzen keine fachliche oder rechtliche Prüfung.</p>${odr}`,
   );
 }
 
@@ -166,11 +190,63 @@ ${contactBlock(l)}
 <p>Wenn Sie an <a href="mailto:${esc(l.email)}">${esc(l.email)}</a> schreiben, leitet Cloudflare (siehe Abschnitt 3) die Nachricht an das Postfach eines E-Mail-Anbieters weiter. Dabei kann eine Verarbeitung in den USA stattfinden; die Übermittlung stützt sich dann auf das EU-US Data Privacy Framework. Wir verwenden Ihre Angaben nur, um Ihre Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO), und löschen sie, wenn sie dafür nicht mehr gebraucht werden und keine Aufbewahrungspflicht besteht.</p>
 
 <h2>8. Links zu anderen Seiten</h2>
-<p>Die Seite enthält Links, etwa zur Spendenplattform Ko-fi. Erst wenn Sie einen solchen Link anklicken, werden Daten an den jeweiligen Anbieter übertragen; dann gelten dessen Datenschutzbestimmungen.</p>
+<p>Die Seite enthält Links zu Angeboten anderer Anbieter, etwa zu Quellen in den Antworten. Erst wenn Sie einen solchen Link anklicken, werden Daten an den jeweiligen Anbieter übertragen; dann gelten dessen Datenschutzbestimmungen.</p>
 
 <h2>9. Ihre Rechte</h2>
 <p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Wenden Sie sich dazu an die oben genannte Adresse.</p>
 <p>Da wir Gesprächsinhalte nicht speichern und Sitzungen keiner Person zuordnen, betrifft das bei uns in der Regel nur E-Mails, die Sie uns geschickt haben. Einstellungen im Speicher Ihres Browsers können Sie jederzeit selbst löschen.</p>
 <p>Sie können sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), insbesondere in dem Bundesland, in dem Sie wohnen oder arbeiten.</p>`,
   );
+}
+
+/** Nutzungsbedingungen (Entwurf, vor dem Angebot an alle fachlich prüfen lassen). */
+export function renderNutzungsbedingungen(legal) {
+  const l = normalizeLegal(legal);
+  // Hobbyphase: kein Spendenabschnitt (Spendenaufruf = kommerzielles Merkmal).
+  const support = l.private
+    ? ""
+    : `<h2>§ Freiwillige Unterstützung</h2>
+<p>Sie können glyph-ui freiwillig über einen externen Zahlungsdienst unterstützen. Die Unterstützung ist eine freiwillige Zuwendung ohne Gegenleistung. Sie begründet keinen Anspruch auf Nutzung, Verfügbarkeit, Funktionen oder Support und ändert nichts daran, dass das Angebot unentgeltlich ist. Eine Zuwendungsbestätigung für das Finanzamt (Spendenquittung) können wir nicht ausstellen. Für die Zahlung gelten die Bedingungen und der Datenschutzhinweis des Zahlungsdienstes.</p>
+
+`;
+  let n = 0;
+  const html = `<h1>Nutzungsbedingungen</h1>
+<p class="stand">Stand: ${LEGAL_STAND}</p>
+
+<div class="hinweis"><strong>Geben Sie keine personenbezogenen Daten, Kundendaten oder Betriebsgeheimnisse ein.</strong> Antworten stammen von KI-Modellen und müssen vor jeder Verwendung geprüft werden.</div>
+
+<h2>§ Geltung</h2>
+<p>Diese Bedingungen gelten für die Nutzung von glyph-ui.com. Mit dem Häkchen bei der Anmeldung stimmen Sie ihnen zu. Anbieter ist die im <a href="/impressum">Impressum</a> genannte Person. Wie wir mit Daten umgehen, steht im <a href="/datenschutz">Datenschutzhinweis</a>.</p>
+
+<h2>§ Leistung</h2>
+<p>glyph-ui ist ein Recherche- und Schreibassistent. Die Nutzung ist kostenlos. Es besteht kein Anspruch auf Nutzung, auf eine bestimmte Verfügbarkeit, auf bestimmte Funktionen oder auf bestimmte KI-Modelle. Wir können das Angebot jederzeit ändern, einschränken oder einstellen.</p>
+
+<h2>§ Zugang</h2>
+<p>Ihr Zugang ist persönlich. Geben Sie Ihr Passwort nicht weiter. Wir können Zugänge jederzeit sperren, insbesondere bei einem Verstoß gegen diese Bedingungen oder bei Missbrauch.</p>
+
+<h2>§ Ihre Eingaben</h2>
+<p>Sie sind für Ihre Eingaben und hochgeladenen Dateien selbst verantwortlich. Bitte geben Sie insbesondere nicht ein:</p>
+<ul>
+<li>personenbezogene Daten anderer Personen, etwa von Beschäftigten, Kunden oder Patienten,</li>
+<li>Kundendaten, Betriebs- und Geschäftsgeheimnisse oder vertrauliche Unterlagen,</li>
+<li>Gesundheitsdaten und andere besonders schützenswerte Angaben,</li>
+<li>Inhalte, deren Weitergabe gegen Gesetze, Verträge oder Rechte Dritter verstößt.</li>
+</ul>
+<p>Nutzen Sie glyph-ui für Ihre berufliche Tätigkeit, klären Sie vorher mit Ihrem Arbeitgeber, ob und wofür Sie den Dienst verwenden dürfen. Unzulässig sind außerdem automatisierte Massenabfragen, Versuche, Schutzmaßnahmen zu umgehen, und jede Nutzung, die den Betrieb stört.</p>
+
+<h2>§ Antworten</h2>
+<p>Antworten werden von KI-Modellen erzeugt. Sie können falsch, unvollständig oder veraltet sein, auch wenn sie Quellen nennen. Sie sind keine Rechts-, Steuer-, Medizin- oder Sicherheitsberatung und ersetzen keine fachliche Prüfung. Maßgeblich sind stets die geltenden Gesetze, Vorschriften und Regeln selbst, etwa im Arbeitsschutz. Prüfen Sie jede Antwort, bevor Sie sie verwenden oder weitergeben.</p>
+
+<h2>§ Rechte an Inhalten</h2>
+<p>Wir beanspruchen keine Rechte an Ihren Eingaben oder an den Antworten. Verwenden Sie Antworten, achten Sie selbst auf Rechte Dritter, etwa an zitierten Texten.</p>
+
+${support}<h2>§ Haftung</h2>
+<p>Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz. Im Übrigen ist unsere Haftung ausgeschlossen, soweit gesetzlich zulässig. Das gilt insbesondere für Schäden, die aus der Verwendung von Antworten oder aus Eingaben entstehen, die nach Abschnitt 4 nicht hätten erfolgen sollen.</p>
+
+<h2>§ Änderungen</h2>
+<p>Wir können diese Bedingungen ändern. Es gilt die jeweils hier veröffentlichte Fassung. Bei wesentlichen Änderungen bitten wir Sie bei der nächsten Anmeldung, der neuen Fassung zuzustimmen.</p>
+
+<h2>§ Recht</h2>
+<p>Es gilt deutsches Recht. Zwingende Verbraucherschutzvorschriften des Staates, in dem Sie Ihren gewöhnlichen Aufenthalt haben, bleiben unberührt.</p>`;
+  return page("Nutzungsbedingungen", html.replace(/<h2>§ /g, () => `<h2>${++n}. `));
 }

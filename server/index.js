@@ -32,7 +32,13 @@
  *   { type: "error", message }
  */
 
-import { readLegal, renderDatenschutz, renderImpressum } from "./legalPages.mjs";
+import {
+  readLegal,
+  renderDatenschutz,
+  renderImpressum,
+  renderNutzungsbedingungen,
+  termsAccepted,
+} from "./legalPages.mjs";
 import express from "express";
 import { createServer } from "node:http";
 import { spawn, execFile } from "node:child_process";
@@ -325,6 +331,8 @@ let webPassword = "";
  */
 let webGuestPassword = "";
 const WEB_SESSIONS_FILE = path.join(STATE_DIR, "web-sessions.json");
+/** Impressum-Angaben und Projektphase (nur lokal, nie im Repo). */
+const LEGAL_FILE = path.join(STATE_DIR, "legal.json");
 /** Env password cannot be changed from the Web-Fläche (would revert on restart). */
 const webPasswordFromEnv = Boolean(
   String(process.env.GLYPH_WEB_PASSWORD || "").trim(),
@@ -1236,14 +1244,18 @@ app.get("/api/health", async (req, res) => {
   res.json(payload);
 });
 
-app.get("/api/web-gate", (req, res) => {
+app.get("/api/web-gate", async (req, res) => {
   const web = isWebRequest(req);
   const open = web ? hasWebSession(req) : true;
   res.setHeader("Cache-Control", "no-store");
+  // Hobbyphase (legal.json stage "privat"): Web zeigt keinen Spendenaufruf —
+  // der zählt laut Medienanstalten als kommerzielles Merkmal.
+  const legal = await readLegal(LEGAL_FILE);
   const body = {
     required: web,
     ok: open,
     seat: web ? WEB_SEAT : parseSeat(req.get("x-glyph-seat") || req.query?.seat),
+    privateStage: legal.private,
   };
   if (web && open) {
     const row = webSessions.get(webSessionToken(req));
@@ -1275,6 +1287,16 @@ app.post("/api/web-gate", (req, res) => {
     res.status(429).json({
       error: `Zu viele Fehlversuche — bitte ${min} min warten`,
       gate: true,
+    });
+    return;
+  }
+  // Ohne Zustimmung zu den Nutzungsbedingungen kein Zugang (zählt nicht als
+  // Fehlversuch; gespeichert wird dazu nichts).
+  if (!termsAccepted(req.body)) {
+    res.status(400).json({
+      error: "Bitte den Nutzungsbedingungen zustimmen",
+      gate: true,
+      terms: true,
     });
     return;
   }
@@ -4389,13 +4411,17 @@ wss.on("connection", (ws, req) => {
   ws.on("close", () => b.removeClient(ws));
 });
 
-// Impressum und Datenschutz: ohne Anmeldung erreichbar (keine /api-Pfade,
+// Impressum, Datenschutz, Nutzungsbedingungen: ohne Anmeldung erreichbar (keine /api-Pfade,
 // also vom Web-Tor ausgenommen). Name/Anschrift aus ~/.glyph-ui/legal.json.
-const LEGAL_FILE = path.join(STATE_DIR, "legal.json");
-app.get(["/impressum", "/datenschutz"], async (req, res, next) => {
+app.get(["/impressum", "/datenschutz", "/nutzungsbedingungen"], async (req, res, next) => {
   try {
     const legal = await readLegal(LEGAL_FILE);
-    const html = req.path === "/impressum" ? renderImpressum(legal) : renderDatenschutz(legal);
+    const html =
+      req.path === "/impressum"
+        ? renderImpressum(legal)
+        : req.path === "/datenschutz"
+          ? renderDatenschutz(legal)
+          : renderNutzungsbedingungen(legal);
     res.setHeader("Cache-Control", "no-store");
     res.type("html").send(html);
   } catch (err) {

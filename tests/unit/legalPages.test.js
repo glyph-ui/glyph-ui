@@ -7,14 +7,17 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import {
-  LEGAL_PLACEHOLDER,
   esc,
   normalizeLegal,
   readLegal,
   renderDatenschutz,
   renderImpressum,
+  renderNutzungsbedingungen,
+  TERMS_VERSION,
+  termsAccepted,
 } from "../../server/legalPages.mjs";
 import { isWebGateExempt } from "../../server/webSurface.mjs";
+import { TERMS_VERSION as CLIENT_TERMS_VERSION } from "../../client/src/utils/credit.js";
 
 const SAMPLE = {
   name: "Erika Muster",
@@ -25,24 +28,39 @@ const SAMPLE = {
 };
 
 describe("normalizeLegal", () => {
-  it("fills missing fields with a visible placeholder", () => {
+  it("leaves missing fields empty instead of showing a placeholder", () => {
     const l = normalizeLegal({});
-    assert.equal(l.name, LEGAL_PLACEHOLDER);
-    assert.equal(l.street, LEGAL_PLACEHOLDER);
-    assert.equal(l.postalCity, LEGAL_PLACEHOLDER);
+    assert.equal(l.name, "");
+    assert.equal(l.street, "");
+    assert.equal(l.postalCity, "");
+    assert.equal(l.country, "");
     assert.equal(l.email, "kontakt@glyph-ui.com");
-    assert.equal(l.phone, "");
+    assert.equal(l.private, false);
   });
 
-  it("joins postal code and city", () => {
-    assert.equal(normalizeLegal(SAMPLE).postalCity, "12345 Musterstadt");
+  it("joins postal code and city and adds the country only with an address", () => {
+    const l = normalizeLegal(SAMPLE);
+    assert.equal(l.postalCity, "12345 Musterstadt");
+    assert.equal(l.country, "Deutschland");
+    assert.equal(normalizeLegal({ name: "X" }).country, "");
+  });
+});
+
+describe("normalizeLegal twice (readLegal, then render)", () => {
+  it("keeps address and private stage", () => {
+    const once = normalizeLegal({ ...SAMPLE, stage: "privat" });
+    const twice = normalizeLegal(once);
+    assert.equal(twice.postalCity, "12345 Musterstadt");
+    assert.equal(twice.private, true);
+    assert.match(renderImpressum(once), /Privates, nicht kommerzielles Projekt/);
+    assert.match(renderImpressum(once), /12345 Musterstadt/);
   });
 });
 
 describe("readLegal", () => {
-  it("falls back to placeholders when the file is missing", async () => {
+  it("falls back to empty fields when the file is missing", async () => {
     const l = await readLegal(path.join(os.tmpdir(), "glyph-legal-missing.json"));
-    assert.equal(l.name, LEGAL_PLACEHOLDER);
+    assert.equal(l.name, "");
   });
 });
 
@@ -53,6 +71,15 @@ describe("renderImpressum", () => {
     assert.match(html, /Erika Muster<br>Beispielweg 1<br>12345 Musterstadt/);
     assert.match(html, /mailto:kontakt@glyph-ui\.com/);
     assert.doesNotMatch(html, /Telefon/);
+    assert.match(html, /§ 18 Abs\. 1 Medienstaatsvertrag/);
+    assert.match(html, /Verbraucherstreitbeilegung/);
+  });
+
+  it("private stage: no placeholder, no paragraphs, clear private note", () => {
+    const html = renderImpressum({ name: "Erika Muster", stage: "privat" });
+    assert.match(html, /Privates, nicht kommerzielles Projekt/);
+    assert.match(html, /<p>Erika Muster<\/p>/);
+    assert.doesNotMatch(html, /wird ergänzt|§ 5|Verbraucherstreitbeilegung|Deutschland/);
   });
 
   it("escapes HTML in the stored values", () => {
@@ -76,6 +103,29 @@ describe("renderDatenschutz", () => {
     assert.match(html, /Postfach eines E-Mail-Anbieters/);
     assert.match(html, /in der Regel nur E-Mails/);
     assert.match(html, /Art\. 77 DSGVO/);
+    assert.doesNotMatch(html, /Ko-fi|Spende/);
+  });
+});
+
+describe("renderNutzungsbedingungen", () => {
+  it("covers inputs, AI answers, donations and the liability limits", () => {
+    const html = renderNutzungsbedingungen();
+    assert.match(html, /Ihre Eingaben/);
+    assert.match(html, /mit Ihrem Arbeitgeber/);
+    assert.match(html, /freiwillige Zuwendung ohne Gegenleistung/);
+    assert.match(html, /keine Zuwendungsbestätigung|Spendenquittung/);
+    assert.match(html, /Vorsatz und grober Fahrlässigkeit/);
+    assert.match(html, /Leben, Körper oder Gesundheit/);
+    assert.match(html, /href="\/nutzungsbedingungen"/);
+    assert.match(html, /<h2>10\. Recht<\/h2>/);
+  });
+
+  it("private stage: no donation section, sections renumbered", () => {
+    const html = renderNutzungsbedingungen({ stage: "privat" });
+    assert.doesNotMatch(html, /Unterstützung|Zuwendung|Spendenquittung/);
+    assert.match(html, /<h2>7\. Haftung<\/h2>/);
+    assert.match(html, /<h2>9\. Recht<\/h2>/);
+    assert.match(html, /<h2>4\. Ihre Eingaben<\/h2>/);
   });
 });
 
@@ -83,11 +133,26 @@ describe("legal pages bypass the password gate", () => {
   it("/impressum and /datenschutz are exempt", () => {
     assert.equal(isWebGateExempt({ method: "GET", path: "/impressum" }), true);
     assert.equal(isWebGateExempt({ method: "GET", path: "/datenschutz" }), true);
+    assert.equal(isWebGateExempt({ method: "GET", path: "/nutzungsbedingungen" }), true);
   });
 });
 
 describe("esc", () => {
   it("masks quotes and ampersands", () => {
     assert.equal(esc(`a&"'`), "a&amp;&quot;&#39;");
+  });
+});
+
+describe("termsAccepted", () => {
+  it("only the current version opens the gate", () => {
+    assert.equal(termsAccepted({ terms: TERMS_VERSION }), true);
+    assert.equal(termsAccepted({ terms: "" }), false);
+    assert.equal(termsAccepted({ terms: "2020-01" }), false);
+    assert.equal(termsAccepted({}), false);
+    assert.equal(termsAccepted(undefined), false);
+  });
+
+  it("client and server agree on the version", () => {
+    assert.equal(CLIENT_TERMS_VERSION, TERMS_VERSION);
   });
 });

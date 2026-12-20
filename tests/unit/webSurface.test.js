@@ -497,9 +497,8 @@ describe("webSurface: Antwort-Spur ohne Technik", () => {
     }
     assert.deepEqual(safe.sources, trace.sources);
     assert.deepEqual(safe.retrieval, trace.retrieval);
-    // Nur der lesbare Name des Modells, das geantwortet hat.
-    assert.equal(safe.model_name, "Muse Ember 1.1");
     assert.equal(safe.model, undefined);
+    assert.equal(safe.model_name, undefined);
   });
 
   it("macht Modell-IDs lesbar", async () => {
@@ -510,10 +509,6 @@ describe("webSurface: Antwort-Spur ohne Technik", () => {
     assert.equal(webModelName("local"), "");
   });
 
-  it("feste Hilfe-Antwort ohne Modellnamen", () => {
-    const safe = webSafeTrace({ model: "mistralai/mistral-5-nano", steps: [{ step: "self-id" }] });
-    assert.equal(safe.model_name, undefined);
-  });
 
   it("lässt leere Spuren durch", () => {
     assert.equal(webSafeTrace(null), null);
@@ -527,7 +522,13 @@ describe("webSurface: Schritt-Zeilen ohne Anbieter und Modell", () => {
     const cases = [
       ["⏺STEP⏺Search · Web · suche im Internet (Exa, grob)", "⏺STEP⏺Search · Web · suche im Internet"],
       ["⏹STEP⏹Search · Web — 5 Treffer (Exa+TinyFish)", "⏹STEP⏹Search · Web — 5 Treffer"],
-      ["⏺STEP⏺Think · Cloud-Denker denkt (muse-ember-1.1)", "⏺STEP⏺Think · Cloud-Denker denkt"],
+      ["⏺STEP⏺Think · Cloud-Denker denkt (muse-ember-1.1)", "⏺STEP⏺Think · Cloud-Denker denkt (Muse Ember 1.1)"],
+      ["⏺STEP⏺Think · Cloud-Denker denkt (mistral-5-nano)", "⏺STEP⏺Think · Cloud-Denker denkt (Mistral 5 Nano)"],
+      [
+        "⏺STEP⏺Think · Cloud-Denker denkt (deepseek-v4.1-flash-1214)",
+        "⏺STEP⏺Think · Cloud-Denker denkt (DeepSeek V4.1 Flash 1214)",
+      ],
+      ["⏺STEP⏺Think · Cloud-Denker denkt (OpenRouter v4 flash)", "⏺STEP⏺Think · Cloud-Denker denkt (DeepSeek V4 Flash)"],
       ["⏺STEP⏺Think · direct/meta/muse-ember-1.1:free", "⏺STEP⏺Think"],
     ];
     for (const [input, want] of cases) assert.equal(webSafeStepText(input), want);

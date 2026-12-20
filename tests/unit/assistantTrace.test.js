@@ -497,16 +497,4 @@ describe("buildCompact auf der Web-Fläche", () => {
     // Suche lief, nichts gefunden: ehrlich so anzeigen.
     assert.equal(buildCompact({ ...base, searched: true }), "Vault-Recall · keine Quellen gefunden");
   });
-
-  it("hängt den Namen des antwortenden Modells an", () => {
-    const base = { sources: { vault: { count: 0, status: "empty" } }, surface: "web" };
-    assert.equal(
-      buildCompact({ ...base, searched: false, model_name: "Mistral 5 Nano" }),
-      "ohne Suche beantwortet · Mistral 5 Nano",
-    );
-    assert.equal(
-      buildCompact({ ...base, searched: true, model_name: "DeepSeek V4.1 Flash 1214" }),
-      "Vault-Recall · keine Quellen gefunden · DeepSeek V4.1 Flash 1214",
-    );
-  });
 });

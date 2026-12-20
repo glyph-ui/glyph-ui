@@ -1452,8 +1452,7 @@ app.get("/api/web/anbindungen", async (req, res) => {
         workflows[id] = {
           label: String(w?.label || id).slice(0, 40),
           base: String(w?.base || ""),
-          builtin: w?.builtin === true,
-          enabled: w?.enabled !== false,
+          description: String(w?.description || "").slice(0, 300),
           services: Array.isArray(w?.services) ? w.services.filter((s) => typeof s === "string") : [],
           model: webModelName(w?.model) || "",
         };

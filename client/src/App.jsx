@@ -50,11 +50,13 @@ import {
 } from "./utils/composerActions.js";
 import {
   agentModeOptions,
-  builtinHidden,
   customFlow,
   customFlowHint,
   effectiveAction,
+  flowLabel,
+  generalChat,
   isCustomFlowId,
+  seedMissing,
 } from "./utils/agentFlows.js";
 import {
   IconSearch,
@@ -2668,7 +2670,7 @@ function AppInner() {
             vaultSearch: true,
             ...(vaultSelected.length ? { vaultSelected } : {}),
           }
-        : isAgentProfile && action === "chat"
+        : isAgentProfile && action === "chat" && !generalChat(agentFlows)
           ? { vaultSearch: false }
           : {}),
     };
@@ -2727,6 +2729,7 @@ function AppInner() {
     scrollToBottom,
     flowAction,
     activeFlow,
+    agentFlows,
     buildDisplayText,
     dispatchPayload,
     vaultSearchBusy,
@@ -3292,7 +3295,7 @@ function AppInner() {
     // Eigener Workflow gelöscht/ausgeblendet oder eingebauter Modus ausgeblendet.
     if (isCustomFlowId(sendAction) && (!isAgentProfile || (agentFlows && !activeFlow))) {
       setSendAction("chat");
-    } else if (isAgentProfile && sendAction !== "chat" && builtinHidden(sendAction, agentFlows)) {
+    } else if (isAgentProfile && sendAction !== "chat" && seedMissing(sendAction, agentFlows)) {
       setSendAction("chat");
     }
   }, [canDeepSearch, canSwarmAction, canForkAction, isAgentProfile, sendAction, flowAction, agentFlows, activeFlow]);
@@ -5569,13 +5572,13 @@ function AppInner() {
                   className={`composer-mode-btn${modeMenuOpen ? " is-open" : ""}`}
                   aria-haspopup="listbox"
                   aria-expanded={modeMenuOpen}
-                  aria-label={`Modus: ${activeFlow ? activeFlow.label : composerActionLabel(sendAction, agent?.id)}`}
+                  aria-label={`Modus: ${(isAgentProfile && flowLabel(sendAction, agentFlows)) || composerActionLabel(sendAction, agent?.id)}`}
                   title={activeFlow ? customFlowHint(activeFlow) : composerModeHint(sendAction, agent?.id)}
                   disabled={!connected}
                   onClick={() => setModeMenuOpen((o) => !o)}
                 >
                   <span className="composer-mode-label">
-                    {activeFlow ? activeFlow.label : composerActionLabel(sendAction, agent?.id)}
+                    {(isAgentProfile && flowLabel(sendAction, agentFlows)) || composerActionLabel(sendAction, agent?.id)}
                   </span>
                   <span className="composer-mode-chevron" aria-hidden="true">
                     ▾

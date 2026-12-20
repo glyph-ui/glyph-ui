@@ -32,21 +32,32 @@ export const ACCESS = [
 export const FILTERS = ["all", "rw", "r", "private", "call"];
 
 /**
- * Grundarten der Workflows von °_Agent (glyph-agent core/workflow_scope.py).
- * Eingebaut gibt es je Grundart einen Workflow; eigene Workflows bauen auf
- * einer Grundart auf und haben eigenen Namen, eigene Ordner (Kopf = ihre
- * Kennung), eigene Dienste, eigenes Modell und eine eigene Anweisung.
+ * Bausteine (glyph-agent core/workflow_scope.py MODULES): die vier Abläufe im
+ * Code. Ein Workflow wird aus einem Baustein zusammengesteckt und hat eigenen
+ * Namen, eigene Beschreibung, eigene Ordner (Kopf = seine Kennung), eigene
+ * Dienste, eigenes Modell und eine Anweisung. Jeder Workflow ist löschbar.
  */
 export const BASES = [
-  { id: "search", label: "Search", note: "Sucht im Web und in den angebundenen Ordnern." },
-  { id: "write", label: "Write", note: "Formuliert Texte; angebundene Ordner und Dienste liefern Material." },
-  { id: "vault", label: "Vault", note: "Durchsucht Ordner und zeigt Fundstellen." },
-  { id: "swarm", label: "Swarm", note: "Plant Suchanfragen, sucht und fasst mit Quellen zusammen." },
+  { id: "search", label: "Search", note: "Sucht im Web und in angebundenen Ordnern und antwortet mit Quellen." },
+  { id: "write", label: "Write", note: "Formuliert Texte wie E-Mails, Berichte oder Notizen; Ordner und Dienste liefern Material." },
+  { id: "vault", label: "Vault", note: "Durchsucht Ordner und zeigt Fundstellen, die man in die nächste Frage mitnehmen kann." },
+  { id: "swarm", label: "Swarm", note: "Plant Suchanfragen, sucht in mehreren Quellen und schreibt einen Bericht mit Belegen." },
 ];
 
-/** Eingebaute Workflows (Kompatibilität). Vault nutzt die Ordnerrechte von °_Agent. */
-export const WORKFLOWS = BASES.map((b) => ({ ...b, base: b.id, builtin: true, agentRights: b.id === "vault" }));
-WORKFLOWS[2] = { ...WORKFLOWS[2], note: "Durchsucht die Ordner mit den Rechten von °_Agent." };
+/** Startbelegung (solange der Agent nichts anderes meldet). */
+const SEED_DESCRIPTIONS = {
+  search: "Antwort gesucht.",
+  write: "Text formulieren, ohne Recherche.",
+  vault: "Fundstelle in deinen Ordnern gesucht (Rechte von °_Agent).",
+  swarm: "Groß und belegpflichtig.",
+};
+
+export const WORKFLOWS = BASES.map((b) => ({
+  ...b,
+  base: b.id,
+  description: SEED_DESCRIPTIONS[b.id],
+  agentRights: b.id === "vault",
+}));
 
 export const SERVICES = [
   { id: "exa", label: "Exa", note: "Websuche" },
@@ -59,7 +70,7 @@ export const ENGINES = [
   { id: "tinyfish", label: "TinyFish" },
 ];
 
-/** Ausgangsstand wie im Agent, falls die Einstellungen (noch) nicht geladen sind. */
+/** Startbelegung der Dienste je Workflow. */
 export const DEFAULT_SETTINGS = {
   search: { services: ["exa", "tinyfish"], model: "" },
   write: { services: [], model: "" },
@@ -67,44 +78,38 @@ export const DEFAULT_SETTINGS = {
   swarm: { services: ["exa", "tinyfish"], model: "" },
 };
 
+function entryOf(id, w, seed = false) {
+  return {
+    label: String(w?.label || (seed ? BASES.find((b) => b.id === id)?.label : id) || id),
+    base: w?.base || id,
+    description: typeof w?.description === "string" ? w.description : seed ? SEED_DESCRIPTIONS[id] || "" : "",
+    services: Array.isArray(w?.services) ? w.services : seed ? DEFAULT_SETTINGS[id]?.services || [] : [],
+    model: typeof w?.model === "string" ? w.model : "",
+    instructions: typeof w?.instructions === "string" ? w.instructions : "",
+  };
+}
+
 /**
- * Registry wie vom Agent (GET /workflows): { workflows, order, services }.
- * Fehlendes wird mit dem Ausgangsstand gefüllt. Ein reines
- * { id: {services, model} }-Objekt (ältere Antwort) wird übernommen.
+ * Baukasten wie vom Agent (GET /workflows): { workflows, order, services }.
+ * Ohne Antwort gilt die Startbelegung. Ein reines { id: {services, model} }
+ * (ältere Antwort) wird auf die Startbelegung gelegt.
  */
 export function normalizeRegistry(raw) {
   const reg = raw && typeof raw === "object" ? raw : {};
-  const looksOld = !reg.workflows && Object.keys(reg).some((k) => DEFAULT_SETTINGS[k]);
-  const src = looksOld ? reg : reg.workflows && typeof reg.workflows === "object" ? reg.workflows : {};
+  const fromAgent = reg.workflows && typeof reg.workflows === "object";
   const workflows = {};
-  for (const b of BASES) {
-    const w = src[b.id] || {};
-    workflows[b.id] = {
-      label: b.label,
-      base: b.id,
-      builtin: true,
-      enabled: w.enabled !== false,
-      services: Array.isArray(w.services) ? w.services : DEFAULT_SETTINGS[b.id].services,
-      model: typeof w.model === "string" ? w.model : "",
-      instructions: typeof w.instructions === "string" ? w.instructions : "",
-    };
-  }
-  for (const [id, w] of Object.entries(src)) {
-    if (workflows[id] || !/^wf-/.test(id) || !w || !BASES.some((b) => b.id === w.base)) continue;
-    workflows[id] = {
-      label: String(w.label || id),
-      base: w.base,
-      builtin: false,
-      enabled: w.enabled !== false,
-      services: Array.isArray(w.services) ? w.services : [],
-      model: typeof w.model === "string" ? w.model : "",
-      instructions: typeof w.instructions === "string" ? w.instructions : "",
-    };
+  if (fromAgent) {
+    for (const [id, w] of Object.entries(reg.workflows)) {
+      if (!w || !BASES.some((b) => b.id === (w.base || id))) continue;
+      workflows[id] = entryOf(id, w);
+    }
+  } else {
+    for (const b of BASES) workflows[b.id] = entryOf(b.id, reg[b.id], true);
   }
   const order = (Array.isArray(reg.order) ? reg.order : []).filter((id) => workflows[id]);
   for (const id of Object.keys(workflows)) if (!order.includes(id)) order.push(id);
   const services = {};
-  for (const s of SERVICES) services[s.id] = { label: s.label, engine: s.id, domains: [], custom: false };
+  for (const sv of SERVICES) services[sv.id] = { label: sv.label, engine: sv.id, domains: [], custom: false };
   for (const [id, sv] of Object.entries(reg.services && typeof reg.services === "object" ? reg.services : {})) {
     if (services[id] || !/^svc-/.test(id)) continue;
     services[id] = {
@@ -114,7 +119,11 @@ export function normalizeRegistry(raw) {
       custom: true,
     };
   }
-  return { workflows, order, services };
+  const modules = BASES.map((b) => {
+    const m = Array.isArray(reg.modules) ? reg.modules.find((x) => x?.id === b.id) : null;
+    return { ...b, note: m?.description || b.note };
+  });
+  return { workflows, order, services, modules };
 }
 
 /** Knoten auf der Karte → Ordnerkopf (der eingebaute Vault nutzt °_Agent). */
@@ -128,21 +137,21 @@ export function nodeOfHead(head) {
 }
 
 /**
- * Workflows in Reihenfolge, je Fläche: auf dem Web ohne Vault-Grundart.
- * @param {{ web?: boolean, registry?: object, all?: boolean }} [opts] all: auch ausgeblendete
+ * Workflows in Reihenfolge, je Fläche: auf dem Web ohne Vault-Baustein.
+ * @param {{ web?: boolean, registry?: object }} [opts]
  */
-export function workflowsFor({ web = false, registry = null, all = false } = {}) {
+export function workflowsFor({ web = false, registry = null } = {}) {
   const reg = normalizeRegistry(registry);
   const out = [];
   for (const id of reg.order) {
     const w = reg.workflows[id];
-    if (!w || (!all && !w.enabled)) continue;
-    if (web && w.base === "vault") continue;
-    const base = BASES.find((b) => b.id === w.base);
+    if (!w || (web && w.base === "vault")) continue;
+    const mod = reg.modules.find((b) => b.id === w.base);
     out.push({
       id,
       ...w,
-      note: id === "vault" ? WORKFLOWS[2].note : base?.note || "",
+      moduleLabel: mod?.label || w.base,
+      note: w.description || mod?.note || "",
       agentRights: id === "vault",
     });
   }
@@ -159,9 +168,9 @@ export function servicesFor(registry = null) {
   }));
 }
 
-/** Ordnerköpfe: Grok Build, °_Agent (Vault) und jeder Workflow außer dem eingebauten Vault. */
-export function folderHeadsFor(registry = null, { all = false } = {}) {
-  return ["grok", "agent", ...workflowsFor({ registry, all }).map((w) => w.id).filter((id) => id !== "vault")];
+/** Ordnerköpfe: Grok Build, °_Agent und jeder Workflow („vault“ der Startbelegung nutzt °_Agent). */
+export function folderHeadsFor(registry = null) {
+  return ["grok", "agent", ...workflowsFor({ registry }).map((w) => w.id).filter((id) => id !== "vault")];
 }
 
 /** Standard-Ordnerköpfe (eingebaute Workflows). */

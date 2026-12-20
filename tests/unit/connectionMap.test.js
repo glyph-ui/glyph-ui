@@ -93,20 +93,24 @@ describe("connectionMap", () => {
     assert.equal(usesServices("vault"), false);
   });
 
-  it("Registry: eigene Workflows und Quellen erscheinen, ausgeblendete nicht", () => {
+  it("Baukasten: Liste kommt vom Agent, gelöschte fehlen, eigene erscheinen", () => {
     const registry = {
       workflows: {
-        write: { enabled: false, services: [] },
-        "wf-audit-1a2b": { label: "Audit", base: "vault", services: [] },
+        search: { label: "Recherche", base: "search", services: [] },
+        vault: { label: "Vault", base: "vault", services: [] },
+        swarm: { label: "Swarm", base: "swarm", services: ["exa"] },
+        "wf-audit-1a2b": { label: "Audit", base: "vault", description: "ISO-Audits", services: [] },
         "wf-recht-3c4d": { label: "Recht", base: "search", services: ["svc-dguv-9f9f", "exa"] },
       },
-      order: ["wf-recht-3c4d", "search", "write", "vault", "swarm", "wf-audit-1a2b"],
+      order: ["wf-recht-3c4d", "search", "vault", "swarm", "wf-audit-1a2b"],
       services: { "svc-dguv-9f9f": { label: "DGUV", engine: "both", domains: ["dguv.de"] } },
+      modules: [{ id: "vault", description: "Fundstellen" }],
     };
-    assert.deepEqual(
-      workflowsFor({ registry }).map((w) => w.id),
-      ["wf-recht-3c4d", "search", "vault", "swarm", "wf-audit-1a2b"],
-    );
+    const flows = workflowsFor({ registry });
+    assert.deepEqual(flows.map((w) => w.id), ["wf-recht-3c4d", "search", "vault", "swarm", "wf-audit-1a2b"]);
+    assert.equal(flows.find((w) => w.id === "search").label, "Recherche");
+    assert.equal(flows.find((w) => w.id === "wf-audit-1a2b").note, "ISO-Audits");
+    assert.equal(flows.find((w) => w.id === "vault").note, "Fundstellen");
     assert.deepEqual(workflowsFor({ registry, web: true }).map((w) => w.id), ["wf-recht-3c4d", "search", "swarm"]);
     assert.deepEqual(servicesFor(registry).map((x) => `${x.id}:${x.note}`), [
       "exa:Websuche",
@@ -119,6 +123,7 @@ describe("connectionMap", () => {
     assert.ok(links.some((l) => l.from === "wf-recht-3c4d" && l.to === "svc-dguv-9f9f" && l.mode === "call"));
     assert.equal(usesServices("wf-audit-1a2b", registry), false);
     assert.deepEqual(folderHeadsFor(registry), ["grok", "agent", "wf-recht-3c4d", "search", "swarm", "wf-audit-1a2b"]);
+    assert.deepEqual(workflowsFor({ registry: { workflows: {}, order: [] } }), []);
   });
 
   it("Karte: jeder Workflow hat eigene Ordner", () => {

@@ -945,3 +945,36 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* °_Agent: Bausteine (Abläufe im Agent, nur zur Auswahl) */
+.cmap-h4--gap {
+  margin-top: 1rem;
+}
+
+.cmap-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cmap-modules li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px dashed var(--cmap-border);
+  border-radius: 10px;
+  font-size: 0.78rem;
+}
+
+.cmap-modules strong {
+  color: var(--lage-fg);
+  font-weight: 600;
+}
+
+.cmap-modules span {
+  color: var(--lage-mute);
+}

@@ -40,7 +40,7 @@ import {
   curvePath,
   FILTERS,
   filterLinks,
-  BASES,
+  normalizeRegistry,
   ENGINES,
   folderHeadsFor,
   headOf,
@@ -214,17 +214,19 @@ function RemoveLine({ label, question, busy, onRemove }) {
 const INSTRUCTION_HINT = "z. B. Antworte knapp, immer mit Fundstelle und Stand.";
 
 /**
- * „Bearbeiten“ eines Workflows: Name (nur eigene), Modell (leer = wie °_Agent),
- * Anweisung; darunter Entfernen (eigene) bzw. Ausblenden (eingebaute).
+ * „Bearbeiten“ eines Workflows: Name, Beschreibung, Modell (leer = wie °_Agent),
+ * Anweisung; darunter Löschen. Der Baustein bleibt (neu zusammenstecken = neuer Workflow).
  */
 function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemove, onCancel }) {
   const [label, setLabel] = useState(workflow.label);
+  const [desc, setDesc] = useState(workflow.description || "");
   const [model, setModel] = useState(workflow.model || "");
   const [text, setText] = useState(workflow.instructions || "");
   const clean = model.trim();
   const valid = !clean || clean.includes("/");
   const patch = {};
-  if (!workflow.builtin && label.trim() !== workflow.label) patch.label = label.trim();
+  if (label.trim() !== workflow.label) patch.label = label.trim();
+  if (desc.trim() !== (workflow.description || "")) patch.description = desc.trim();
   if (clean !== (workflow.model || "")) patch.model = clean;
   if (text.trim() !== (workflow.instructions || "")) patch.instructions = text.trim();
   const dirty = Object.keys(patch).length > 0;
@@ -234,15 +236,23 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
         className="cmap-subform"
         onSubmit={(e) => {
           e.preventDefault();
-          if (valid && dirty && !busy && (workflow.builtin || label.trim())) void onSave(patch);
+          if (valid && dirty && !busy && label.trim()) void onSave(patch);
         }}
       >
-        {workflow.builtin ? null : (
-          <label className="cmap-field">
-            Name
-            <input type="text" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} />
-          </label>
-        )}
+        <label className="cmap-field">
+          Name
+          <input type="text" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} />
+        </label>
+        <label className="cmap-field">
+          Beschreibung
+          <input
+            type="text"
+            value={desc}
+            maxLength={300}
+            onChange={(e) => setDesc(e.target.value)}
+            placeholder="Wofür ist dieser Workflow da?"
+          />
+        </label>
         <label className="cmap-field">
           Modell
           <input
@@ -275,11 +285,7 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
           <span className="cmap-hint">Gilt für jede Antwort in diesem Workflow. Leer = keine.</span>
         </label>
         <div className="cmap-actions">
-          <button
-            type="submit"
-            className="cmap-btn is-primary"
-            disabled={busy || !valid || !dirty || (!workflow.builtin && !label.trim())}
-          >
+          <button type="submit" className="cmap-btn is-primary" disabled={busy || !valid || !dirty || !label.trim()}>
             Speichern
           </button>
           <button type="button" className="cmap-btn" onClick={onCancel}>
@@ -290,32 +296,46 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
       <RemoveLine
         busy={busy}
         onRemove={onRemove}
-        label={workflow.builtin ? "Workflow ausblenden …" : "Workflow löschen …"}
+        label="Workflow löschen …"
         question={
-          workflow.builtin
-            ? `${workflow.label} aus Karte und Chat nehmen? Über „+ Hinzufügen → Workflow“ holst du ihn zurück.`
-            : `${workflow.label} löschen? Seine Ordnerrechte, Dienste und die Anweisung gehen mit.`
+          workflow.id === "vault"
+            ? `${workflow.label} löschen? Er verschwindet aus Karte und Chat. Die Ordnerrechte von °_Agent bleiben, die Ordner auch.`
+            : `${workflow.label} löschen? Seine Verbindungen zu Ordnern und Diensten gehen mit, die Ordner selbst bleiben.`
         }
       />
     </div>
   );
 }
 
-/** Neuer Workflow: Name, Grundart, Anweisung; ausgeblendete eingebaute zurückholen. */
-function NewWorkflowForm({ hidden, busy, onCreate, onRestore, onCancel }) {
+/** Neuer Workflow: Baustein wählen, Name, Beschreibung, Anweisung. */
+function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
   const [label, setLabel] = useState("");
-  const [base, setBase] = useState("search");
+  const [base, setBase] = useState(modules[0]?.id || "search");
+  const [desc, setDesc] = useState("");
   const [text, setText] = useState("");
-  const note = BASES.find((b) => b.id === base)?.note || "";
+  const note = modules.find((b) => b.id === base)?.note || "";
   return (
     <div className="cmap-form">
       <form
         className="cmap-subform"
         onSubmit={(e) => {
           e.preventDefault();
-          if (label.trim() && !busy) void onCreate({ label: label.trim(), base, instructions: text.trim() });
+          if (label.trim() && !busy) {
+            void onCreate({ label: label.trim(), base, description: desc.trim(), instructions: text.trim() });
+          }
         }}
       >
+        <label className="cmap-field">
+          Baustein
+          <select value={base} onChange={(e) => setBase(e.target.value)}>
+            {modules.map((b) => (
+              <option key={b.id} value={b.id}>
+                {b.label}
+              </option>
+            ))}
+          </select>
+          <span className="cmap-hint">{note}</span>
+        </label>
         <label className="cmap-field">
           Name
           <input
@@ -328,15 +348,14 @@ function NewWorkflowForm({ hidden, busy, onCreate, onRestore, onCancel }) {
           />
         </label>
         <label className="cmap-field">
-          Arbeitet wie
-          <select value={base} onChange={(e) => setBase(e.target.value)}>
-            {BASES.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.label}
-              </option>
-            ))}
-          </select>
-          <span className="cmap-hint">{note}</span>
+          Beschreibung (optional)
+          <input
+            type="text"
+            value={desc}
+            maxLength={300}
+            onChange={(e) => setDesc(e.target.value)}
+            placeholder="Wofür ist dieser Workflow da?"
+          />
         </label>
         <label className="cmap-field">
           Anweisung (optional)
@@ -355,24 +374,6 @@ function NewWorkflowForm({ hidden, busy, onCreate, onRestore, onCancel }) {
           </button>
         </div>
       </form>
-      {hidden.length ? (
-        <>
-          <p className="cmap-h4 cmap-form-sep">Ausgeblendet</p>
-          <ul className="cmap-providers">
-            {hidden.map((w) => (
-              <li key={w.id} className="cmap-provider">
-                <div>
-                  <strong>{w.label}</strong>
-                  <span>{w.note}</span>
-                </div>
-                <button type="button" className="cmap-textbtn" disabled={busy} onClick={() => void onRestore(w.id)}>
-                  Wieder einblenden
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      ) : null}
     </div>
   );
 }
@@ -482,7 +483,7 @@ function SourceForm({ source, flows, busy, onSave, onRemove, onCancel }) {
 /** „+ Hinzufügen“: was soll neu dazukommen? */
 function AddChooser({ onChoose }) {
   const choices = [
-    { id: "newwf", label: "Workflow", note: "Eigener Ablauf mit Namen, Ordnern, Diensten, Modell und Anweisung." },
+    { id: "newwf", label: "Workflow", note: "Aus einem Baustein zusammenstecken: Name, Ordner, Dienste, Modell, Anweisung." },
     { id: "newsvc", label: "Web-Quelle", note: "Suche nur auf bestimmten Websites, z. B. Behörden oder Normen." },
     { id: "new", label: "Ordner", note: "Ordner anbinden und einem Workflow oder Grok Build freigeben." },
   ];
@@ -861,7 +862,7 @@ function FolderForm({ item, busy, onSave, onDetach, onCancel }) {
       </div>
       {confirm ? (
         <p className="cmap-confirm">
-          <span>Ordner aus Glyph entfernen? Die Dateien bleiben unberührt.</span>
+          <span>Ordner von der Karte nehmen? Alle seine Verbindungen gehen, die Dateien bleiben unberührt.</span>
           <button type="button" className="cmap-btn is-danger" disabled={busy} onClick={onDetach}>
             Entfernen
           </button>
@@ -871,7 +872,7 @@ function FolderForm({ item, busy, onSave, onDetach, onCancel }) {
         </p>
       ) : (
         <button type="button" className="cmap-textbtn is-danger" onClick={() => setConfirm(true)}>
-          Ordner aus Glyph entfernen …
+          Ordner von der Karte nehmen …
         </button>
       )}
     </form>
@@ -893,6 +894,8 @@ export function ConnectionMap({
   /** Dienste + Modell je Workflow (glyph-agent /workflows). */
   const [wfSettings, setWfSettings] = useState(null);
   const [wfBusy, setWfBusy] = useState(false);
+  /** Ordner, dessen letzte Verbindung gerade getrennt wurde (Angebot: von der Karte nehmen). */
+  const [orphan, setOrphan] = useState(null);
   const [loadErr, setLoadErr] = useState("");
   /** {type:"grok"|"agent"|"wf"|"svc"|"folder", id} oder {type:"link", from, to} (Knotenschlüssel) */
   const [sel, setSel] = useState(null);
@@ -926,6 +929,7 @@ export function ConnectionMap({
     setSel(next);
     setEditor(null);
     setFeedback("");
+    setOrphan(null);
   }, []);
 
   const loadAll = useCallback(async () => {
@@ -982,10 +986,8 @@ export function ConnectionMap({
   // ── Daten ──────────────────────────────────────────────────────────
   const items = useMemo(() => (web ? [] : vaults.items), [web, vaults.items]);
   const workflows = useMemo(() => workflowsFor({ web, registry: wfSettings }), [web, wfSettings]);
-  const hiddenFlows = useMemo(
-    () => workflowsFor({ registry: wfSettings, all: true }).filter((w) => !w.enabled),
-    [wfSettings],
-  );
+  const modules = useMemo(() => normalizeRegistry(wfSettings).modules, [wfSettings]);
+
   const services = useMemo(() => servicesFor(wfSettings), [wfSettings]);
   const folderHeads = useMemo(() => folderHeadsFor(wfSettings), [wfSettings]);
   const headLabel = (h) => HEAD_LABELS[h] || workflows.find((w) => w.id === h)?.label || h;
@@ -1414,9 +1416,36 @@ export function ConnectionMap({
   }
 
   const feedbackLine = (
-    <p role="status" className={feedback ? "cmap-feedback" : "cmap-sr"}>
-      {feedback}
-    </p>
+    <>
+      <p role="status" className={feedback ? "cmap-feedback" : "cmap-sr"}>
+        {feedback}
+      </p>
+      {orphan && !web ? (
+        <div className="cmap-confirm">
+          <span>
+            {orphan.label} hat keine Verbindung mehr. Von der Karte nehmen? Die Dateien bleiben unberührt.
+          </span>
+          <button
+            type="button"
+            className="cmap-btn is-danger"
+            disabled={busy}
+            onClick={async () => {
+              const gone = orphan;
+              if (await vaults.detach(gone.id)) {
+                setOrphan(null);
+                if (sel?.type === "folder" && sel.id === gone.id) setSel(null);
+                setFeedback(`${gone.label} von der Karte genommen.`);
+              }
+            }}
+          >
+            Von der Karte nehmen
+          </button>
+          <button type="button" className="cmap-btn" onClick={() => setOrphan(null)}>
+            Behalten
+          </button>
+        </div>
+      ) : null}
+    </>
   );
 
   /** „Verbindungen (n)“ eines Knotens; × trennt eine Ordnerverbindung (nur Mac). */
@@ -1449,15 +1478,19 @@ export function ConnectionMap({
                       type="button"
                       className="cmap-x"
                       disabled={busy}
-                      aria-label={`Verbindung mit ${labelOf(other)} entfernen`}
-                      title="Verbindung entfernen"
+                      aria-label={`Verbindung mit ${labelOf(other)} trennen`}
+                      title="Verbindung trennen"
                       onClick={async () => {
+                        const isFolder = l.to.startsWith("f:");
+                        const last =
+                          isFolder && !allLinks.some((x) => x.to === l.to && x.from !== l.from);
                         const ok =
                           l.mode === "call"
                             ? await setService(l.from, l.to, false)
                             : await setRight(l.to.slice(2), headOf(l.from), "unbound");
                         if (ok) {
-                          setFeedback(`Verbindung ${labelOf(l.from)} → ${labelOf(l.to)} entfernt (war ${rightWord(l.mode)}).`);
+                          setFeedback(`Verbindung ${labelOf(l.from)} → ${labelOf(l.to)} getrennt (war ${rightWord(l.mode)}).`);
+                          setOrphan(last ? { id: l.to.slice(2), label: labelOf(l.to) } : null);
                         }
                       }}
                     >
@@ -1494,16 +1527,9 @@ export function ConnectionMap({
           <p className="cmap-kicker">Neuer Workflow</p>
           <h3>Workflow anlegen</h3>
           <NewWorkflowForm
-            hidden={hiddenFlows}
+            modules={modules}
             busy={busy}
             onCancel={() => setEditor(null)}
-            onRestore={async (id) => {
-              if (await callRegistry(`/api/workflows/${encodeURIComponent(id)}`, "PATCH", { enabled: true })) {
-                setEditor(null);
-                setSel({ type: "wf", id });
-                setFeedback("Workflow wieder eingeblendet.");
-              }
-            }}
             onCreate={async (spec) => {
               const data = await callRegistry("/api/workflows", "POST", spec);
               if (data?.id) {
@@ -1655,16 +1681,36 @@ export function ConnectionMap({
           </div>
           <div className="cmap-panel-links">
             <p className="cmap-h4">Workflows ({workflows.length})</p>
-            <ul className="cmap-list">
-              {workflows.map((w) => (
-                <li key={w.id}>
-                  <button type="button" className="cmap-link-row" onClick={() => pick({ type: "wf", id: w.id })}>
-                    <strong>{w.label}</strong>
-                    <span>{w.note}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {workflows.length ? (
+              <ul className="cmap-list">
+                {workflows.map((w) => (
+                  <li key={w.id}>
+                    <button type="button" className="cmap-link-row" onClick={() => pick({ type: "wf", id: w.id })}>
+                      <strong>{w.label}</strong>
+                      <span>{w.note}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="cmap-note">Kein Workflow. Im Chat antwortet °_Agent dann allgemein.</p>
+            )}
+            {!web ? (
+              <>
+                <p className="cmap-h4 cmap-h4--gap">Bausteine ({modules.length})</p>
+                <ul className="cmap-modules">
+                  {modules.map((m) => (
+                    <li key={m.id}>
+                      <strong>{m.label}</strong>
+                      <span>{m.note}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="cmap-note is-soft">
+                  Bausteine sind die Abläufe im Agent. Workflows steckst du daraus zusammen: „+ Workflow“.
+                </p>
+              </>
+            ) : null}
           </div>
         </>
       );
@@ -1674,14 +1720,14 @@ export function ConnectionMap({
       const w = workflows.find((x) => x.id === sel.id);
       if (!w) return null;
       const own = w.model || "";
-      const baseLabel = BASES.find((b) => b.id === w.base)?.label || w.base;
+      const baseLabel = w.moduleLabel;
       const suggestions = [bindings?.models?.shared?.primary, bindings?.models?.shared?.fallback].filter(
         (m) => typeof m === "string" && m.includes("/"),
       );
       return (
         <>
           <div className="cmap-panel-main">
-            <p className="cmap-kicker">{w.builtin ? "Workflow von °_Agent" : `Eigener Workflow · arbeitet wie ${baseLabel}`}</p>
+            <p className="cmap-kicker">Workflow · Baustein {baseLabel}</p>
             <h3>{w.label}</h3>
             <p className="cmap-sub">
               {own ? `Modell: ${own}` : `Modell wie °_Agent${models.model ? ` (${models.model})` : ""}`}
@@ -1708,7 +1754,7 @@ export function ConnectionMap({
                   if (await callRegistry(`/api/workflows/${encodeURIComponent(w.id)}`, "DELETE")) {
                     setEditor(null);
                     setSel(null);
-                    setFeedback(w.builtin ? `${w.label} ausgeblendet.` : `${w.label} gelöscht.`);
+                    setFeedback(`${w.label} gelöscht.`);
                   }
                 }}
               />
@@ -2031,7 +2077,13 @@ export function ConnectionMap({
                 )}
                 <div className="cmap-group-items">
                   {workflows.map((w) =>
-                    card(w.id, "wf", w.label, [w.builtin ? "" : BASES.find((b) => b.id === w.base)?.label, w.model].filter(Boolean).join(" · "), w.base),
+                    card(
+                      w.id,
+                      "wf",
+                      w.label,
+                      [w.label !== w.moduleLabel ? w.moduleLabel : "", w.model].filter(Boolean).join(" · "),
+                      w.base,
+                    ),
                   )}
                   {!web ? (
                     <button type="button" className="cmap-addtile" onClick={() => { setSel(null); setFeedback(""); setMaximized(false); setEditor("newwf"); }}>

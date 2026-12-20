@@ -1,5 +1,5 @@
 /**
- * Eigene Workflows im Chat-Modusmenü.
+ * Workflows aus dem Baukasten im Chat-Modusmenü.
  * Copyright (c) 2026 Alexander Hubert
  * SPDX-License-Identifier: MIT
  */
@@ -7,9 +7,11 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   agentModeOptions,
-  builtinHidden,
   customFlow,
   effectiveAction,
+  flowLabel,
+  generalChat,
+  seedMissing,
 } from "../../client/src/utils/agentFlows.js";
 
 const base = [
@@ -21,21 +23,19 @@ const base = [
 
 const registry = {
   workflows: {
-    search: { base: "search", builtin: true, enabled: true },
-    write: { base: "write", builtin: true, enabled: false },
-    vault: { base: "vault", builtin: true, enabled: true },
-    swarm: { base: "swarm", builtin: true, enabled: true },
-    "wf-audit-1a2b": { label: "Audit", base: "vault", enabled: true },
-    "wf-alt-9f9f": { label: "Alt", base: "search", enabled: false },
+    search: { label: "Recherche", base: "search" },
+    vault: { label: "Vault", base: "vault" },
+    swarm: { label: "Swarm", base: "swarm" },
+    "wf-audit-1a2b": { label: "Audit", base: "vault", description: "ISO-Audits" },
   },
-  order: ["search", "wf-audit-1a2b", "write", "vault", "swarm", "wf-alt-9f9f"],
+  order: ["search", "wf-audit-1a2b", "vault", "swarm"],
 };
 
 describe("agentFlows", () => {
-  it("Menü folgt Reihenfolge, ohne Ausgeblendete, mit eigenen", () => {
+  it("Menü folgt dem Baukasten: Reihenfolge, Namen, gelöschte fehlen", () => {
     assert.deepEqual(
-      agentModeOptions(base, registry).map((o) => o.id),
-      ["chat", "wf-audit-1a2b", "vault", "swarm"],
+      agentModeOptions(base, registry).map((o) => `${o.id}:${o.label}`),
+      ["chat:Recherche", "wf-audit-1a2b:Audit", "vault:Vault", "swarm:Swarm"],
     );
     assert.deepEqual(
       agentModeOptions(base, registry, { custom: false }).map((o) => o.id),
@@ -44,13 +44,21 @@ describe("agentFlows", () => {
     assert.deepEqual(agentModeOptions(base, null), base);
   });
 
-  it("eigener Workflow sendet mit seiner Grundart", () => {
+  it("ohne Search bleibt °_Agent allgemein", () => {
+    const none = { workflows: {}, order: [] };
+    assert.deepEqual(agentModeOptions(base, none).map((o) => `${o.id}:${o.label}`), ["chat:°_Agent"]);
+    assert.equal(generalChat(none), true);
+    assert.equal(flowLabel("chat", none), "°_Agent");
+    assert.equal(generalChat(registry), false);
+  });
+
+  it("eigener Workflow sendet mit dem Modus seines Bausteins", () => {
     assert.equal(effectiveAction("wf-audit-1a2b", registry), "vault");
-    assert.equal(effectiveAction("wf-alt-9f9f", registry), "chat");
+    assert.equal(effectiveAction("wf-gibts-nicht", registry), "chat");
     assert.equal(effectiveAction("swarm", registry), "swarm");
-    assert.equal(customFlow("wf-alt-9f9f", registry), null);
     assert.equal(customFlow("wf-audit-1a2b", registry).label, "Audit");
-    assert.equal(builtinHidden("write", registry), true);
-    assert.equal(builtinHidden("vault", registry), false);
+    assert.equal(flowLabel("chat", registry), "Recherche");
+    assert.equal(seedMissing("write", registry), true);
+    assert.equal(seedMissing("vault", registry), false);
   });
 });

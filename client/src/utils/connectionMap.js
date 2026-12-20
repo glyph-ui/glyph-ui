@@ -2,9 +2,9 @@
  * connectionMap — Daten der Verbindungsansicht (Graph): wer greift worauf zu.
  * Reine Funktionen, testbar ohne DOM.
  *
- * Zugänge (links): Grok Build, °_Agent. Ziele (rechts): angebundene Ordner.
- * Recht je Paar aus item.heads (bindsOf): rw = Schreiben, r = Lesen,
- * private = Privat, unbound = keine Verbindung.
+ * Links: Grok Build und °_Agent mit den Workflows Search, Write, Vault, Swarm.
+ * Rechts: Web-Dienste und Ordner. Recht je Paar aus item.heads:
+ * rw = Schreiben, r = Lesen, private = Privat, unbound = keine Verbindung.
  *
  * Copyright (c) 2026 Alexander Hubert
  * SPDX-License-Identifier: MIT
@@ -32,36 +32,15 @@ export const ACCESS = [
 export const FILTERS = ["all", "rw", "r", "private", "call"];
 
 /**
- * Workflows von °_Agent — so, wie der Agent sie heute ausführt
- * (glyph-agent server.py, tool_loop.run, write_mode, swarm.run_swarm):
- * alle mit dem gemeinsamen Agent-Modell; Ordnerrechte nur über °_Agent.
+ * Workflows von °_Agent (glyph-agent core/workflow_scope.py). Jeder hat eigene
+ * Ordner (Kopf search/write/swarm in den Ordnerrechten), eigene Web-Dienste
+ * und optional ein eigenes Modell. Vault nutzt die Ordnerrechte von °_Agent.
  */
 export const WORKFLOWS = [
-  {
-    id: "search",
-    label: "Search",
-    note: "Sucht im Web über Exa und TinyFish. Ordner bleiben aus.",
-    services: ["exa", "tinyfish"],
-  },
-  {
-    id: "write",
-    label: "Write",
-    note: "Formuliert Texte in einem Modellaufruf, ohne Suche und ohne Ordner.",
-    services: [],
-  },
-  {
-    id: "vault",
-    label: "Vault",
-    note: "Durchsucht die Ordner mit den Rechten von °_Agent.",
-    services: [],
-    folders: true,
-  },
-  {
-    id: "swarm",
-    label: "Swarm",
-    note: "Plant zwei bis drei Suchanfragen, sucht im Web und fasst zusammen. Ohne Ordner.",
-    services: ["exa", "tinyfish"],
-  },
+  { id: "search", label: "Search", note: "Sucht im Web und in den angebundenen Ordnern." },
+  { id: "write", label: "Write", note: "Formuliert Texte; angebundene Ordner und Dienste liefern Material." },
+  { id: "vault", label: "Vault", note: "Durchsucht die Ordner mit den Rechten von °_Agent.", agentRights: true },
+  { id: "swarm", label: "Swarm", note: "Plant Suchanfragen, sucht und fasst mit Quellen zusammen." },
 ];
 
 export const SERVICES = [
@@ -69,33 +48,60 @@ export const SERVICES = [
   { id: "tinyfish", label: "TinyFish", note: "Websuche" },
 ];
 
-/** Wessen Ordnerrecht eine Linie zeigt: der Vault-Workflow nutzt das von °_Agent. */
+/** Ausgangsstand wie im Agent, falls die Einstellungen (noch) nicht geladen sind. */
+export const DEFAULT_SETTINGS = {
+  search: { services: ["exa", "tinyfish"], model: "" },
+  write: { services: [], model: "" },
+  vault: { services: [], model: "" },
+  swarm: { services: ["exa", "tinyfish"], model: "" },
+};
+
+/** Ordnerköpfe in den Rechten eines Ordners. */
+export const FOLDER_HEADS = ["grok", "agent", "search", "write", "swarm"];
+
+/** Knoten auf der Karte → Ordnerkopf (Vault nutzt °_Agent). */
 export function headOf(fromId) {
   return fromId === "vault" ? "agent" : fromId;
+}
+
+/** Ordnerkopf → Knoten auf der Karte. */
+export function nodeOfHead(head) {
+  return head === "agent" ? "vault" : head;
+}
+
+/** Kann dieser Workflow Web-Dienste nutzen? (Vault nicht.) */
+export function usesServices(wfId) {
+  return WORKFLOWS.some((w) => w.id === wfId && !w.agentRights);
+}
+
+function settingsOf(settings, wfId) {
+  return (settings && settings[wfId]) || DEFAULT_SETTINGS[wfId] || { services: [], model: "" };
 }
 
 /**
  * Alle Linien der Karte.
  * @param {Array<object>} items Ordner
- * @param {{ web?: boolean }} [opts] web: ohne Ordner, ohne Grok Build, ohne Vault
+ * @param {{ web?: boolean, settings?: object }} [opts] web: ohne Ordner, ohne Grok Build, ohne Vault
  */
-export function mapLinks(items, { web = false } = {}) {
+export function mapLinks(items, { web = false, settings = null } = {}) {
   const out = [];
   if (!web) {
-    for (const l of connectionsOf(items)) {
-      out.push(l.from === "agent" ? { ...l, from: "vault" } : l);
-    }
+    for (const l of connectionsOf(items)) out.push({ ...l, from: nodeOfHead(l.from) });
   }
-  for (const w of WORKFLOWS) {
-    if (web && w.folders) continue;
-    for (const svc of w.services) out.push({ from: w.id, to: svc, mode: "call" });
+  for (const w of workflowsFor({ web })) {
+    if (!usesServices(w.id)) continue;
+    for (const svc of SERVICES) {
+      if (settingsOf(settings, w.id).services.includes(svc.id)) {
+        out.push({ from: w.id, to: svc.id, mode: "call" });
+      }
+    }
   }
   return out;
 }
 
 /** Workflows je Fläche: auf dem Web ohne Vault. */
 export function workflowsFor({ web = false } = {}) {
-  return WORKFLOWS.filter((w) => !(web && w.folders));
+  return WORKFLOWS.filter((w) => !(web && w.agentRights));
 }
 
 /** @param {string} mode */
@@ -112,13 +118,20 @@ export function connectionsOf(items) {
   const out = [];
   for (const item of Array.isArray(items) ? items : []) {
     if (!item?.id) continue;
-    const binds = bindsOf(item, "vault");
-    for (const head of HEAD_IDS) {
-      const mode = binds[head];
-      if (mode && mode !== "unbound") out.push({ from: head, to: item.id, mode });
+    for (const head of FOLDER_HEADS) {
+      const mode = folderMode(item, head);
+      if (mode !== "unbound") out.push({ from: head, to: item.id, mode });
     }
   }
   return out;
+}
+
+/** Recht eines Ordnerkopfs auf einen Ordner (ausgeschaltet = keins). */
+export function folderMode(item, head) {
+  if (!item || item.enabled === false) return "unbound";
+  if (HEAD_IDS.includes(head)) return bindsOf(item, "vault")[head] || "unbound";
+  const m = item.heads?.[head];
+  return RIGHTS.some((r) => r.mode === m) ? m : "unbound";
 }
 
 /** @param {Array<{mode:string}>} links @param {string} filter */

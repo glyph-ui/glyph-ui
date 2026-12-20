@@ -139,6 +139,7 @@ export function normalizeRequestPath(raw) {
 const WEB_ADMIN_PREFIXES = [
   "/api/bindings",
   "/api/models",
+  "/api/workflows",
   "/api/code/",
   "/api/wiki/open",
   "/api/workspace/open",

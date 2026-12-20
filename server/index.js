@@ -1427,17 +1427,37 @@ app.get("/api/web/anbindungen", async (req, res) => {
       return;
     }
   }
+  let model = "";
+  let fallback = "";
   try {
     const file = await readBindingsFile(bindingsPath(STATE_DIR));
     const shared = file?.models?.shared || {};
-    res.json({
-      model: webModelName(shared.primary) || "",
-      fallback: webModelName(shared.fallback) || "",
-    });
+    model = webModelName(shared.primary) || "";
+    fallback = webModelName(shared.fallback) || "";
   } catch {
-    res.json({ model: "", fallback: "" });
+    /* nur Anzeige */
   }
+  // Dienste und Modell je Workflow — ohne Ordner (die bleiben auf dem Mac).
+  let workflows = null;
+  try {
+    const base = await glyphAgentBaseUrl();
+    const r = await fetch(`${base}/workflows`, { signal: AbortSignal.timeout(5000) });
+    const json = await r.json().catch(() => ({}));
+    if (r.ok && json.workflows && typeof json.workflows === "object") {
+      workflows = {};
+      for (const [id, w] of Object.entries(json.workflows)) {
+        workflows[id] = {
+          services: Array.isArray(w?.services) ? w.services.filter((s) => typeof s === "string") : [],
+          model: webModelName(w?.model) || "",
+        };
+      }
+    }
+  } catch {
+    workflows = null;
+  }
+  res.json({ model, fallback, workflows });
 });
+
 
 app.get("/api/web-gate/guest", (req, res) => {
   if (!isWebRequest(req)) {
@@ -1998,6 +2018,12 @@ proxyAgent("vaults", {
   filterGet: (json, req) =>
     isWebRequest(req) ? webFilterVaults(json, loadWebScope(STATE_DIR)) : json,
 });
+
+/**
+ * Workflow-Anbindungen (glyph-agent /workflows → ~/.glyph/workflows.json):
+ * Web-Dienste und Modell je °_Agent-Workflow. Nur Mac (WEB_ADMIN_PREFIXES).
+ */
+proxyAgent("workflows");
 
 /**
  * Manuelle Ordner-Suche (°_Agent): POST /api/vault/find → glyph-agent /vault/find

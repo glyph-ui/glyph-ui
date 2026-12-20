@@ -752,3 +752,7 @@
 .lage-stage.cmap.is-web {
   left: 0;
 }
+
+.cmap-note.is-error {
+  color: color-mix(in srgb, #e06c5a 85%, var(--lage-fg));
+}

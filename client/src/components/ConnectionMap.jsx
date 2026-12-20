@@ -35,18 +35,19 @@ import {
 } from "../utils/graphView.js";
 import {
   ACCESS,
-  ACCESSORS,
   connectionsOf,
   countByMode,
   curvePath,
   FILTERS,
   filterLinks,
+  FOLDER_HEADS,
   headOf,
   mapLinks,
   RIGHTS,
   rightWord,
   SERVICES,
   shortPath,
+  usesServices,
   workflowsFor,
 } from "../utils/connectionMap.js";
 import { AnbindungSheet } from "./AnbindungSheet.jsx";
@@ -58,6 +59,17 @@ const FILTER_WORDS = {
   private: "Privat",
   call: "Aufrufen",
 };
+
+/** Wer einen Ordner nutzen kann (Ordnerköpfe) — Vault trägt die Rechte von °_Agent. */
+const HEAD_LABELS = {
+  grok: "Grok Build",
+  agent: "Vault",
+  search: "Search",
+  write: "Write",
+  swarm: "Swarm",
+};
+
+const CALL = ACCESS.find((a) => a.mode === "call");
 
 /** Ordner bekommen einen eigenen Schlüsselraum, damit kein Ordner „search“ heißen kann. */
 const fk = (id) => `f:${id}`;
@@ -99,8 +111,18 @@ function LinkForm({ targets, fixedKey = "", busy, onSave, onCancel }) {
   const [to, setTo] = useState(fixedKey);
   const [pref, setPref] = useState("");
   const target = targets.find((t) => t.key === to);
+  const isService = target?.kind === "service";
+  const rights = isService ? [CALL] : RIGHTS;
   const current = target && target.mode !== "unbound" ? target.mode : "";
-  const mode = pref || current || "r";
+  const mode = (rights.some((r) => r.mode === pref) && pref) || current || rights[0].mode;
+  const folders = targets.filter((t) => t.kind !== "service");
+  const services = targets.filter((t) => t.kind === "service");
+  const option = (t) => (
+    <option key={t.key} value={t.key}>
+      {t.label}
+      {t.mode !== "unbound" ? ` · ${rightWord(t.mode)}` : ""}
+    </option>
+  );
   return (
     <form
       className="cmap-form"
@@ -121,12 +143,8 @@ function LinkForm({ targets, fixedKey = "", busy, onSave, onCancel }) {
             }}
           >
             <option value="">Ziel auswählen …</option>
-            {targets.map((t) => (
-              <option key={t.key} value={t.key}>
-                {t.label}
-                {t.mode !== "unbound" ? ` · ${rightWord(t.mode)}` : ""}
-              </option>
-            ))}
+            {services.length ? <optgroup label="Web-Dienste">{services.map(option)}</optgroup> : null}
+            {folders.length ? <optgroup label="Ordner">{folders.map(option)}</optgroup> : null}
           </select>
         </label>
       )}
@@ -134,7 +152,7 @@ function LinkForm({ targets, fixedKey = "", busy, onSave, onCancel }) {
         Zugriffsrecht
         <select disabled={!target} value={target ? mode : ""} onChange={(e) => setPref(e.target.value)}>
           {!target ? <option value="">Zuerst Ziel auswählen</option> : null}
-          {RIGHTS.map((r) => (
+          {rights.map((r) => (
             <option key={r.mode} value={r.mode}>
               {r.word} – {r.hint}
             </option>
@@ -154,6 +172,53 @@ function LinkForm({ targets, fixedKey = "", busy, onSave, onCancel }) {
             Abbrechen
           </button>
         ) : null}
+      </div>
+    </form>
+  );
+}
+
+/** „Bearbeiten“ eines Workflows: eigenes Modell (leer = Modell von °_Agent). */
+function WorkflowForm({ value, agentModel, suggestions, busy, onSave, onCancel }) {
+  const [model, setModel] = useState(value || "");
+  const clean = model.trim();
+  const valid = !clean || clean.includes("/");
+  return (
+    <form
+      className="cmap-form"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid && !busy && clean !== (value || "")) void onSave(clean);
+      }}
+    >
+      <label className="cmap-field">
+        Modell
+        <input
+          type="text"
+          list="cmap-model-ideas"
+          value={model}
+          onChange={(e) => setModel(e.target.value)}
+          spellCheck={false}
+          autoComplete="off"
+          placeholder={agentModel ? `leer = wie °_Agent (${agentModel})` : "leer = wie °_Agent"}
+        />
+        <datalist id="cmap-model-ideas">
+          {suggestions.map((m) => (
+            <option key={m} value={m} />
+          ))}
+        </datalist>
+      </label>
+      <p className={`cmap-note${valid ? "" : " is-error"}`}>
+        {valid
+          ? "OpenRouter-Modell mit Schrägstrich, z. B. anbieter/modell. Das Ersatzmodell bleibt das von °_Agent."
+          : "Bitte ein OpenRouter-Modell mit Schrägstrich angeben oder das Feld leeren."}
+      </p>
+      <div className="cmap-actions">
+        <button type="submit" className="cmap-btn is-primary" disabled={busy || !valid || clean === (value || "")}>
+          Speichern
+        </button>
+        <button type="button" className="cmap-btn" onClick={onCancel}>
+          Abbrechen
+        </button>
       </div>
     </form>
   );
@@ -187,9 +252,9 @@ function AttachForm({ busy, onAttach, onCancel }) {
       <label className="cmap-field">
         Zugang
         <select value={acc} onChange={(e) => setAcc(e.target.value)}>
-          {ACCESSORS.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.id === "agent" ? "°_Agent (Vault)" : a.label}
+          {FOLDER_HEADS.map((h) => (
+            <option key={h} value={h}>
+              {h === "agent" ? "Vault (°_Agent)" : HEAD_LABELS[h]}
             </option>
           ))}
         </select>
@@ -287,6 +352,9 @@ export function ConnectionMap({
   const vaults = useBindResource({ apiBase: "/api/vaults", listKey: "vaults", autoload: false });
   const [bindings, setBindings] = useState(null);
   const [models, setModels] = useState({ model: "", fallback: "" });
+  /** Dienste + Modell je Workflow (glyph-agent /workflows). */
+  const [wfSettings, setWfSettings] = useState(null);
+  const [wfBusy, setWfBusy] = useState(false);
   const [loadErr, setLoadErr] = useState("");
   /** {type:"grok"|"agent"|"wf"|"svc"|"folder", id} oder {type:"link", from, to} (Knotenschlüssel) */
   const [sel, setSel] = useState(null);
@@ -314,7 +382,7 @@ export function ConnectionMap({
   }, [sel, editor]);
 
   const currentAcc = profileHeadId(activeProfile);
-  const busy = vaults.busy;
+  const busy = vaults.busy || wfBusy;
 
   const pick = useCallback((next) => {
     setSel(next);
@@ -327,12 +395,23 @@ export function ConnectionMap({
     try {
       const res = await fetch("/api/web/anbindungen", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
-      if (res.ok) setModels({ model: data.model || "", fallback: data.fallback || "" });
+      if (res.ok) {
+        setModels({ model: data.model || "", fallback: data.fallback || "" });
+        if (web && data.workflows) setWfSettings(data.workflows);
+      }
     } catch {
       /* Modellname ist nur Anzeige */
     }
     if (web) return;
     void vaults.refresh();
+    try {
+      const res = await fetch("/api/workflows", { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      setWfSettings(data.workflows || null);
+    } catch (e) {
+      setLoadErr(`Workflow-Einstellungen: ${e.message || String(e)}`);
+    }
     try {
       const res = await fetch("/api/bindings", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
@@ -374,8 +453,10 @@ export function ConnectionMap({
   /** Alle Linien mit Knotenschlüsseln (Ordner als f:…). */
   const allLinks = useMemo(
     () =>
-      mapLinks(items, { web }).map((l) => (l.mode === "call" ? l : { ...l, to: fk(l.to) })),
-    [items, web],
+      mapLinks(items, { web, settings: wfSettings }).map((l) =>
+        l.mode === "call" ? l : { ...l, to: fk(l.to) },
+      ),
+    [items, web, wfSettings],
   );
   const links = useMemo(
     () =>
@@ -622,6 +703,36 @@ export function ConnectionMap({
   const setRight = (folderId, head, mode) =>
     vaults.patch(folderId, { heads: { [head]: mode } });
 
+  /** Dienste oder Modell eines Workflows ändern (glyph-agent /workflows). */
+  async function patchWorkflow(wfId, body) {
+    setWfBusy(true);
+    setLoadErr("");
+    try {
+      const res = await fetch(`/api/workflows/${encodeURIComponent(wfId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      setWfSettings(data.workflows || null);
+      return true;
+    } catch (e) {
+      setLoadErr(e.message || String(e));
+      return false;
+    } finally {
+      setWfBusy(false);
+    }
+  }
+
+  const servicesOf = (wfId) => wfSettings?.[wfId]?.services || [];
+
+  function setService(wfId, svcId, on) {
+    const now = servicesOf(wfId);
+    const next = on ? [...new Set([...now, svcId])] : now.filter((x) => x !== svcId);
+    return patchWorkflow(wfId, { services: next });
+  }
+
   async function attachNew(raw, head, mode) {
     const existing = items.find((it) => pathMatch(it, raw));
     if (existing) return setRight(existing.id, head, mode);
@@ -644,6 +755,18 @@ export function ConnectionMap({
     items
       .filter((it) => it.enabled !== false)
       .map((it) => ({ key: it.id, label: it.name || shortPath(it.path), mode: modeOf(head, it.id) }));
+
+  /** Dienste, die ein Workflow noch nicht aufruft. */
+  const serviceTargets = (wfId) =>
+    usesServices(wfId)
+      ? SERVICES.filter((x) => !servicesOf(wfId).includes(x.id)).map((x) => ({
+          key: `svc:${x.id}`,
+          id: x.id,
+          label: x.label,
+          mode: "unbound",
+          kind: "service",
+        }))
+      : [];
 
   async function saveRight(folderId, head, mode, message) {
     const ok = await setRight(folderId, head, mode);
@@ -682,16 +805,26 @@ export function ConnectionMap({
     );
   }
 
-  function connectForm(head) {
+  /** „+ Verbinden“ für Grok Build oder einen Workflow: Dienste und Ordner. */
+  function connectForm(nodeId) {
     if (web || editor !== "connect") return null;
+    const head = headOf(nodeId);
     return (
       <LinkForm
         key={`${sel?.type}:${sel?.id}`}
-        targets={folderTargets(head)}
+        targets={[...serviceTargets(nodeId), ...folderTargets(head)]}
         busy={busy}
-        onSave={(t, m) =>
-          saveRight(t.key, head, m, t.mode !== "unbound" ? "Zugriff aktualisiert." : "Verbindung gespeichert.")
-        }
+        onSave={async (t, m) => {
+          if (t.kind === "service") {
+            const ok = await setService(nodeId, t.id, true);
+            if (ok) {
+              setEditor(null);
+              setFeedback("Verbindung gespeichert.");
+            }
+            return ok;
+          }
+          return saveRight(t.key, head, m, t.mode !== "unbound" ? "Zugriff aktualisiert." : "Verbindung gespeichert.");
+        }}
       />
     );
   }
@@ -713,7 +846,7 @@ export function ConnectionMap({
           <ul className="cmap-list">
             {mine.map((l) => {
               const other = l.from === nodeKey ? l.to : l.from;
-              const removable = !web && l.mode !== "call";
+              const removable = !web;
               return (
                 <li key={`${l.from}->${l.to}`}>
                   <button
@@ -735,7 +868,10 @@ export function ConnectionMap({
                       aria-label={`Verbindung mit ${labelOf(other)} entfernen`}
                       title="Verbindung entfernen"
                       onClick={async () => {
-                        const ok = await setRight(l.to.slice(2), headOf(l.from), "unbound");
+                        const ok =
+                          l.mode === "call"
+                            ? await setService(l.from, l.to, false)
+                            : await setRight(l.to.slice(2), headOf(l.from), "unbound");
                         if (ok) {
                           setFeedback(`Verbindung ${labelOf(l.from)} → ${labelOf(l.to)} entfernt (war ${rightWord(l.mode)}).`);
                         }
@@ -848,8 +984,8 @@ export function ConnectionMap({
             <h3>°_Agent</h3>
             <p className="cmap-sub">{modelLine || "Modell unbekannt"}</p>
             <p className="cmap-note">
-              Alle Workflows nutzen dieses Modell.
-              {web ? "" : " Ordner verbindest du beim Workflow Vault."}
+              Workflows ohne eigenes Modell nutzen dieses Modell.
+              {web ? "" : " Ordner und Dienste verbindest du beim jeweiligen Workflow; Vault nutzt die Ordnerrechte von °_Agent."}
             </p>
             {!web && editor === "edit" ? (
               <div className="cmap-setup">
@@ -885,25 +1021,41 @@ export function ConnectionMap({
     if (sel?.type === "wf") {
       const w = workflows.find((x) => x.id === sel.id);
       if (!w) return null;
-      const canConnect = Boolean(w.folders) && !web;
+      const own = wfSettings?.[w.id]?.model || "";
+      const suggestions = [bindings?.models?.shared?.primary, bindings?.models?.shared?.fallback].filter(
+        (m) => typeof m === "string" && m.includes("/"),
+      );
       return (
         <>
           <div className="cmap-panel-main">
             <p className="cmap-kicker">Workflow von °_Agent</p>
             <h3>{w.label}</h3>
-            <p className="cmap-sub">{models.model ? `${models.model} (wie °_Agent)` : "Modell wie °_Agent"}</p>
+            <p className="cmap-sub">
+              {own ? `Modell: ${own}` : `Modell wie °_Agent${models.model ? ` (${models.model})` : ""}`}
+            </p>
             <p className="cmap-note">{w.note}</p>
-            {canConnect ? (
-              <>
-                {buttons({ connect: true })}
-                {connectForm("agent")}
-              </>
-            ) : web ? null : (
-              <p className="cmap-note is-soft">Eigenes Modell und eigene Ordner je Workflow folgen später.</p>
+            {!web && editor === "edit" ? (
+              <WorkflowForm
+                key={w.id}
+                value={own}
+                agentModel={models.model}
+                suggestions={suggestions}
+                busy={busy}
+                onCancel={() => setEditor(null)}
+                onSave={async (model) => {
+                  if (await patchWorkflow(w.id, { model })) {
+                    setEditor(null);
+                    setFeedback(model ? "Eigenes Modell gespeichert." : "Nutzt wieder das Modell von °_Agent.");
+                  }
+                }}
+              />
+            ) : (
+              buttons({ edit: true, connect: true })
             )}
+            {editor === "connect" ? connectForm(w.id) : null}
             {feedbackLine}
           </div>
-          {linkList(w.id, w.folders ? "Es gelten die Ordnerrechte von °_Agent." : "")}
+          {linkList(w.id, w.agentRights ? "Es gelten die Ordnerrechte von °_Agent." : "")}
         </>
       );
     }
@@ -916,7 +1068,14 @@ export function ConnectionMap({
             <p className="cmap-kicker">Web-Dienst</p>
             <h3>{s?.label}</h3>
             <p className="cmap-sub">{s?.note}</p>
-            <p className="cmap-note">Search und Swarm rufen diesen Dienst für die Websuche auf.</p>
+            <p className="cmap-note">
+              {(() => {
+                const by = workflows.filter((w) => allLinks.some((l) => l.from === w.id && l.to === sel.id));
+                return by.length
+                  ? `Wird aufgerufen von: ${by.map((w) => w.label).join(", ")}.`
+                  : "Kein Workflow ruft diesen Dienst auf.";
+              })()}
+            </p>
           </div>
           {linkList(sel.id)}
         </>
@@ -1163,7 +1322,7 @@ export function ConnectionMap({
                   currentAcc === "agent" && working ? " is-working" : "",
                 )}
                 <div className="cmap-group-items">
-                  {workflows.map((w) => card(w.id, "wf", w.label, "", w.id))}
+                  {workflows.map((w) => card(w.id, "wf", w.label, wfSettings?.[w.id]?.model || "", w.id))}
                 </div>
               </div>
             </section>
@@ -1184,9 +1343,9 @@ export function ConnectionMap({
                     const on = it.enabled !== false;
                     const key = fk(it.id);
                     const off = !on || (filter !== "all" && !links.some((l) => l.to === key));
-                    const parts = ACCESSORS.map((a) => {
-                      const m = modeOf(a.id, it.id);
-                      return m === "unbound" ? null : `${a.id === "agent" ? "Vault" : a.label}: ${rightWord(m)}`;
+                    const parts = FOLDER_HEADS.map((h) => {
+                      const m = modeOf(h, it.id);
+                      return m === "unbound" ? null : `${HEAD_LABELS[h]}: ${rightWord(m)}`;
                     }).filter(Boolean);
                     return card(
                       key,

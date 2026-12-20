@@ -188,7 +188,7 @@ ${contactBlock(l)}
 <li><strong>Anbieter von Sprachmodellen</strong> mit Sitz innerhalb oder außerhalb der EU,</li>
 <li><strong>Anbieter von Websuchdiensten</strong> mit Sitz in den USA; sie erhalten nur aus Ihrer Frage gebildete Suchbegriffe und aufzurufende Adressen.</li>
 </ul>
-<p>Welche Anbieter und Modelle genutzt werden, kann sich ändern. Je nach Anbieter wird Ihre Anfrage auch in Drittstaaten verarbeitet. Für Anbieter in den USA kann ein Angemessenheitsbeschluss (EU-US Data Privacy Framework) bestehen. <strong>Für andere Drittstaaten, etwa China, gibt es keinen Angemessenheitsbeschluss der EU-Kommission.</strong> Dort kann ein geringeres Datenschutzniveau bestehen, insbesondere können staatliche Stellen Zugriff verlangen, ohne dass Ihnen wirksame Rechtsbehelfe zur Verfügung stehen.</p>
+<p>Welche Anbieter und Modelle genutzt werden, kann sich ändern. Welches Sprachmodell eine Antwort erzeugt hat, sehen Sie in den Schritten zu dieser Antwort. Je nach Anbieter wird Ihre Anfrage auch in Drittstaaten verarbeitet. Für Anbieter in den USA kann ein Angemessenheitsbeschluss (EU-US Data Privacy Framework) bestehen. <strong>Für andere Drittstaaten, etwa China, gibt es keinen Angemessenheitsbeschluss der EU-Kommission.</strong> Dort kann ein geringeres Datenschutzniveau bestehen, insbesondere können staatliche Stellen Zugriff verlangen, ohne dass Ihnen wirksame Rechtsbehelfe zur Verfügung stehen.</p>
 <p>Rechtsgrundlage ist die Bereitstellung des von Ihnen genutzten Dienstes (Art. 6 Abs. 1 lit. b DSGVO). Wie lange diese Anbieter Daten aufbewahren, richtet sich nach deren Bedingungen.</p>
 
 <h2>§ Speicherdauer bei uns</h2>

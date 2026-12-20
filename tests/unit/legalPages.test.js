@@ -112,6 +112,7 @@ describe("renderDatenschutz", () => {
     assert.doesNotMatch(html, /Rechner des Anbieters|Inhaber oder Gast|Tracking|Art\. 22|Protokolle/);
     // Gastzugang läuft nach 30 Minuten ab — muss im Text stehen (WEB_GUEST_SESSION_TTL_S).
     assert.match(html, /beim Gastzugang 30 Minuten/);
+    assert.match(html, /Welches Sprachmodell eine Antwort erzeugt hat, sehen Sie in den Schritten/);
   });
 });
 

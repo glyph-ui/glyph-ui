@@ -692,7 +692,7 @@ function CommandLegend({
           {LEGAL_LINKS.map((l) => (
             <span key={l.href}>
               {" · "}
-              <a className="app-credit-link" href={l.href} target="_blank" rel="noopener">
+              <a className="app-credit-link" href={l.href} target="_blank" rel="noopener noreferrer">
                 {l.label}
               </a>
             </span>

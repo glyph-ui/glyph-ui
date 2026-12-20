@@ -5,7 +5,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { APP_CREDIT } from "../utils/credit.js";
+import { APP_CREDIT, CONTACT_EMAIL } from "../utils/credit.js";
 
 export function WebGate({ onUnlocked, hint }) {
   const [password, setPassword] = useState("");
@@ -149,7 +149,12 @@ export function WebGate({ onUnlocked, hint }) {
         </div>
       </form>
       <p className="web-gate-foot">Zugang nur für berechtigte Personen</p>
-      <p className="web-gate-foot web-gate-credit">{APP_CREDIT}</p>
+      <p className="web-gate-foot web-gate-credit">
+        {APP_CREDIT} ·{" "}
+        <a className="web-gate-contact" href={`mailto:${CONTACT_EMAIL}`}>
+          {CONTACT_EMAIL}
+        </a>
+      </p>
     </div>
   );
 }

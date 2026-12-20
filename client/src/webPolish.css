@@ -333,3 +333,15 @@
   border-color: var(--gold, #e0a93a);
   color: var(--gold, #e0a93a);
 }
+
+/* Kontaktadresse in der Fußzeile der Anmeldeseite: leise wie die Zeile, Gold beim Zeigen. */
+.web-gate-contact {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.web-gate-contact:hover,
+.web-gate-contact:focus-visible {
+  color: var(--gold);
+  border-bottom-color: currentColor;
+}

@@ -34,6 +34,7 @@ function isTopDrawer(id) {
  * @param {string} props.title
  * @param {string} [props.kicker]
  * @param {import("react").ReactNode} [props.meta]
+ * @param {import("react").ReactNode} [props.headLead]  Knopf links vor dem Titel
  * @param {import("react").ReactNode} [props.headExtra]
  * @param {import("react").ReactNode} props.children
  * @param {string} [props.className]  extra class on panel (e.g. extensions / cal)
@@ -55,6 +56,7 @@ function SideDrawer({
   title,
   kicker = "",
   meta = null,
+  headLead = null,
   headExtra = null,
   children,
   className = "",
@@ -185,6 +187,7 @@ function SideDrawer({
     >
       {gutter}
       <header className="app-drawer-head">
+        {headLead}
         <div className="app-drawer-head-text">
           {kicker ? <p className="overview-kicker">{kicker}</p> : null}
           <h2 id={titleId}>{title}</h2>

@@ -144,12 +144,13 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex: 0 0 auto;
   height: 40px;
-  padding: 0 14px;
+  padding: 0 11px;
   border: 1px solid var(--source-line);
   border-radius: 12px;
   background: transparent;
-  color: var(--text);
+  color: var(--muted);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 500;
@@ -159,6 +160,7 @@
 .source-pill:hover,
 .source-pill[aria-expanded="true"] {
   background: var(--source-hover);
+  color: var(--text);
 }
 
 .source-pill-n {
@@ -196,10 +198,37 @@
 }
 
 .is-roomy > .source-aside {
-  width: 230px;
+  width: clamp(190px, 28%, 230px);
   max-height: none;
   border-right: 1px solid var(--source-line);
   border-bottom: 0;
+}
+
+/* Mittlere Breite: Karten als Reihe über dem Dokument, seitlich scrollbar. */
+.is-strip > .source-aside {
+  max-height: none;
+  padding: 8px 12px;
+  overflow: visible;
+}
+
+.is-strip .source-cards {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.is-strip .source-cards > li {
+  flex: 1 0 148px;
+  min-width: 0;
+}
+
+.is-strip .source-card {
+  height: 100%;
+  padding: 7px 10px;
+}
+
+.is-strip .source-card-title {
+  -webkit-line-clamp: 1;
 }
 
 .source-scopes {
@@ -411,6 +440,15 @@
   color: var(--muted);
   list-style: none;
   cursor: pointer;
+}
+
+.source-place--plain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  color: var(--muted);
 }
 
 .source-place > summary::-webkit-details-marker,

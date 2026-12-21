@@ -17,7 +17,6 @@ import {
   linkifyVaultPaths,
   looksLikeVaultFile,
   obsidianUrl,
-  obsidianFolderSearchUrl,
   sourceFolder,
   sourceKey,
   sourcesForFile,
@@ -556,15 +555,6 @@ describe("Fundort im Quellen-Fenster", () => {
     assert.equal(sourceFolder({ path: "/Arbeit/Notiz.md" }), "");
     assert.equal(sourceFolder({ path: "/Notiz.md" }), "");
   });
-
-  it("obsidianFolderSearchUrl: Suche auf den Ordner beschränkt", () => {
-    assert.equal(
-      obsidianFolderSearchUrl("Arbeit", "BA/Geräte"),
-      `obsidian://search?vault=Arbeit&query=${encodeURIComponent('path:"BA/Geräte"')}`,
-    );
-    assert.equal(obsidianFolderSearchUrl("Arbeit", ""), "");
-    assert.equal(obsidianFolderSearchUrl("", "BA"), "");
-  });
 });
 
 describe("sourcesForFile — Liste auch für Links im Antworttext", () => {
@@ -586,6 +576,19 @@ describe("sourcesForFile — Liste auch für Links im Antworttext", () => {
     assert.equal(sourcesForFile(messages, { path: "Arbeit/BA/Stapler.pdf" }).length, 2);
     assert.equal(sourcesForFile(messages, { kind: "web", url: "https://example.org/seite" }).length, 2);
     assert.equal(sourcesForFile(messages, { path: "/Arbeit/Alt.pdf" }).length, 1);
+  });
+
+  it("Link nur im Antworttext: Liste der Antwort plus dieser Link", () => {
+    const text = "Siehe [Regel](https://example.org/regel) und [BA](Stapler.pdf).";
+    const mit = messages.map((m, i) => (i === 2 ? { ...m, text } : m));
+    const web = sourcesForFile(mit, { kind: "web", url: "https://example.org/regel" });
+    assert.deepEqual(web.map(sourceKey), [
+      "https://example.org/regel",
+      "arbeit/ba/stapler.pdf",
+      "https://example.org/seite",
+    ]);
+    // Kurzer Pfad im Text, langer im Protokoll: eine Karte, nicht zwei.
+    assert.equal(sourcesForFile(mit, { path: "Stapler.pdf" }).length, 2);
   });
 
   it("unbekannte Quelle: keine Liste", () => {

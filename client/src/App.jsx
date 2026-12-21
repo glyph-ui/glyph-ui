@@ -4396,18 +4396,6 @@ function AppInner() {
             </h1>
           </div>
           <div className="top-actions">
-            {lastSource?.file ? (
-              <button
-                type="button"
-                className="pill pill-btn pill-btn--icon"
-                onClick={toggleSource}
-                aria-pressed={Boolean(sourceFile)}
-                data-tip={sourceFile ? "Quelle ausblenden" : "Quelle einblenden"}
-                aria-label={sourceFile ? "Quelle ausblenden" : "Quelle einblenden"}
-              >
-                <IconSplit size={18} />
-              </button>
-            ) : null}
             {webSurface ? (
               <>
                 <div className="top-actions-groups" role="group" aria-label="Header-Aktionen">
@@ -4634,6 +4622,19 @@ function AppInner() {
                 ) : (
                   <IconLinkOff size={18} />
                 )}
+              </button>
+            ) : null}
+            {/* Ganz rechts: Das Quellen-Fenster geht rechts auf. */}
+            {lastSource?.file ? (
+              <button
+                type="button"
+                className="pill pill-btn pill-btn--icon"
+                onClick={toggleSource}
+                aria-pressed={Boolean(sourceFile)}
+                data-tip={sourceFile ? "Quelle ausblenden" : "Quelle einblenden"}
+                aria-label={sourceFile ? "Quelle ausblenden" : "Quelle einblenden"}
+              >
+                <IconSplit size={18} />
               </button>
             ) : null}
           </div>

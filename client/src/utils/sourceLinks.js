@@ -239,14 +239,6 @@ export function sourceFolder(file) {
   return i > 0 ? rel.slice(0, i) : "";
 }
 
-/** Obsidian-Suche, auf einen Ordner beschränkt — „im Ordner weitersuchen“. */
-export function obsidianFolderSearchUrl(vault, folder) {
-  const v = String(vault || "").trim();
-  const f = String(folder || "").trim();
-  if (!v || !f) return "";
-  return `obsidian://search?vault=${encodeURIComponent(v)}&query=${encodeURIComponent(`path:"${f}"`)}`;
-}
-
 /** Präfix für Links, die MarkdownBody als öffnenden Button rendert. */
 export const VAULT_OPEN_SCHEME = "vaultopen:";
 
@@ -490,7 +482,8 @@ export function answerSources(sources, web) {
 
 /**
  * Quellen der Antwort, zu der eine angeklickte Quelle gehört (jüngste zuerst).
- * Links im Antworttext bringen selbst keine Liste mit.
+ * Links im Antworttext bringen selbst keine Liste mit. Steht der Link nur im
+ * Text, nicht im Protokoll, kommt er vorn in die Liste der Antwort.
  */
 export function sourcesForFile(messages, file) {
   const key = sourceKey(file);
@@ -500,6 +493,13 @@ export function sourcesForFile(messages, file) {
     if (!src) continue;
     const list = answerSources(src.vault, src.web || (Array.isArray(src) ? src : undefined));
     if (list.some((f) => sourceKey(f) === key)) return list;
+    const web = sourceKind(file) === "web";
+    const cited = citedInText(messages[i].text);
+    if (web ? cited.urls.includes(key) : cited.paths.includes(key)) {
+      // Dieselbe Datei mit kürzerem oder längerem Pfad nicht doppelt zeigen.
+      const rest = web ? list : list.filter((f) => !isCitedPath(f.path, { paths: [key] }));
+      return [file, ...rest];
+    }
   }
   return [];
 }

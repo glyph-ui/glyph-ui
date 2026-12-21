@@ -2,7 +2,7 @@
  * SourceViewer — zitierte Quelle im Seitenfenster (Vault-PDF/Notiz oder Web).
  *
  * PDF: Seiten + Begriffsuche (Textlayer via pdfjs). Web: iframe oder
- * Textansicht. Vault: Fundort mit Ordnersuche, Obsidian. Chat bleibt, Esc/×.
+ * Textansicht. Vault: Fundort mit Ordnersuche. Chat bleibt, Esc/×.
  *
  * Breites Fenster: geteilte Ansicht — Chat links, Quelle rechts (Start 60 %),
  * der Trenner lässt sich ziehen oder mit ←/→ verschieben. Schmal: Vollbild
@@ -27,10 +27,9 @@ import {
   IconFolder,
   IconGlobe,
   IconSearch,
+  IconSplit,
 } from "./icons.jsx";
 import {
-  obsidianFolderSearchUrl,
-  obsidianUrl,
   shortLinkLabel,
   sourceFileUrl,
   sourceFolder,
@@ -125,8 +124,10 @@ function useSplitWidth() {
   return wide;
 }
 
-/** Ab dieser Fensterbreite stehen die Treffer als Spalte neben dem Dokument. */
-const ROOMY_W = 720;
+/** Ab dieser Fensterbreite stehen die Treffer als Spalte neben dem Dokument, */
+const ROOMY_W = 620;
+/** ab dieser als Kartenreihe darüber. Schmaler (Telefon): nur über das Symbol im Kopf. */
+const STRIP_W = 440;
 
 /** Zweite Zeile einer Trefferkarte: Herausgeber (Web) bzw. Ordner (Vault). */
 function sourceOrigin(f) {
@@ -143,6 +144,12 @@ function sourceOrigin(f) {
 /** Trefferliste links: Karten, bei gemischten Quellen mit Filter. */
 function SourceList({ picks, current, onPick }) {
   const [scope, setScope] = useState("all");
+  const listRef = useRef(null);
+  useEffect(() => {
+    listRef.current
+      ?.querySelector(".source-card.is-on")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [current]);
   const nWeb = picks.filter((f) => sourceKind(f) === "web").length;
   const mixed = nWeb > 0 && nWeb < picks.length;
   const shown = !mixed || scope === "all"
@@ -169,7 +176,7 @@ function SourceList({ picks, current, onPick }) {
           ))}
         </div>
       ) : null}
-      <ul className="source-cards">
+      <ul className="source-cards" ref={listRef}>
         {shown.map((f) => {
           const k = sourceKind(f);
           const on = sourceKey(f) === current;
@@ -213,10 +220,14 @@ function SourceViewer({
   /** Trefferspalte: null = automatisch (offen, wenn genug Platz ist). */
   const [listOpen, setListOpen] = useState(null);
   const [shell, setShell] = useState(null);
-  const [roomy, setRoomy] = useState(false);
+  const [shellW, setShellW] = useState(0);
+  const roomy = shellW >= ROOMY_W;
+  const strip = !roomy && shellW >= STRIP_W;
+  // Neue Antwort: Übersicht wieder zeigen, auch wenn sie zuvor zugeklappt war.
+  useEffect(() => setListOpen(null), [list]);
   useEffect(() => {
     if (!shell) return undefined;
-    const measure = () => setRoomy(shell.offsetWidth >= ROOMY_W);
+    const measure = () => setShellW(shell.offsetWidth);
     measure();
     if (typeof ResizeObserver === "undefined") return undefined;
     const ro = new ResizeObserver(measure);
@@ -382,13 +393,20 @@ function SourceViewer({
   }, [isPdf, isWeb, query, hitIndex, mdHits.length, text]);
 
   const vault = sourceVault(file);
-  const ext = !isWeb ? obsidianUrl(file) : "";
   const folder = !isWeb ? sourceFolder(file) : "";
-  const folderSearch = ext && folder ? obsidianFolderSearchUrl(vault, folder) : "";
+  const place =
+    !isWeb && (vault || folder) ? (
+      <>
+        <IconFolder size={15} />
+        <span className="source-place-path" title={[vault, folder].filter(Boolean).join("/")}>
+          {[vault, ...folder.split("/")].filter(Boolean).join(" / ")}
+        </span>
+      </>
+    ) : null;
   const current = sourceKey(file);
   const picks = Array.isArray(list) ? list.filter((f) => sourceKey(f)) : [];
   const hasList = picks.length > 1;
-  const showList = hasList && (listOpen ?? roomy);
+  const showList = hasList && (listOpen ?? (roomy || strip));
   const pages = isPdf && Array.isArray(pdfPages) ? pdfPages.length : 0;
   const chip = [
     isWebPdf ? "PDF" : KIND_NAME[kind] || sourceKindLabel(kind),
@@ -414,7 +432,7 @@ function SourceViewer({
 
   const pick = (f) => {
     onPick?.(f);
-    if (!roomy) setListOpen(false);
+    if (!roomy && !strip) setListOpen(false);
   };
   const searchFolder = () => {
     setMaxW(false);
@@ -558,19 +576,23 @@ function SourceViewer({
           onDoubleClick={() => setMaxW((v) => !v)}
         />
       }
+      headLead={
+        hasList ? (
+          <button
+            type="button"
+            className="source-pill"
+            aria-expanded={showList}
+            aria-label={`Quellen dieser Antwort (${picks.length})`}
+            onClick={() => setListOpen(!showList)}
+            title={showList ? "Übersicht ausblenden" : "Übersicht der Quellen einblenden"}
+          >
+            <IconSplit size={18} side="left" />
+            <span className="source-pill-n">{picks.length}</span>
+          </button>
+        ) : null
+      }
       headExtra={
         <div className="source-open-row">
-          {hasList ? (
-            <button
-              type="button"
-              className="source-pill"
-              aria-expanded={showList}
-              onClick={() => setListOpen(!showList)}
-              title={showList ? "Quellen ausblenden" : "Quellen dieser Antwort einblenden"}
-            >
-              Quellen <span className="source-pill-n">{picks.length}</span>
-            </button>
-          ) : null}
           <button
             type="button"
             className="source-icon-btn source-max-btn"
@@ -601,7 +623,7 @@ function SourceViewer({
         </div>
       }
     >
-      <div className={`source-shell${roomy ? " is-roomy" : ""}`} ref={setShell}>
+      <div className={`source-shell${roomy ? " is-roomy" : strip ? " is-strip" : ""}`} ref={setShell}>
         {showList ? <SourceList picks={picks} current={current} onPick={pick} /> : null}
         <div className="source-doc">
           <div className="source-bar">
@@ -635,11 +657,6 @@ function SourceViewer({
                     <span>Website öffnen</span>
                   </button>
                 ) : null}
-                {ext ? (
-                  <a className="source-btn" href={ext} title="Datei in Obsidian öffnen">
-                    <span>Obsidian</span>
-                  </a>
-                ) : null}
                 {!isWeb || isWebPdf ? (
                   <button
                     type="button"
@@ -669,28 +686,18 @@ function SourceViewer({
             {saveErr ? <p className="source-error">{saveErr}</p> : null}
           </div>
 
-          {!isWeb && (vault || folder) ? (
+          {place && onSearchFolder ? (
             <details className="source-place">
-              <summary>
-                <IconFolder size={15} />
-                <span className="source-place-path" title={[vault, folder].filter(Boolean).join("/")}>
-                  {[vault, ...folder.split("/")].filter(Boolean).join(" / ")}
-                </span>
-              </summary>
+              <summary>{place}</summary>
               <div className="source-place-actions">
-                {onSearchFolder ? (
-                  <button type="button" className="source-btn" onClick={searchFolder}>
-                    <IconSearch size={15} />
-                    <span>Im Ordner suchen</span>
-                  </button>
-                ) : null}
-                {folderSearch ? (
-                  <a className="source-btn" href={folderSearch}>
-                    <span>Ordner in Obsidian</span>
-                  </a>
-                ) : null}
+                <button type="button" className="source-btn" onClick={searchFolder}>
+                  <IconSearch size={15} />
+                  <span>Im Ordner suchen</span>
+                </button>
               </div>
             </details>
+          ) : place ? (
+            <div className="source-place source-place--plain">{place}</div>
           ) : null}
 
           {isPdf ? (

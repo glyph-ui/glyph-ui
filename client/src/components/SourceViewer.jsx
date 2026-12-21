@@ -12,6 +12,7 @@
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { pauseSelection } from "../utils/pauseSelection.js";
 import "../sourcePane.css";
 import { SideDrawer } from "./SideDrawer.jsx";
 import { MarkdownBody } from "./MarkdownBody.jsx";
@@ -498,6 +499,7 @@ function SourceViewer({
       } catch {
         /* ältere Browser */
       }
+      pauseSelection("is-resizing");
       let last = null;
       const onMove = (ev) => {
         // Erst echtes Ziehen verlässt die volle Breite (Doppelklick nicht).
@@ -576,6 +578,7 @@ function SourceViewer({
           aria-label="Trenner — ziehen oder mit Pfeiltasten verschieben, Doppelklick für volle Breite"
           title="Ziehen oder ←/→ ändert die Breite · Doppelklick = volle Breite"
           onPointerDown={onResizePointerDown}
+          onMouseDown={(e) => e.preventDefault()}
           onKeyDown={onResizeKey}
           onDoubleClick={() => setMaxW((v) => !v)}
         />

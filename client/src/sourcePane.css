@@ -91,6 +91,16 @@
   opacity: 0.8;
 }
 
+/* Während des Ziehens (Trenner, Graph) ruht die Textauswahl auf der ganzen Seite. */
+:root.is-dragging,
+:root.is-dragging * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+:root.is-resizing * {
+  cursor: col-resize !important;
+}
+
 .source-viewer .source-resize:focus {
   outline: none;
 }

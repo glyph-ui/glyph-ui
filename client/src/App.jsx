@@ -121,6 +121,7 @@ import {
 import { ToolCard } from "./components/ToolCard.jsx";
 import { ChatFileDrawer } from "./components/ChatFileDrawer.jsx";
 import { PermissionDialog } from "./components/PermissionDialog.jsx";
+import { actionPlaceholder } from "./utils/composerPlaceholder.js";
 import { WebGate } from "./components/WebGate.jsx";
 import { WebPasswordDialog } from "./components/WebPasswordDialog.jsx";
 import { ActiveTaskBar } from "./components/ActiveTaskBar.jsx";
@@ -3870,9 +3871,9 @@ function AppInner() {
     window.location.reload();
   }, [buildMismatch, bridgeMeta?.build]);
 
-  // glyph-ui.com: ab 640 px steht „/ Befehle“ als Knopf in der Eingabezeile
-  // (wie im Figma-Vorschlag) — dann nicht noch einmal im Platzhalter.
-  const [slashHintShown, setSlashHintShown] = useState(
+  // Ab 640 px ist Platz für ausführliche Hinweise; auf glyph-ui.com steht dort
+  // auch „/ Befehle“ als Knopf — dann nicht noch einmal im Platzhalter.
+  const [composerWide, setComposerWide] = useState(
     () =>
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -3881,7 +3882,7 @@ function AppInner() {
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
     const mq = window.matchMedia("(min-width: 640px)");
-    const on = () => setSlashHintShown(mq.matches);
+    const on = () => setComposerWide(mq.matches);
     on();
     mq.addEventListener?.("change", on);
     return () => mq.removeEventListener?.("change", on);
@@ -3889,12 +3890,15 @@ function AppInner() {
 
   const composerPlaceholder = useMemo(() => {
     if (!connected) {
+      if (!composerWide) return "Offline …";
       return `Offline — tippen ok · / für Skills · senden nach ${agentLabel}-Verbindung`;
     }
     if (cancelling) {
+      if (!composerWide) return `Abbruch… ${workingSeconds}s`;
       return `Abbruch… ${workingSeconds}s — warte auf sicheres Turn-Ende`;
     }
     if (showStuffed) {
+      if (!composerWide) return `Keine Antwort seit ${workingSeconds}s`;
       return snackDemo
         ? `DEMO: Glyph got lost… in space — ?snack=stuffed · weg: URL ohne param`
         : `Glyph got lost… in space · ${workingSeconds}s still — tippen = Stopp · dann neu`;
@@ -3906,30 +3910,16 @@ function AppInner() {
     if (isAgentProfile && vaultSearchBusy) {
       return "Suche im Vault…";
     }
-    if (flowAction === "vault" && vaultHits) {
-      return "Treffer in der Leiste anwählen · Mit Auswahl senden";
-    }
-    if (flowAction === "vault") {
-      return "Vault… Arbeitsordner, Treffer in der Leiste";
-    }
-    if (flowAction === "deep-search") {
-      return "Deep Search Query… z. B. Compare Postgres 17 vs MySQL 9";
-    }
-    if (flowAction === "swarm") {
-      return "Thema eingeben — Swarm sucht und belegt mit Quellen";
-    }
-    if (flowAction === "write") {
-      return "Text oder Stichpunkte einfügen — optional mit Auftrag, z. B. „als E-Mail“";
-    }
-    if (flowAction === "fork") {
-      return "Optional: Directive für den Fork… (leer = nur Session branchen)";
-    }
-    // Keep short: attach hints live in the empty state; long copy wraps badly on phones
-    if (webSurface && slashHintShown) return "Nachricht an Glyph …";
+    const byAction = actionPlaceholder(flowAction, {
+      narrow: !composerWide,
+      hits: Boolean(vaultHits),
+    });
+    if (byAction) return byAction;
+    if (webSurface || !composerWide) return "Nachricht an Glyph …";
     return "Nachricht an Glyph …  ·  / für Befehle";
   }, [
     webSurface,
-    slashHintShown,
+    composerWide,
     connected,
     isWorking,
     showStuffed,
@@ -4224,9 +4214,142 @@ function AppInner() {
     );
   }
 
+  // Web-Startansicht: Frage, Eingabefeld und Vorschläge zusammen in der Mitte.
+  // Mit der ersten Nachricht rückt das Eingabefeld nach unten.
+  const webStart = webSurface && visibleMessages.length === 0;
+  const starters = (
+    <div className="empty-starters" role="group" aria-label="Schnellstart">
+      {webSurface && isAgentProfile ? (
+        <button
+          type="button"
+          className="empty-starter-chip"
+          onClick={() => {
+            setSendAction("write");
+            composerRef.current?.focus();
+          }}
+        >
+          Text schreiben
+        </button>
+      ) : null}
+      {isAgentProfile ? (
+        <button
+          type="button"
+          className="empty-starter-chip"
+          onClick={() => {
+            // Modus einschalten und kurz erklären — wie die
+            // anderen Schnellstart-Knöpfe (Meldung 2026-10-03).
+            setSendAction("vault");
+            composerRef.current?.focus();
+            const tv = Date.now();
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `user-${tv}`,
+                role: "user",
+                text: "Im Vault suchen",
+                synthetic: true,
+                at: tv,
+              },
+              {
+                id: `assistant-${tv}-vault`,
+                role: "assistant",
+                text: VAULT_HINT_TEXT,
+                streaming: false,
+                protocolCollapsed: true,
+                at: tv + 1,
+              },
+            ]);
+            requestAnimationFrame(() => scrollToBottom({ force: true }));
+          }}
+        >
+          Im Vault suchen
+        </button>
+      ) : null}
+      {canSeeRoutines ? (
+        <button
+          type="button"
+          className="empty-starter-chip"
+          onClick={() => openDrawer("plan")}
+        >
+          Routinen
+        </button>
+      ) : null}
+      {/* Web: „Befehle“ steht schon oben und im Eingabefeld. */}
+      {webSurface ? null : (
+        <button
+          type="button"
+          className="empty-starter-chip"
+          onClick={() => openDrawer("skills")}
+        >
+          Befehle
+        </button>
+      )}
+      <button
+        type="button"
+        className="empty-starter-chip"
+        onClick={() => {
+          // Feste Selbstdarstellung: sofort, kostenlos, immer gleich
+          // (Meldung 2026-10-03) — kein Modellaufruf, keine Suche.
+          const t = Date.now();
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `user-${t}`,
+              role: "user",
+              text: "Was ist Glyph?",
+              synthetic: true,
+              at: t,
+            },
+            {
+              id: `assistant-${t}-about`,
+              role: "assistant",
+              text: ABOUT_GLYPH,
+              streaming: false,
+              protocolCollapsed: true,
+              at: t + 1,
+            },
+          ]);
+          requestAnimationFrame(() => scrollToBottom({ force: true }));
+        }}
+      >
+        Was ist Glyph?
+      </button>
+      <button
+        type="button"
+        className="empty-starter-chip"
+        onClick={() => {
+          // Feste Festlegung: sofort, kostenlos, immer gleich —
+          // kein Modellaufruf, keine Suche (Meldung 2026-10-03).
+          const t = Date.now();
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `user-${t}`,
+              role: "user",
+              text: "Wie arbeite ich mit Glyph?",
+              synthetic: true,
+              at: t,
+            },
+            {
+              id: `assistant-${t}-modes`,
+              role: "assistant",
+              text: isAgentProfile ? SEND_MODES_HELP_AGENT : SEND_MODES_HELP,
+              streaming: false,
+              protocolCollapsed: true,
+              at: t + 1,
+            },
+          ]);
+          requestAnimationFrame(() => scrollToBottom({ force: true }));
+        }}
+      >
+        So arbeitest du
+      </button>
+    </div>
+  );
+
   return (
     <div
-      className={`app${webSurface ? " app--web" : ""}${drawer ? " app--drawer-open" : ""}${drawer ? ` app--drawer-${drawerSide}` : ""}`}
+      className={`app${webSurface ? " app--web" : ""}${webStart ? " app--start" : ""}${drawer ? " app--drawer-open" : ""}${drawer ? ` app--drawer-${drawerSide}` : ""}`}
       data-drawer={drawer || ""}
     >
       {webSurface ? null : (
@@ -4731,18 +4854,13 @@ function AppInner() {
                       <span />
                     </span>
                   ) : null}
-                  {webSurface
-                    ? "Womit kann ich helfen?"
-                    : `Schreib eine Nachricht — Glyph verbindet lokal per ACP mit ${agentLabel}.`}
-                  <br />
-                  <span className="empty-soft">
-                    {webSurface ? (
-                      <>
-                        Screenshot <strong>einfügen</strong> · Datei{" "}
-                        <strong>ziehen</strong>
-                      </>
-                    ) : (
-                      <>
+                  {webSurface ? (
+                    <h2 className="empty-title">Womit kann ich helfen?</h2>
+                  ) : (
+                    <>
+                      {`Schreib eine Nachricht — Glyph verbindet lokal per ACP mit ${agentLabel}.`}
+                      <br />
+                      <span className="empty-soft">
                         Screenshot <strong>einfügen</strong> · Datei hierher{" "}
                         <strong>ziehen</strong>
                         {canBrowseSessions ? (
@@ -4751,121 +4869,10 @@ function AppInner() {
                             · Sessions: <strong>Lupe</strong>
                           </>
                         ) : null}
-                      </>
-                    )}
-                  </span>
-                  <div className="empty-starters" role="group" aria-label="Schnellstart">
-                    {isAgentProfile ? (
-                      <button
-                        type="button"
-                        className="empty-starter-chip"
-                        onClick={() => {
-                          // Modus einschalten und kurz erklären — wie die
-                          // anderen Schnellstart-Knöpfe (Meldung 2026-10-03).
-                          setSendAction("vault");
-                          composerRef.current?.focus();
-                          const tv = Date.now();
-                          setMessages((prev) => [
-                            ...prev,
-                            {
-                              id: `user-${tv}`,
-                              role: "user",
-                              text: "Im Vault suchen",
-                              synthetic: true,
-                              at: tv,
-                            },
-                            {
-                              id: `assistant-${tv}-vault`,
-                              role: "assistant",
-                              text: VAULT_HINT_TEXT,
-                              streaming: false,
-                              protocolCollapsed: true,
-                              at: tv + 1,
-                            },
-                          ]);
-                          requestAnimationFrame(() => scrollToBottom({ force: true }));
-                        }}
-                      >
-                        Im Vault suchen
-                      </button>
-                    ) : null}
-                    {canSeeRoutines ? (
-                      <button
-                        type="button"
-                        className="empty-starter-chip"
-                        onClick={() => openDrawer("plan")}
-                      >
-                        Routinen
-                      </button>
-                    ) : null}
-                    <button
-                      type="button"
-                      className="empty-starter-chip"
-                      onClick={() => openDrawer("skills")}
-                    >
-                      Befehle
-                    </button>
-                    <button
-                      type="button"
-                      className="empty-starter-chip"
-                      onClick={() => {
-                        // Feste Selbstdarstellung: sofort, kostenlos, immer gleich
-                        // (Meldung 2026-10-03) — kein Modellaufruf, keine Suche.
-                        const t = Date.now();
-                        setMessages((prev) => [
-                          ...prev,
-                          {
-                            id: `user-${t}`,
-                            role: "user",
-                            text: "Was ist Glyph?",
-                            synthetic: true,
-                            at: t,
-                          },
-                          {
-                            id: `assistant-${t}-about`,
-                            role: "assistant",
-                            text: ABOUT_GLYPH,
-                            streaming: false,
-                            protocolCollapsed: true,
-                            at: t + 1,
-                          },
-                        ]);
-                        requestAnimationFrame(() => scrollToBottom({ force: true }));
-                      }}
-                    >
-                      Was ist Glyph?
-                    </button>
-                    <button
-                      type="button"
-                      className="empty-starter-chip"
-                      onClick={() => {
-                        // Feste Festlegung: sofort, kostenlos, immer gleich —
-                        // kein Modellaufruf, keine Suche (Meldung 2026-10-03).
-                        const t = Date.now();
-                        setMessages((prev) => [
-                          ...prev,
-                          {
-                            id: `user-${t}`,
-                            role: "user",
-                            text: "Wie arbeite ich mit Glyph?",
-                            synthetic: true,
-                            at: t,
-                          },
-                          {
-                            id: `assistant-${t}-modes`,
-                            role: "assistant",
-                            text: isAgentProfile ? SEND_MODES_HELP_AGENT : SEND_MODES_HELP,
-                            streaming: false,
-                            protocolCollapsed: true,
-                            at: t + 1,
-                          },
-                        ]);
-                        requestAnimationFrame(() => scrollToBottom({ force: true }));
-                      }}
-                    >
-                      So arbeitest du
-                    </button>
-                  </div>
+                      </span>
+                    </>
+                  )}
+                  {webSurface ? null : starters}
                 </div>
               ) : (
                 <>
@@ -5877,6 +5884,7 @@ function AppInner() {
             </div>
           </div>
           </div>
+          {webStart ? starters : null}
           {webSurface ? (
             <p className="composer-privacy">
               Eingaben gehen an eine Websuche und ein KI-Modell. Bitte keine Personen- oder

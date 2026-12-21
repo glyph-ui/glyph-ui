@@ -22,6 +22,7 @@ import {
 import { useBindResource } from "../hooks/useBindResource.js";
 import { filterBindItems, profileHeadId } from "../utils/lageLayout.js";
 import { handleDialogTab } from "../utils/focusTrap.js";
+import { pauseSelection } from "../utils/pauseSelection.js";
 import {
   clampZoom,
   GRAPH_VIEW_FIT,
@@ -1424,6 +1425,7 @@ export function ConnectionMap({
     if (e.target instanceof Element && e.target.closest(".cmap-card, .cmap-hit, button, input, select, a")) {
       return;
     }
+    pauseSelection();
     const g = gestureRef.current;
     if (g.pointers.size === 0) g.moved = false;
     g.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });

@@ -672,14 +672,13 @@ async function callScout(method, path = "", body) {
   }
 }
 
-const CAP_WORDS = { sparsam: "Sparsam", normal: "Normal", grosszuegig: "Großzügig" };
 const BASE_WORDS = { search: "Search", write: "Write", vault: "Vault", swarm: "Swarm" };
 const usd = (n) => String(n).replace(".", ",");
 /** Preis wie bei OpenRouter: 2 Nachkommastellen, kleine Beträge 3. */
 const price = (n) => Number(n || 0).toFixed(Number(n) >= 0.1 ? 2 : 3);
 
 
-/** Kurzzeile für °_Agent: „Modellwahl: automatisch · Sparsam“. */
+/** Kurzzeile für °_Agent: „Modellwahl: automatisch“, bei knappem Guthaben mit Grund. */
 export function scoutLine(scout) {
   const s = scout?.settings;
   if (!s) return "";
@@ -693,7 +692,7 @@ export function scoutLine(scout) {
         : st === "reserve"
           ? " · Guthaben unter der Grenze: kostenlose Modelle"
           : "";
-  return `Modellwahl: automatisch · ${CAP_WORDS[s.cap] || s.cap}${free}`;
+  return `Modellwahl: automatisch${free}`;
 }
 
 /** Automatische Wahl für eine Workflow-Art (oder null). */
@@ -708,27 +707,18 @@ function scoutAge(ts) {
   return min < 1 ? "gerade abgeglichen" : min < 90 ? `abgeglichen vor ${min} Min.` : `abgeglichen vor ${Math.round(min / 60)} Std.`;
 }
 
-/** Modellwahl: Automatisch/Manuell, Kostenrahmen, Monatsgrenze, Entscheider. */
+/** Modellwahl: Automatisch/Manuell und die Guthaben-Grenzen. */
 function ScoutForm({ scout, onScout }) {
   const s = scout?.settings || {};
   const auto = s.mode === "auto";
-  const savedMonthly = s.monthly ? usd(s.monthly) : "";
   const savedLow = s.reserve_low ? usd(s.reserve_low) : "";
   const savedHigh = s.reserve_high ? usd(s.reserve_high) : "";
-  const [cap, setCap] = useState(s.cap || "sparsam");
-  const [monthly, setMonthly] = useState(savedMonthly);
   const [low, setLow] = useState(savedLow);
   const [high, setHigh] = useState(savedHigh);
-  const [decider, setDecider] = useState(s.decider !== false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
-  const dirty =
-    cap !== (s.cap || "sparsam") ||
-    monthly.trim() !== savedMonthly ||
-    low.trim() !== savedLow ||
-    high.trim() !== savedHigh ||
-    decider !== (s.decider !== false);
+  const dirty = low.trim() !== savedLow || high.trim() !== savedHigh;
 
   async function send(method, path, body, message) {
     setBusy(true);
@@ -757,7 +747,7 @@ function ScoutForm({ scout, onScout }) {
         void send(
           "PATCH",
           "",
-          { cap, monthly: monthly.trim() || null, reserve_low: low.trim() || 0, reserve_high: high.trim() || 0, decider },
+          { reserve_low: low.trim() || 0, reserve_high: high.trim() || 0 },
           "Gespeichert.",
         );
       }}
@@ -784,28 +774,6 @@ function ScoutForm({ scout, onScout }) {
       </div>
       {auto ? (
         <>
-          <label className="cmap-field">
-            Kostenrahmen
-            <select value={cap} onChange={(e) => setCap(e.target.value)}>
-              {(scout.caps || []).map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.label} – bis {usd(c.usd_per_million)} $ je Mio. Token
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="cmap-field">
-            Monatsgrenze in $
-            <input
-              type="text"
-              inputMode="decimal"
-              value={monthly}
-              spellCheck={false}
-              autoComplete="off"
-              placeholder="keine – nur das Guthaben zählt"
-              onChange={(e) => setMonthly(e.target.value)}
-            />
-          </label>
           <div className="cmap-field-pair">
             <label className="cmap-field">
               Kostenlos unter $
@@ -832,10 +800,6 @@ function ScoutForm({ scout, onScout }) {
               />
             </label>
           </div>
-          <label className="cmap-check">
-            <input type="checkbox" checked={decider} onChange={(e) => setDecider(e.target.checked)} />
-            Schwierigkeit vorab einschätzen lassen{scout.decider ? ` (${scout.decider.split("/").pop()})` : ""}
-          </label>
           {picks.length ? (
             <ul className="cmap-scout-picks">
               {picks.map(([b, word]) => {

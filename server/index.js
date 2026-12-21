@@ -1769,8 +1769,8 @@ proxyAgent("workflows");
 proxyAgent("websources");
 
 /**
- * Modell-Scout (glyph-agent /scout): Automatik/Manuell, Kostenrahmen,
- * Monatsgrenze, aktuelle Wahl je Workflow. Nur Mac (WEB_ADMIN_PREFIXES).
+ * Modell-Scout (glyph-agent /scout): Automatik/Manuell, Guthaben-Grenzen,
+ * aktuelle Wahl je Workflow. Nur Mac (WEB_ADMIN_PREFIXES).
  */
 async function forwardScout(req, res, relPath, method, timeoutMs) {
   try {

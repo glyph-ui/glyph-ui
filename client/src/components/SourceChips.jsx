@@ -21,12 +21,20 @@ import { openVaultSource } from "../utils/sourceOpen.js";
 function SourceChips({ sources, web, text, onOpen }) {
   // Was der Text schon als Link zeigt, steht hier nicht noch einmal.
   const cited = citedInText(text);
-  const list = buildSourceList(sources).filter((f) => !isCitedPath(f.path, cited));
-  const webs = buildWebList(web).filter((w) => !isCitedUrl(w.url, cited));
+  const allVault = buildSourceList(sources);
+  const allWeb = buildWebList(web);
+  const list = allVault.filter((f) => !isCitedPath(f.path, cited));
+  const webs = allWeb.filter((w) => !isCitedUrl(w.url, cited));
   if (!list.length && !webs.length) return null;
 
+  // Das Quellen-Fenster bekommt alle Quellen der Antwort (auch die im Text
+  // verlinkten) — dort lassen sie sich ohne Zurück zum Chat durchblättern.
+  const all = [
+    ...allVault,
+    ...allWeb.map((w) => ({ kind: "web", url: w.url, path: w.url, title: w.title })),
+  ];
   const openFile = (f) => {
-    if (typeof onOpen === "function") onOpen(f);
+    if (typeof onOpen === "function") onOpen(f, all);
     else openVaultSource(f);
   };
 

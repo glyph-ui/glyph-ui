@@ -45,11 +45,35 @@ function PdfSheet({ url, zoom, focusPage }) {
   const [status, setStatus] = useState("");
   const [fail, setFail] = useState("");
   const [drawn, setDrawn] = useState(0);
+  const [boxW, setBoxW] = useState(0);
 
   /** Geladenes PDF + URL im Cache: Zoom darf das Dokument nicht neu laden. */
   const docRef = useRef(null);
   /** Sichtbare Seite + Offset vor dem Neuzeichnen (Zoom darf nicht nach oben springen). */
   const anchorRef = useRef(null);
+
+  // Trenner verschoben: Seiten in der neuen Breite neu zeichnen, gebündelt.
+  // offsetWidth statt clientWidth — ein Rollbalken darf nichts auslösen.
+  useEffect(() => {
+    const scroll = scrollRef.current;
+    if (!scroll || typeof ResizeObserver === "undefined") return undefined;
+    let timer = null;
+    let known = scroll.offsetWidth;
+    const ro = new ResizeObserver(() => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const w = scroll.offsetWidth;
+        if (!w || Math.abs(w - known) < 8) return;
+        known = w;
+        setBoxW(w);
+      }, 200);
+    });
+    ro.observe(scroll);
+    return () => {
+      ro.disconnect();
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const scroll = scrollRef.current;
@@ -173,7 +197,7 @@ function PdfSheet({ url, zoom, focusPage }) {
         }
       }
     };
-  }, [url, zoom]);
+  }, [url, zoom, boxW]);
 
   // Dokument erst freigeben, wenn die Datei wechselt oder das Sheet verschwindet.
   useEffect(() => () => {

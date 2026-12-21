@@ -17,6 +17,8 @@ import {
   linkifyVaultPaths,
   looksLikeVaultFile,
   obsidianUrl,
+  obsidianFolderSearchUrl,
+  sourceFolder,
   setKnownVaults,
   shortLinkLabel,
   siteLabel,
@@ -543,5 +545,22 @@ describe("citedInText — Leiste ohne Doppelungen", () => {
   it("leerer Text zitiert nichts", () => {
     const c = citedInText("");
     assert.deepEqual(c, { paths: [], urls: [] });
+  });
+});
+
+describe("Fundort im Quellen-Fenster", () => {
+  it("sourceFolder: Ordner ohne Vault und Dateiname", () => {
+    assert.equal(sourceFolder({ path: "/Arbeit/BA/Geräte/BA Stapler.pdf" }), "BA/Geräte");
+    assert.equal(sourceFolder({ path: "/Arbeit/Notiz.md" }), "");
+    assert.equal(sourceFolder({ path: "/Notiz.md" }), "");
+  });
+
+  it("obsidianFolderSearchUrl: Suche auf den Ordner beschränkt", () => {
+    assert.equal(
+      obsidianFolderSearchUrl("Arbeit", "BA/Geräte"),
+      `obsidian://search?vault=Arbeit&query=${encodeURIComponent('path:"BA/Geräte"')}`,
+    );
+    assert.equal(obsidianFolderSearchUrl("Arbeit", ""), "");
+    assert.equal(obsidianFolderSearchUrl("", "BA"), "");
   });
 });

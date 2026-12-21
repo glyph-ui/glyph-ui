@@ -75,6 +75,7 @@ import {
   IconCopy,
   IconCheck,
   IconRefresh,
+  IconSplit,
   IconHeart,
   IconKey,
   IconLogout,
@@ -599,10 +600,46 @@ function AppInner() {
   const drawerSide = webSurface ? "right" : "left";
   const drawerMode = "overlay";
   /** Zitierte Quelldatei im Trennfenster (null = geschlossen). */
-  const [sourceFile, setSourceFile] = useState(null);
+  const [sourceFile, setSourceFileRaw] = useState(null);
+  /** Alle Quellen der Antwort, aus der die offene Quelle stammt. */
+  const [sourceList, setSourceList] = useState([]);
+  const sourceListRef = useRef([]);
+  /** Zuletzt offene Quelle — das Kopf-Symbol blendet sie wieder ein. */
+  const [lastSource, setLastSource] = useState(null);
   const [chatFile, setChatFile] = useState(null);
   const chatFileUrls = useRef(new Set());
-  const closeSource = useCallback(() => setSourceFile(null), []);
+  const setSourceFile = useCallback((f, list) => {
+    setSourceFileRaw(f || null);
+    if (!f) return;
+    // Link im Antworttext (ohne Liste): die Liste bleibt, wenn die Quelle
+    // darin steht — sonst öffnet sie allein.
+    const key = String(f.url || f.path || "");
+    const prev = sourceListRef.current;
+    const next = Array.isArray(list)
+      ? list
+      : prev.some((x) => String(x?.url || x?.path || "") === key)
+        ? prev
+        : [];
+    sourceListRef.current = next;
+    setSourceList(next);
+    setLastSource({ file: f, list: next });
+  }, []);
+  const pickSource = useCallback((f) => {
+    setSourceFileRaw(f || null);
+    if (f) setLastSource((prev) => ({ file: f, list: prev?.list || [] }));
+  }, []);
+  const closeSource = useCallback(() => setSourceFileRaw(null), []);
+  const toggleSource = useCallback(() => {
+    if (sourceFile) {
+      setSourceFileRaw(null);
+      return;
+    }
+    if (lastSource?.file) {
+      sourceListRef.current = lastSource.list || [];
+      setSourceList(lastSource.list || []);
+      setSourceFileRaw(lastSource.file);
+    }
+  }, [sourceFile, lastSource]);
 
   useEffect(() => {
     const live = new Set();
@@ -618,7 +655,7 @@ function AppInner() {
     if (chatFile && !live.has(chatFile.url)) setChatFile(null);
   }, [messages, chatFile]);
   // Pfade im Antworttext (MarkdownBody) öffnen dasselbe Fenster.
-  useEffect(() => onOpenVaultSource(setSourceFile), []);
+  useEffect(() => onOpenVaultSource(setSourceFile), [setSourceFile]);
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
     try {
@@ -641,7 +678,7 @@ function AppInner() {
       /* */
     }
     return undefined;
-  }, []);
+  }, [setSourceFile]);
   // Vault-Namen einmal laden: Pfade mit Leerzeichen („ASI, BS. UWS, QM, EM/…")
   // lassen sich nur damit sicher im Antworttext erkennen.
   useEffect(() => {
@@ -4316,6 +4353,18 @@ function AppInner() {
             </h1>
           </div>
           <div className="top-actions">
+            {lastSource?.file ? (
+              <button
+                type="button"
+                className="pill pill-btn pill-btn--icon"
+                onClick={toggleSource}
+                aria-pressed={Boolean(sourceFile)}
+                data-tip={sourceFile ? "Quelle ausblenden" : "Quelle einblenden"}
+                aria-label={sourceFile ? "Quelle ausblenden" : "Quelle einblenden"}
+              >
+                <IconSplit size={18} />
+              </button>
+            ) : null}
             {webSurface ? (
               <>
                 <div className="top-actions-groups" role="group" aria-label="Header-Aktionen">
@@ -5834,6 +5883,8 @@ function AppInner() {
         onClose={closeSource}
         side="right"
         mode="overlay"
+        list={sourceList}
+        onPick={pickSource}
       />
       <ChatFileDrawer
         file={chatFile}

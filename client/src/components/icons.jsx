@@ -581,6 +581,16 @@ function IconChevronLeft({ size = 18 }) {
   );
 }
 
+/** Geteilte Ansicht: Chat links, Quelle rechts (Kopf-Umschalter). */
+function IconSplit({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.5" y="5" width="17" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.75" />
+      <path d="M10.5 5v14" stroke="currentColor" strokeWidth="1.75" />
+    </svg>
+  );
+}
+
 function IconChevronRight({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -705,4 +715,5 @@ export {
   IconGlobe,
   IconChevronLeft,
   IconChevronRight,
+  IconSplit,
 };

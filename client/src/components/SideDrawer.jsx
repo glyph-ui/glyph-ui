@@ -46,6 +46,8 @@ function isTopDrawer(id) {
  * @param {import("react").ReactNode} [props.gutter]
  * @param {import("react").ReactNode} [props.footer]  feste Leiste unter dem Inhalt
  * @param {boolean} [props.closeIcon]  Schließen als ✕-Symbol statt Textknopf
+ * @param {boolean} [props.modeless]  geteilte Ansicht: kein Dialog, keine
+ *   Fokusfalle, der Chat daneben bleibt bedienbar; Esc nur mit Fokus im Fenster
  */
 function SideDrawer({
   open,
@@ -65,6 +67,7 @@ function SideDrawer({
   gutter = null,
   footer = null,
   closeIcon = false,
+  modeless = false,
 }) {
   const panelRef = useRef(null);
   const titleId = useId();
@@ -103,11 +106,11 @@ function SideDrawer({
     const phone =
       typeof window !== "undefined" &&
       window.matchMedia("(max-width: 640px), (pointer: coarse)").matches;
-    const focusTarget = phone
+    const focusTarget = phone || modeless
       ? panelRef.current
       : initialFocusRef?.current ||
         panelRef.current?.querySelector?.(
-          'input:not([disabled]),button:not([disabled]),[tabindex]:not([tabindex="-1"])',
+          'input:not([disabled]),button:not([disabled]),[tabindex]:not([tabindex="-1"]):not([role="separator"])',
         ) ||
         panelRef.current;
     const id = requestAnimationFrame(() => {
@@ -115,10 +118,20 @@ function SideDrawer({
       focusTarget?.focus?.({ preventScroll: true });
     });
     return () => cancelAnimationFrame(id);
-  }, [open, present, initialFocusRef]);
+  }, [open, present, initialFocusRef, modeless]);
 
   useEffect(() => {
     if (!open) return undefined;
+    if (modeless) {
+      const onEsc = (e) => {
+        if (e.key !== "Escape" || e.defaultPrevented) return;
+        if (!panelRef.current?.contains(document.activeElement)) return;
+        e.preventDefault();
+        onClose?.();
+      };
+      window.addEventListener("keydown", onEsc, false);
+      return () => window.removeEventListener("keydown", onEsc, false);
+    }
     pushDrawer(drawerId);
     const onTab = (e) => {
       if (e.key !== "Tab") return;
@@ -148,7 +161,7 @@ function SideDrawer({
       window.removeEventListener("keydown", onTab, true);
       window.removeEventListener("keydown", onEsc, false);
     };
-  }, [open, onClose, drawerId]);
+  }, [open, onClose, drawerId, modeless]);
 
   if (!present) return null;
 
@@ -160,8 +173,8 @@ function SideDrawer({
     <aside
       ref={panelRef}
       className={`app-drawer ${sideClass} ${modeClass}${entered && open ? " is-open" : ""}${className ? ` ${className}` : ""}`}
-      role="dialog"
-      aria-modal="true"
+      role={modeless ? "complementary" : "dialog"}
+      aria-modal={modeless ? undefined : "true"}
       aria-labelledby={titleId}
       aria-label={label}
       tabIndex={-1}

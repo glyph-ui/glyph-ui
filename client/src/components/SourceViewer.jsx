@@ -2,11 +2,16 @@
  * SourceViewer — zitierte Quelle im Seitenfenster (Vault-PDF/Notiz oder Web).
  *
  * PDF: nativer Viewer + Begriffsuche (Textlayer via pdfjs). Web: iframe,
- * Fuß Browser (+ Textansicht). Vault: Obsidian im Kopf. Chat bleibt, Esc/×.
+ * Fuß Browser (+ Textansicht). Vault: Fundort, Obsidian im Kopf. Chat bleibt, Esc/×.
+ *
+ * Breites Fenster: geteilte Ansicht — Chat links, Quelle rechts (Start 60 %),
+ * der Trenner lässt sich ziehen oder mit ←/→ verschieben. Schmal: Vollbild
+ * mit „Chat“ zurück. Mehrere Quellen einer Antwort: einklappbare Liste.
  *
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import "../sourcePane.css";
 import { SideDrawer } from "./SideDrawer.jsx";
 import { MarkdownBody } from "./MarkdownBody.jsx";
 import {
@@ -18,13 +23,17 @@ import {
   IconDocument,
   IconDownload,
   IconExpand,
+  IconFolder,
   IconGlobe,
 } from "./icons.jsx";
 import {
+  obsidianFolderSearchUrl,
   obsidianUrl,
   shortLinkLabel,
   sourceFileUrl,
+  sourceFolder,
   sourceKind,
+  sourceKindLabel,
   sourceTitle,
   sourceVault,
 } from "../utils/sourceLinks.js";
@@ -92,7 +101,39 @@ function SourceFindBar({ query, onQuery, hits, index, onIndex, disabled, emptyHi
   );
 }
 
-function SourceViewer({ file, open, onClose, side = "right", mode = "overlay" }) {
+/** Ab dieser Breite teilt sich das Fenster; darunter liegt die Quelle darüber. */
+const SPLIT_QUERY = "(min-width: 900px)";
+const PCT_MIN = 30;
+const PCT_MAX = 80;
+const PCT_START = 60;
+const clampPct = (n) => Math.round(Math.min(Math.max(n, PCT_MIN), PCT_MAX));
+
+function useSplitWidth() {
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && Boolean(window.matchMedia?.(SPLIT_QUERY).matches),
+  );
+  useEffect(() => {
+    const mq = window.matchMedia?.(SPLIT_QUERY);
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+const sourceKey = (f) => String(f?.url || f?.path || "");
+
+function SourceViewer({
+  file,
+  open,
+  onClose,
+  side = "right",
+  mode = "overlay",
+  list = [],
+  onPick,
+}) {
+  const split = useSplitWidth();
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [pdfPages, setPdfPages] = useState(null);
@@ -116,15 +157,13 @@ function SourceViewer({ file, open, onClose, side = "right", mode = "overlay" })
       return false;
     }
   });
-  const [drawerW, setDrawerW] = useState(() => {
+  // Anteil der Quelle an der Fensterbreite (Prozent), wie zuletzt gezogen.
+  const [pct, setPct] = useState(() => {
     try {
-      if (typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches) {
-        return null;
-      }
-      const n = Number(sessionStorage.getItem("glyph-source-w"));
-      return n >= 400 ? n : null;
+      const n = Number(sessionStorage.getItem("glyph-source-pct"));
+      return n >= PCT_MIN && n <= PCT_MAX ? n : PCT_START;
     } catch {
-      return null;
+      return PCT_START;
     }
   });
   const textRef = useRef(null);
@@ -250,6 +289,10 @@ function SourceViewer({ file, open, onClose, side = "right", mode = "overlay" })
 
   const vault = sourceVault(file);
   const ext = !isWeb ? obsidianUrl(file) : "";
+  const folder = !isWeb ? sourceFolder(file) : "";
+  const folderSearch = ext && folder ? obsidianFolderSearchUrl(vault, folder) : "";
+  const current = sourceKey(file);
+  const picks = Array.isArray(list) ? list.filter((f) => sourceKey(f)) : [];
   const title = sourceTitle(file) || shortLinkLabel(url) || "Quelle";
   const kicker = isWeb ? "Quelle · Web" : vault ? `Quelle · ${vault}` : "Quelle";
   const canFind = !isWeb;
@@ -286,33 +329,67 @@ function SourceViewer({ file, open, onClose, side = "right", mode = "overlay" })
     }
   }, [fileUrl, isPdf, path]);
 
-  const onResizePointerDown = useCallback((e) => {
-    if (e.button !== 0) return;
-    // Ziehen verlässt die volle Breite — Startpunkt ist die aktuelle Breite.
-    setMaxW(false);
-    const panel = e.currentTarget.parentElement;
-    if (!panel) return;
-    const startX = e.clientX;
-    const startW = panel.getBoundingClientRect().width;
-    const onMove = (ev) => {
-      const next = Math.round(
-        Math.min(Math.max(startW + (startX - ev.clientX), 400), window.innerWidth - 36),
-      );
-      setDrawerW(next);
-    };
-    const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      try {
-        const w = panel.getBoundingClientRect().width;
-        if (w >= 400) sessionStorage.setItem("glyph-source-w", String(Math.round(w)));
-      } catch {
-        /* private mode */
-      }
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+  const keepPct = useCallback((n) => {
+    try {
+      sessionStorage.setItem("glyph-source-pct", String(n));
+    } catch {
+      /* private mode */
+    }
   }, []);
+
+  const onResizePointerDown = useCallback(
+    (e) => {
+      if (e.button !== 0) return;
+      // Zeiger festhalten: sonst schluckt eine eingebettete Webseite (iframe)
+      // die Bewegung, sobald der Zeiger über sie gerät.
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ältere Browser */
+      }
+      let last = null;
+      const onMove = (ev) => {
+        // Erst echtes Ziehen verlässt die volle Breite (Doppelklick nicht).
+        setMaxW(false);
+        last = clampPct(((window.innerWidth - ev.clientX) / window.innerWidth) * 100);
+        setPct(last);
+      };
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        if (last != null) keepPct(last);
+      };
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    },
+    [keepPct],
+  );
+
+  // Tastatur am Trenner: ← Quelle breiter, → schmaler, Enter = volle Breite.
+  const onResizeKey = useCallback(
+    (e) => {
+      const step = e.shiftKey ? 10 : 5;
+      let next = null;
+      if (e.key === "ArrowLeft") next = pct + step;
+      else if (e.key === "ArrowRight") next = pct - step;
+      else if (e.key === "Home") next = PCT_MAX;
+      else if (e.key === "End") next = PCT_MIN;
+      else if (e.key === "Enter") {
+        e.preventDefault();
+        setMaxW((v) => !v);
+        return;
+      }
+      if (next == null) return;
+      e.preventDefault();
+      setMaxW(false);
+      const n = clampPct(next);
+      setPct(n);
+      keepPct(n);
+    },
+    [pct, keepPct],
+  );
 
   const mdSnippets = !isPdf && !isWeb && query.trim()
     ? mdHits.slice(0, 12).map((m, i) => ({
@@ -329,25 +406,27 @@ function SourceViewer({ file, open, onClose, side = "right", mode = "overlay" })
       kicker={kicker}
       side={side}
       mode={mode}
-      className={`source-viewer${maxW ? " source-viewer--wide" : ""}`}
+      className={`source-viewer source-viewer--sized${maxW ? " source-viewer--wide" : ""}${
+        split ? " is-split" : ""
+      }`}
       ariaLabel="Quelldatei"
       closeLabel=""
-      style={
-        maxW
-          ? undefined
-          : drawerW
-            ? { width: `${drawerW}px`, maxWidth: "calc(100% - 20px)" }
-            : undefined
-      }
+      modeless={split}
+      style={{ "--source-pct": `${pct}%` }}
       gutter={
         <div
           className="source-resize"
           role="separator"
+          tabIndex={0}
           aria-orientation="vertical"
-          aria-label="Fensterbreite — ziehen oder Doppelklick für volle Breite"
-          title="Ziehen ändert die Breite · Doppelklick = volle Breite"
+          aria-valuemin={PCT_MIN}
+          aria-valuemax={PCT_MAX}
+          aria-valuenow={maxW ? PCT_MAX : pct}
+          aria-label="Trenner — ziehen oder mit Pfeiltasten verschieben, Doppelklick für volle Breite"
+          title="Ziehen oder ←/→ ändert die Breite · Doppelklick = volle Breite"
           onPointerDown={onResizePointerDown}
-          onDoubleClick={() => setMaxW(true)}
+          onKeyDown={onResizeKey}
+          onDoubleClick={() => setMaxW((v) => !v)}
         />
       }
       headExtra={
@@ -390,14 +469,62 @@ function SourceViewer({ file, open, onClose, side = "right", mode = "overlay" })
             type="button"
             className="source-icon-btn source-icon-btn--close"
             onClick={onClose}
-            aria-label="Fenster schließen"
-            title="Fenster schließen (Esc)"
+            aria-label={split ? "Quelle schließen" : "Fenster schließen"}
+            title={split ? "Quelle schließen (Esc) — Chat wieder volle Breite" : "Fenster schließen (Esc)"}
           >
             <IconClose size={17} />
+          </button>
+          <button type="button" className="source-back" onClick={onClose}>
+            <IconChevronLeft size={16} />
+            <span>Chat</span>
           </button>
         </div>
       }
     >
+      {picks.length > 1 ? (
+        <details className="source-list">
+          <summary>
+            Quellen dieser Antwort <span className="source-list-n">{picks.length}</span>
+          </summary>
+          <ul>
+            {picks.map((f) => {
+              const k = sourceKind(f);
+              const on = sourceKey(f) === current;
+              return (
+                <li key={sourceKey(f)}>
+                  <button
+                    type="button"
+                    className={on ? "is-on" : ""}
+                    aria-current={on ? "true" : undefined}
+                    onClick={() => onPick?.(f)}
+                    title={sourceKey(f)}
+                  >
+                    <span className={`source-chip-kind source-chip-kind--${k}`} aria-hidden="true">
+                      {sourceKindLabel(k)}
+                    </span>
+                    <span className="source-list-title">{sourceTitle(f) || sourceKey(f)}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ) : null}
+
+      {!isWeb && (vault || folder) ? (
+        <div className="source-where">
+          <IconFolder size={15} />
+          <span className="source-where-path" title={[vault, folder].filter(Boolean).join("/")}>
+            {[vault, ...folder.split("/")].filter(Boolean).join(" / ")}
+          </span>
+          {folderSearch ? (
+            <a className="source-where-link" href={folderSearch} title="In Obsidian in diesem Ordner weitersuchen">
+              Ordner in Obsidian
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+
       {canFind ? (
         <SourceFindBar
           query={query}

@@ -1,0 +1,219 @@
+/*
+ * Quellen-Fenster als geteilte Ansicht (Ansatz aus dem Figma-Entwurf).
+ * Breit: Chat links, Quelle rechts als Spalte neben dem Chat — kein Fenster
+ * über dem Chat. Schmal: Vollbild mit „Chat“ zurück.
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ */
+
+/* Breite aus dem Trenner (Anteil der Quelle). */
+.app-drawer.source-viewer.source-viewer--sized {
+  width: var(--source-pct, 60%);
+}
+
+/* ── Geteilt: Spalte im Fluss von .app (Rail | Chat | Quelle) ── */
+@media (min-width: 900px) {
+  .app-drawer.source-viewer.is-split,
+  .app-drawer.source-viewer.is-split.app-drawer--side-right {
+    position: relative;
+    inset: auto;
+    flex: 0 1 var(--source-pct, 60%);
+    min-width: 0;
+    width: auto !important;
+    max-width: none;
+    height: auto;
+    margin: 10px 10px 10px 0;
+    padding-left: 18px;
+    transform: none;
+    box-shadow: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    z-index: 1;
+  }
+
+  /* Der Chat bleibt immer benutzbar: Mindestbreite, Eingabe in einer Zeile. */
+  .app:has(> .source-viewer.is-split) > .app-main {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 340px;
+  }
+  .app:has(> .source-viewer.is-split) .composer-mode-hint {
+    display: none;
+  }
+
+  /* Volle Breite: die Quelle nimmt die Spalte des Chats mit. */
+  .app-drawer.source-viewer.is-split.source-viewer--wide {
+    flex: 1 1 0;
+    left: auto;
+  }
+  .app:has(> .source-viewer.is-split.source-viewer--wide) > .app-main {
+    display: none;
+  }
+
+  /* Trenner sitzt auf der linken Kante der Spalte — sichtbarer Griff. */
+  .source-viewer.is-split .source-resize {
+    width: 12px;
+    left: 0;
+    border-radius: 12px 0 0 12px;
+  }
+  .source-viewer.is-split .source-resize::after {
+    top: 50%;
+    bottom: auto;
+    left: 5px;
+    height: 36px;
+    transform: translateY(-50%);
+    background: color-mix(in srgb, var(--text) 28%, transparent);
+  }
+}
+
+.source-resize {
+  user-select: none;
+}
+
+.source-resize:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+/* ── „Chat“ zurück: nur auf dem Telefon, dort statt × ── */
+.source-back {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .app-drawer.source-viewer.source-viewer--sized.app-drawer--side-right {
+    top: var(--overlay-inset-top, 0px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border-radius: 0;
+    border: 0;
+  }
+  .source-viewer .source-icon-btn--close,
+  .source-viewer .source-max-btn {
+    display: none;
+  }
+  .source-back {
+    order: -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 12px 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+}
+
+/* ── Quellen dieser Antwort (einklappbar) ── */
+.source-list {
+  flex: 0 0 auto;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+
+.source-list > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  color: var(--muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.source-list > summary::-webkit-details-marker {
+  display: none;
+}
+
+.source-list > summary::after {
+  content: "⌄";
+  margin-left: auto;
+  transition: transform 0.15s ease;
+}
+
+.source-list[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.source-list-n {
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.source-list ul {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 32vh;
+  overflow: auto;
+  border-top: 1px solid var(--border);
+}
+
+.source-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.source-list button:hover {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.source-list button.is-on {
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
+}
+
+.source-list-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Fundort im Vault ── */
+.source-where {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.source-where-path {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-where-link {
+  flex: 0 0 auto;
+  color: var(--link, var(--gold-ink));
+  text-decoration: none;
+}
+
+.source-where-link:hover {
+  text-decoration: underline;
+}

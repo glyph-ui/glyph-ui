@@ -232,6 +232,21 @@ export function obsidianUrl(file) {
   return `obsidian://open?vault=${encodeURIComponent(vault)}&file=${encodeURIComponent(rel)}`;
 }
 
+/** Ordner der Datei im Vault (ohne Vault und Dateiname), "" im Wurzelordner. */
+export function sourceFolder(file) {
+  const rel = sourceRelPath(file);
+  const i = rel.lastIndexOf("/");
+  return i > 0 ? rel.slice(0, i) : "";
+}
+
+/** Obsidian-Suche, auf einen Ordner beschränkt — „im Ordner weitersuchen“. */
+export function obsidianFolderSearchUrl(vault, folder) {
+  const v = String(vault || "").trim();
+  const f = String(folder || "").trim();
+  if (!v || !f) return "";
+  return `obsidian://search?vault=${encodeURIComponent(v)}&query=${encodeURIComponent(`path:"${f}"`)}`;
+}
+
 /** Präfix für Links, die MarkdownBody als öffnenden Button rendert. */
 export const VAULT_OPEN_SCHEME = "vaultopen:";
 

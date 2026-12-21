@@ -380,7 +380,8 @@ export function classifyLink(href, origin = "") {
 
   // Kein Schema: Vault-Datei mit Leerzeichen im Pfad, sonst intern.
   if (!/^[a-z][a-z0-9+.-]*:/i.test(h)) {
-    if (looksLikeVaultFile(h)) return { kind: "vault", path: h };
+    // Linkziele kommen kodiert an („%20“); sonst würde der Pfad doppelt kodiert.
+    if (looksLikeVaultFile(h)) return { kind: "vault", path: _decodePath(h) };
     if (h.startsWith("/api/vault/file")) {
       try {
         const u = new URL(h, "http://glyph.local");
@@ -645,6 +646,18 @@ function _linkifyVault(part) {
 }
 
 /**
+ * Wendet `fn` nur neben fertigen Markdown-Links an. Eine Domain im Linktext
+ * („[Nachweis bei dejure.org](…)“) wurde sonst selbst zum Link, und die
+ * äußeren Klammern blieben als Text stehen.
+ */
+function _outsideLinks(part, fn) {
+  return part
+    .split(/(\[[^[\]\n]*\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*\))/)
+    .map((s, i) => (i % 2 === 1 ? s : fn(s)))
+    .join("");
+}
+
+/**
  * Macht Quellen im Antworttext klickbar: URLs in Backticks, nackte Domains und
  * Vault-Pfade. Code-Blöcke (```) bleiben unangetastet.
  */
@@ -655,10 +668,12 @@ export function linkifyAnswer(text) {
   return parts
     .map((part, i) => {
       if (i % 2 === 1) return part; // Fenced-Codeblock
-      let p = _linkifyInlineCode(part);
+      // „[`a.de`](URL)“: Backticks im Linktext ergäben einen Link im Link.
+      let p = part.replace(/\[`([^`\]\n]+)`\]\(/g, "[$1](");
+      p = _linkifyInlineCode(p);
       p = _tidyCitations(p);
-      p = _autolinkWeb(p);
-      p = _linkifyVault(p);
+      p = _outsideLinks(p, _autolinkWeb);
+      p = _outsideLinks(p, _linkifyVault);
       return p;
     })
     .join("");

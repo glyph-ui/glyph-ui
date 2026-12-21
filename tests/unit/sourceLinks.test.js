@@ -597,3 +597,33 @@ describe("sourcesForFile — Liste auch für Links im Antworttext", () => {
     assert.equal(sourceKey({ path: "/Arbeit/BA%20Stapler.pdf" }), sourceKey({ path: "Arbeit/BA Stapler.pdf" }));
   });
 });
+
+describe("linkifyAnswer — kein Link im Link", () => {
+  it("lässt Domains im Linktext in Ruhe", () => {
+    const md = "den [Nachweis bei example.org](https://example.org/a/3.html).";
+    assert.equal(linkifyAnswer(md), md);
+    const klammer = "[Seite example.org](https://example.org/a_(b)) und Text";
+    assert.equal(linkifyAnswer(klammer), klammer);
+  });
+
+  it("verlinkt daneben weiter", () => {
+    assert.equal(
+      linkifyAnswer("[A](https://example.org/a) und example.org"),
+      "[A](https://example.org/a) und [example.org](https://example.org)",
+    );
+  });
+
+  it("Backticks im Linktext", () => {
+    assert.equal(linkifyAnswer("[`example.org`](https://example.org/a)"), "[example.org](https://example.org/a)");
+  });
+});
+
+describe("classifyLink — kodierter Vault-Pfad aus der Antwort", () => {
+  it("dekodiert %20 im Linkziel", () => {
+    assert.deepEqual(classifyLink("/Arbeit,%20A/BA%20Stapler.pdf", "http://glyph.local"), {
+      kind: "vault",
+      path: "/Arbeit, A/BA Stapler.pdf",
+    });
+    assert.equal(classifyLink("/Arbeit/100%.pdf", "http://glyph.local").path, "/Arbeit/100%.pdf");
+  });
+});

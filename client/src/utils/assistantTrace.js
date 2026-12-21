@@ -341,6 +341,11 @@ export function buildCompact(trace) {
     if (trace.direct || trace.searched === false) return "ohne Suche beantwortet";
     return activity ? `${activity} · ${status}` : status;
   }
+  // Write & Co. suchen nicht — „keine Quellen gefunden“ klang nach Fehlschlag.
+  if (trace.searched === false && status === "keine Quellen gefunden") {
+    status = "ohne Suche";
+    if (activity === "Vault-Recall") activity = "";
+  }
   let line = activity
     ? `${activity} · ${provider} / ${model} · ${status}`
     : `${provider} / ${model}`;

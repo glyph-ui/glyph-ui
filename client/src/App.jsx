@@ -5,6 +5,8 @@
  */
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
+import { UpdateNotice } from "./components/UpdateNotice.jsx";
+import { clearChat, loadChat, saveChat } from "./utils/chatKeep.js";
 
 import { AssistantText } from "./components/AssistantText.jsx";
 import { AssistantMeta } from "./components/AssistantMeta.jsx";
@@ -176,19 +178,24 @@ import {
   glyphBuildLabel,
 } from "./version.js";
 
-const GraphModal = lazy(() =>
+const GraphModal = lazyPart(() =>
   import("./components/ConnectionMap.jsx").then((m) => ({ default: m.GraphModal })),
 );
-const CommandLegend = lazy(() =>
+const CommandLegend = lazyPart(() =>
   import("./components/CommandLegend.jsx").then((m) => ({
     default: m.CommandLegend,
   })),
 );
-const ActivityCalendar = lazy(() =>
+const ActivityCalendar = lazyPart(() =>
   import("./components/ActivityCalendar.jsx").then((m) => ({
     default: m.ActivityCalendar,
   })),
 );
+
+/** Fehlt ein Teil nach einem Update: Hinweis statt Absturz, der Chat bleibt. */
+function lazyPart(load) {
+  return lazy(() => load().catch(() => ({ default: UpdateNotice })));
+}
 
 /** Busy + no thought/answer/tool for this long → snack “overate” (X_X). */
 const SNACK_STALE_MS = 120_000;
@@ -607,6 +614,32 @@ function AppInner() {
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  // Neuladen (Update, Fehler, „UI neu laden“): Chat der laufenden Sitzung
+  // zurückholen. Nur Admin-Fläche — das Web bekommt keinen Schlüssel.
+  const [chatKey, setChatKey] = useState("");
+  const chatKeptRef = useRef(false);
+  useEffect(() => {
+    if (!chatKey || messagesRef.current.length) return;
+    const kept = loadChat(chatKey);
+    if (kept.length) setMessages(kept);
+  }, [chatKey]);
+  useEffect(() => {
+    if (!chatKey) return undefined;
+    if (!messages.length) {
+      if (chatKeptRef.current) clearChat();
+      chatKeptRef.current = false;
+      return undefined;
+    }
+    chatKeptRef.current = true;
+    const save = () => saveChat(chatKey, messages);
+    const timer = window.setTimeout(save, 400);
+    window.addEventListener("pagehide", save);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", save);
+    };
+  }, [chatKey, messages]);
   /** Zuletzt offene Quelle — das Kopf-Symbol blendet sie wieder ein. */
   const [lastSource, setLastSource] = useState(null);
   const [chatFile, setChatFile] = useState(null);
@@ -1781,6 +1814,7 @@ function AppInner() {
           }
           setReconnecting(Boolean(msg.reconnecting));
           setSessionId(msg.sessionId || null);
+          if (typeof msg.chatKey === "string") setChatKey(msg.chatKey);
           if (msg.seat === "desk" || msg.seat === "phone" || msg.seat === "web") {
             setSeat(msg.seat);
           }
@@ -4709,7 +4743,13 @@ function AppInner() {
                     ) : (
                       <>
                         Screenshot <strong>einfügen</strong> · Datei hierher{" "}
-                        <strong>ziehen</strong> · Sessions: <strong>Lupe</strong>
+                        <strong>ziehen</strong>
+                        {canBrowseSessions ? (
+                          <>
+                            {" "}
+                            · Sessions: <strong>Lupe</strong>
+                          </>
+                        ) : null}
                       </>
                     )}
                   </span>

@@ -494,6 +494,10 @@ describe("buildCompact auf der Web-Fläche", () => {
   it("keine Suche gelaufen (Skill) zeigt „ohne Suche beantwortet“", () => {
     const base = { sources: { vault: { count: 0, status: "empty" } }, surface: "web" };
     assert.equal(buildCompact({ ...base, searched: false }), "ohne Suche beantwortet");
+    // Desktop, z. B. Write: keine Suche ist kein Fehlschlag.
+    const desk = { ...base, surface: "", provider: "direct", model: "m", steps: [{ step: "answer" }] };
+    assert.match(buildCompact({ ...desk, searched: false }), /^answer · direct \/ .+ · ohne Suche$/);
+    assert.match(buildCompact({ ...desk, searched: true }), /keine Quellen gefunden$/);
     // Suche lief, nichts gefunden: ehrlich so anzeigen.
     assert.equal(buildCompact({ ...base, searched: true }), "Vault-Recall · keine Quellen gefunden");
   });

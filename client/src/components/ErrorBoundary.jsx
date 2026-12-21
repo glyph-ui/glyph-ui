@@ -1,4 +1,5 @@
 import { Component } from "react";
+import { hasKeptChat } from "../utils/chatKeep.js";
 
 /**
  * Fehlergrenze fuer den App-Baum.
@@ -35,8 +36,10 @@ export class ErrorBoundary extends Component {
         <h2 className="fatal-error-title">Glyph konnte nicht weiterlaufen</h2>
         <p className="fatal-error-text">
           Ein Fehler beim Zeichnen der Oberfläche hat die Sitzung angehalten.
-          Meist hilft ein Neuladen — deine Nachrichten und der Vault-Stand
-          bleiben erhalten.
+          Meist hilft ein Neuladen.{" "}
+          {hasKeptChat()
+            ? "Dein Chat bleibt dabei erhalten."
+            : "Der angezeigte Chat geht dabei verloren, gespeicherte Dateien nicht."}
         </p>
         <pre className="fatal-error-detail">
           {String(error?.message || error).slice(0, 400)}

@@ -10,8 +10,11 @@ import {
   decodeEntities,
   extractReadable,
   isEmbeddable,
+  isPdfResponse,
   isPrivateHost,
+  looksLikePdf,
   parsePageUrl,
+  readCapped,
 } from "../../server/webExtract.mjs";
 
 describe("webExtract: isEmbeddable", () => {
@@ -108,5 +111,28 @@ describe("webExtract: parsePageUrl / isPrivateHost", () => {
     assert.equal(isPrivateHost("fd00::1"), true);
     assert.equal(isPrivateHost("fe80::1"), true);
     assert.equal(isPrivateHost("8.8.8.8"), false);
+  });
+});
+
+describe("webExtract: PDF aus dem Web", () => {
+  it("erkennt PDFs am Typ, bei octet-stream am Namen", () => {
+    assert.equal(isPdfResponse("application/pdf", "https://a.de/screen"), true);
+    assert.equal(isPdfResponse("application/octet-stream", "https://a.de/x.pdf?d=1"), true);
+    assert.equal(isPdfResponse("application/octet-stream", "https://a.de/x.zip"), false);
+    assert.equal(isPdfResponse("text/html", "https://a.de/x.pdf"), false);
+  });
+
+  it("prüft den Dateianfang", () => {
+    assert.equal(looksLikePdf(Buffer.from("%PDF-1.7 …")), true);
+    assert.equal(looksLikePdf(Buffer.from("<html>")), false);
+  });
+
+  it("bricht beim Größenlimit ab, auch ohne Content-Length", async () => {
+    assert.equal((await readCapped(new Response("12345"), 5)).toString(), "12345");
+    await assert.rejects(readCapped(new Response("123456"), 5), /zu groß/);
+    await assert.rejects(
+      readCapped(new Response("1", { headers: { "content-length": "99" } }), 5),
+      /zu groß/,
+    );
   });
 });

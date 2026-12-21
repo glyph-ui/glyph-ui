@@ -26,6 +26,40 @@ const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
 export const TEXT_CAP_DEFAULT = 60000;
 export const HTML_CAP = 1500000;
+export const PDF_CAP = 40 * 1024 * 1024;
+
+/** PDF am Inhaltstyp; „octet-stream“ zählt nur mit .pdf im Pfad. */
+export function isPdfResponse(type, url) {
+  const t = String(type || "").toLowerCase();
+  if (/application\/(?:x-)?pdf/.test(t)) return true;
+  if (t && !/octet-stream|binary/.test(t)) return false;
+  try {
+    return /\.pdf$/i.test(new URL(String(url)).pathname);
+  } catch {
+    return false;
+  }
+}
+
+/** Die Kennung steht laut Norm am Anfang, in der Praxis im ersten Kilobyte. */
+export function looksLikePdf(buf) {
+  return Buffer.from(buf || []).subarray(0, 1024).includes("%PDF-");
+}
+
+/** Antwort lesen und beim Limit abbrechen — Content-Length ist nur ein Hinweis. */
+export async function readCapped(res, cap = PDF_CAP) {
+  if (Number(res.headers.get("content-length")) > cap) {
+    await res.body?.cancel().catch(() => {});
+    throw new Error("Datei zu groß");
+  }
+  const parts = [];
+  let size = 0;
+  for await (const chunk of res.body || []) {
+    size += chunk.length;
+    if (size > cap) throw new Error("Datei zu groß");
+    parts.push(chunk);
+  }
+  return Buffer.concat(parts);
+}
 
 /** HTML-Entities (häufige + numerische) zurück in Zeichen. */
 export function decodeEntities(s) {

@@ -39,6 +39,31 @@ function safeDestroyDoc(entry) {
   }
 }
 
+/**
+ * Seitentext eines Web-PDFs für die Suche. Vault-PDFs liest der Server
+ * (utils/pdfText.js); fremde Dateien bleiben im Browser.
+ * @returns {Promise<Array<{ page: number, text: string }>>}
+ */
+export async function readPdfPages(url) {
+  const task = getDocument({ url });
+  try {
+    const doc = await task.promise;
+    const pages = [];
+    for (let n = 1; n <= doc.numPages; n += 1) {
+      const page = await doc.getPage(n);
+      const { items } = await page.getTextContent();
+      const text = items
+        .map((it) => `${it.str || ""}${it.hasEOL ? "\n" : ""}`)
+        .join("")
+        .trim();
+      pages.push({ page: n, text });
+    }
+    return pages;
+  } finally {
+    safeDestroyDoc({ task });
+  }
+}
+
 function PdfSheet({ url, zoom, focusPage }) {
   const scrollRef = useRef(null);
   const pagesRef = useRef(null);

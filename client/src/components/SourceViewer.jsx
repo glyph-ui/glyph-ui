@@ -43,7 +43,7 @@ import {
 import { findInPages, findMatchOffsets, snippetAround } from "../utils/sourceFind.js";
 import { extractPdfPages } from "../utils/pdfText.js";
 import { openWebUrl } from "../utils/sourceOpen.js";
-import { PdfSheet } from "./PdfSheet.jsx";
+import { PdfSheet, readPdfPages } from "./PdfSheet.jsx";
 
 function SourceFindBar({ query, onQuery, hits, index, onIndex, disabled, emptyHint }) {
   const n = hits.length;
@@ -259,12 +259,17 @@ function SourceViewer({
 
   const kind = sourceKind(file);
   const isWeb = kind === "web";
-  const isPdf = kind === "pdf";
   // Office-/Textdateien: der Agent extrahiert den Text (docx/xlsx/pptx/txt).
   const isDoc = kind === "docx" || kind === "xlsx" || kind === "pptx" || kind === "text";
   const path = String(file?.path || "");
   const url = String(file?.url || (isWeb ? path : ""));
   const fileUrl = path && !isWeb ? sourceFileUrl(path) : "";
+  // Web-PDF: im <iframe> bliebe es weiß, deshalb wie ein Vault-PDF zeigen.
+  const isWebPdf = isWeb && Boolean(webPage?.pdf);
+  const isPdf = kind === "pdf" || isWebPdf;
+  const pdfUrl = isWebPdf ? `/api/web/pdf?url=${encodeURIComponent(url)}` : isPdf ? fileUrl : "";
+  /** Adresse endet auf .pdf: nicht erst ein leeres <iframe> zeigen. */
+  const pdfByName = isWeb && /\.pdf(?:[?#]|$)/i.test(url);
 
   useEffect(() => {
     setText("");
@@ -306,7 +311,7 @@ function SourceViewer({
   }, [open, isWeb, url, webReload]);
 
   const webBlocked = Boolean(webPage && webPage.embeddable === false);
-  const showText = webBlocked || textAnsicht;
+  const showText = !isWebPdf && (webBlocked || textAnsicht || pdfByName);
 
   useEffect(() => {
     if (!open || !path || isPdf || isWeb) return undefined;
@@ -335,9 +340,9 @@ function SourceViewer({
   }, [open, path, isPdf, isWeb, isDoc, fileUrl]);
 
   useEffect(() => {
-    if (!open || !isPdf || !fileUrl) return undefined;
+    if (!open || !isPdf || !pdfUrl) return undefined;
     let alive = true;
-    extractPdfPages(fileUrl)
+    (isWebPdf ? readPdfPages(pdfUrl) : extractPdfPages(pdfUrl))
       .then((pages) => {
         if (alive) setPdfPages(pages);
       })
@@ -347,7 +352,7 @@ function SourceViewer({
     return () => {
       alive = false;
     };
-  }, [open, isPdf, fileUrl]);
+  }, [open, isPdf, isWebPdf, pdfUrl]);
 
   const pdfHits = useMemo(
     () => (isPdf && pdfPages ? findInPages(pdfPages, query) : []),
@@ -386,24 +391,26 @@ function SourceViewer({
   const showList = hasList && (listOpen ?? roomy);
   const pages = isPdf && Array.isArray(pdfPages) ? pdfPages.length : 0;
   const chip = [
-    KIND_NAME[kind] || sourceKindLabel(kind),
-    isWeb ? (showText ? "Textansicht" : "") : pages ? `${pages} ${pages === 1 ? "Seite" : "Seiten"}` : "",
+    isWebPdf ? "PDF" : KIND_NAME[kind] || sourceKindLabel(kind),
+    isWeb && !isWebPdf ? (showText ? "Textansicht" : "") : pages ? `${pages} ${pages === 1 ? "Seite" : "Seiten"}` : "",
   ]
     .filter(Boolean)
     .join(" · ");
   // Eingebettete Webseiten lassen sich von außen nicht vergrößern.
-  const canZoom = !isWeb || showText;
+  const canZoom = !isWeb || isWebPdf || showText;
   const [zoomMin, zoomMax] = isPdf ? [50, 250] : [75, 200];
   const paperStyle = { fontSize: `${zoom / 100}em` };
-  const footNote = isWeb
-    ? webBlocked
-      ? "Die Seite erlaubt keine Einbettung — hier als Text."
-      : showText
-        ? "Nur Text. Die ganze Seite zeigt „Website öffnen“."
-        : webErr
-          ? "Seite nicht prüfbar. Bleibt sie leer: „Textansicht“."
-          : "Bleibt die Seite leer: „Textansicht“."
-    : path.split("/").pop() || "";
+  const footNote = isWebPdf
+    ? sourceOrigin(file)
+    : isWeb
+      ? webBlocked
+        ? "Die Seite erlaubt keine Einbettung — hier als Text."
+        : showText
+          ? "Nur Text. Die ganze Seite zeigt „Website öffnen“."
+          : webErr
+            ? "Seite nicht prüfbar. Bleibt sie leer: „Textansicht“."
+            : "Bleibt die Seite leer: „Textansicht“."
+      : path.split("/").pop() || "";
 
   const pick = (f) => {
     onPick?.(f);
@@ -415,7 +422,8 @@ function SourceViewer({
     onSearchFolder?.(`/${[vault, folder].filter(Boolean).join("/")}`);
   };
   const title = sourceTitle(file) || shortLinkLabel(url) || "Quelle";
-  const canFind = !isWeb;
+  const canFind = !isWeb || isWebPdf;
+  const saveUrl = isWebPdf ? pdfUrl : fileUrl;
   const pdfLoading = isPdf && pdfPages === null && !pdfErr;
   const findDisabled = isPdf && (pdfNoText || pdfErr || pdfLoading);
 
@@ -423,14 +431,15 @@ function SourceViewer({
   // Blob-Download (application/pdf), Notiz als Textdatei. `a.download` regelt
   // den Dateinamen; der Browser legt die Datei in den Downloads-Ordner.
   const saveSource = useCallback(async () => {
-    if (!fileUrl) return;
+    if (!saveUrl) return;
     setSaveErr("");
     setSaved(false);
     try {
-      const r = await fetch(fileUrl);
+      const r = await fetch(saveUrl);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const blob = await r.blob();
-      let name = path.split(/[/\\]/).pop() || "dokument";
+      const file = isWebPdf ? path.split(/[?#]/)[0] : path;
+      let name = file.split(/[/\\]/).pop() || "dokument";
       const lower = name.toLowerCase();
       if (isPdf && !lower.endsWith(".pdf")) name = `${name}.pdf`;
       if (!isPdf && !lower.endsWith(".md")) name = `${name}.md`;
@@ -447,7 +456,7 @@ function SourceViewer({
     } catch {
       setSaveErr("Herunterladen fehlgeschlagen");
     }
-  }, [fileUrl, isPdf, path]);
+  }, [saveUrl, isPdf, isWebPdf, path]);
 
   const keepPct = useCallback((n) => {
     try {
@@ -602,7 +611,7 @@ function SourceViewer({
                 {chip}
               </span>
               <div className="source-bar-actions">
-                {isWeb && !webBlocked ? (
+                {isWeb && !webBlocked && !isWebPdf && !pdfByName ? (
                   <button
                     type="button"
                     className="source-btn"
@@ -617,7 +626,11 @@ function SourceViewer({
                   </button>
                 ) : null}
                 {isWeb && url ? (
-                  <button type="button" className="source-btn is-main" onClick={() => openWebUrl(url)}>
+                  <button
+                    type="button"
+                    className={`source-btn${isWebPdf ? "" : " is-main"}`}
+                    onClick={() => openWebUrl(url)}
+                  >
                     <IconGlobe size={15} />
                     <span>Website öffnen</span>
                   </button>
@@ -627,7 +640,7 @@ function SourceViewer({
                     <span>Obsidian</span>
                   </a>
                 ) : null}
-                {!isWeb ? (
+                {!isWeb || isWebPdf ? (
                   <button
                     type="button"
                     className="source-btn is-main"
@@ -681,7 +694,7 @@ function SourceViewer({
           ) : null}
 
           {isPdf ? (
-            <PdfSheet url={fileUrl} zoom={zoom} focusPage={pdfFocus} />
+            <PdfSheet url={pdfUrl} zoom={zoom} focusPage={pdfFocus} />
           ) : isWeb && !showText ? (
             <iframe
               className="source-frame"

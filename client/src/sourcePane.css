@@ -232,6 +232,7 @@
 
 .source-cards {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin: 0;
   padding: 0;

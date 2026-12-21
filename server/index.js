@@ -103,8 +103,11 @@ import {
   capText,
   extractReadable,
   isEmbeddable,
+  isPdfResponse,
   isPrivateHost,
+  looksLikePdf,
   parsePageUrl,
+  readCapped,
 } from "./webExtract.mjs";
 import {
   HSEQ_BUTTON_DEFAULT_JOB,
@@ -2213,7 +2216,7 @@ async function fetchWebPage(startUrl) {
       redirect: "manual",
       signal: AbortSignal.timeout(12000),
       headers: {
-        accept: "text/html,application/xhtml+xml",
+        accept: "text/html,application/xhtml+xml,application/pdf",
         "user-agent": "Mozilla/5.0 (Macintosh; Glyph-Quellenfenster)",
       },
     });
@@ -2246,6 +2249,11 @@ app.get("/api/web/page", async (req, res) => {
       return;
     }
     const type = String(r.headers.get("content-type") || "");
+    if (isPdfResponse(type, r.url || parsed.url)) {
+      await r.body?.cancel().catch(() => {});
+      res.json({ ok: true, url: r.url || parsed.url, pdf: true });
+      return;
+    }
     if (type && !/text\/html|application\/xhtml/i.test(type)) {
       res
         .status(415)
@@ -2268,6 +2276,42 @@ app.get("/api/web/page", async (req, res) => {
     res.json(payload);
   } catch (err) {
     res.status(502).json({ ok: false, error: `Seite nicht ladbar: ${err?.message || err}` });
+  }
+});
+
+/**
+ * PDF aus dem Web: GET /api/web/pdf?url=…
+ * Der Browser zeigt PDFs im abgeschotteten <iframe> nicht an (weiße Fläche).
+ * Glyph holt sie deshalb selbst — gleiche Adress-Sperre wie /api/web/page,
+ * nur echte PDFs, mit Größenlimit.
+ */
+app.get("/api/web/pdf", async (req, res) => {
+  const parsed = parsePageUrl(String(req.query?.url || ""));
+  if (!parsed.ok) {
+    res.status(400).json({ ok: false, error: parsed.error });
+    return;
+  }
+  try {
+    const r = await fetchWebPage(parsed.url);
+    if (!r.ok || !isPdfResponse(r.headers.get("content-type"), r.url || parsed.url)) {
+      await r.body?.cancel().catch(() => {});
+      res
+        .status(r.ok ? 415 : 502)
+        .json({ ok: false, error: r.ok ? "kein PDF" : `PDF nicht ladbar (HTTP ${r.status})` });
+      return;
+    }
+    const buf = await readCapped(r);
+    if (!looksLikePdf(buf)) {
+      res.status(415).json({ ok: false, error: "kein PDF" });
+      return;
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "sandbox");
+    res.setHeader("Cache-Control", "private, max-age=300");
+    res.end(buf);
+  } catch (err) {
+    res.status(502).json({ ok: false, error: `PDF nicht ladbar: ${err?.message || err}` });
   }
 });
 
@@ -3189,12 +3233,24 @@ class GrokBridge {
     return true;
   }
 
+  /**
+   * Kennung des laufenden Gesprächs: Die Oberfläche stellt den Chat nach dem
+   * Neuladen nur wieder her, wenn der Agent den Verlauf noch kennt. Die
+   * Session-Nummer allein beginnt nach jedem Agent-Start von vorn. Nicht für
+   * die Web-Fläche — dort wird kein Chat im Browser abgelegt.
+   */
+  chatKey() {
+    if (!this.sessionId || isWebSeatKey(this.seat)) return "";
+    return `${this.sessionId}:${this.chatRun || ""}`;
+  }
+
   statusPayload(extra = {}) {
     return {
       type: "status",
       connected: this.connected,
       sessionId: this.sessionId,
       seat: this.seat,
+      chatKey: this.chatKey(),
       busy: this.busy || this.starting,
       cancelling: this.cancelling,
       reconnecting: this.starting,
@@ -3576,6 +3632,7 @@ class GrokBridge {
       },
     );
     this.sessionId = result.sessionId;
+    this.chatRun = crypto.randomUUID();
     // New ACP session → drop prior plan (not part of the new turn)
     this.clearPlan({ broadcast: true });
     return result;
@@ -4309,6 +4366,7 @@ class GrokBridge {
       type: "status",
       connected: true,
       sessionId: this.sessionId,
+      chatKey: this.chatKey(),
       busy: false,
       cwd: WORK_CWD,
       reset: true,
@@ -4541,6 +4599,8 @@ app.use("/docs", express.static(path.join(ROOT, "docs"), { index: false }));
 app.get(/.*/, (req, res, next) => {
   const p = normalizeRequestPath(req.path);
   if (p.startsWith("/api") || p.startsWith("/ws")) return next();
+  // Fehlende Teile eines alten Builds: ehrliches 404 statt der Startseite.
+  if (p.startsWith("/assets/")) return next();
   sendIndexHtml(req, res).catch((err) => next(err));
 });
 

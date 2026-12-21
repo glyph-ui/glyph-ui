@@ -163,6 +163,7 @@ describe("gate helpers", () => {
     assert.equal(isWebAdminApi("/api/sessions/abc/open"), true);
     assert.equal(isWebAdminApi("/api/scout"), true);
     assert.equal(isWebAdminApi("/api/scout/refresh"), true);
+    assert.equal(isWebAdminApi("/api/scout/factors"), true);
     assert.equal(isWebAdminApi("/api/sessions/abc/history"), false);
     assert.equal(isWebAdminApi("/api/health"), false);
     assert.equal(isWebAdminApi("/api/vault/find"), false);

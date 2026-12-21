@@ -805,6 +805,15 @@
   color: var(--lage-mute);
 }
 
+.cmap-hint strong {
+  font-weight: 600;
+  color: var(--lage-fg);
+}
+
+.cmap-hint-rest {
+  display: block;
+}
+
 .cmap-form .cmap-note {
   margin: 0;
   font-size: 0.74rem;

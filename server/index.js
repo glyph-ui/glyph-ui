@@ -1794,6 +1794,7 @@ async function forwardScout(req, res, relPath, method, timeoutMs) {
 app.get("/api/scout", (req, res) => forwardScout(req, res, "/scout", "GET", 15000));
 app.patch("/api/scout", (req, res) => forwardScout(req, res, "/scout", "PATCH", 60000));
 app.post("/api/scout/refresh", (req, res) => forwardScout(req, res, "/scout/refresh", "POST", 60000));
+app.post("/api/scout/factors", (req, res) => forwardScout(req, res, "/scout/factors", "POST", 15000));
 
 /**
  * Manuelle Ordner-Suche (°_Agent): POST /api/vault/find → glyph-agent /vault/find

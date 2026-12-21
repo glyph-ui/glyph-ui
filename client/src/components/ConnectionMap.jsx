@@ -216,6 +216,62 @@ function RemoveButton({ busy, onClick, label = "Löschen" }) {
 const INSTRUCTION_HINT = "z. B. Antworte knapp, immer mit Fundstelle und Stand.";
 
 /**
+ * Aufgabe eines Workflows. Darunter steht, was Glyph daraus für die Modellwahl
+ * liest (`read`: nur wenn es selbst wählt) — der Sinn zählt, keine Schlüsselwörter.
+ */
+function TaskField({ value, onChange, read }) {
+  const [rows, setRows] = useState(null); // null = noch nichts, [] = nicht lesbar
+  const task = value.trim();
+  useEffect(() => {
+    if (!read || !task) {
+      setRows(null);
+      return undefined;
+    }
+    let live = true;
+    const timer = setTimeout(async () => {
+      const r = await callScout("POST", "/factors", { description: task });
+      if (live) setRows(r.data?.factors || []);
+    }, 700);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [task, read]);
+  const used = (rows || []).filter((f) => f.counts);
+  const rest = (rows || []).filter((f) => !f.counts);
+  return (
+    <div className="cmap-field">
+      <label className="cmap-field">
+        Aufgabe
+        <textarea
+          rows={2}
+          value={value}
+          maxLength={300}
+          onChange={(e) => onChange(e.target.value.replace(/\n+/g, " "))}
+          placeholder="Was soll gelingen? Womit wird gearbeitet? Was darf nicht passieren?"
+        />
+      </label>
+      {read ? (
+        <span className="cmap-hint" role="status">
+          {!task ? (
+            "Danach wählt Glyph das Modell."
+          ) : rows === null ? (
+            "Wird gelesen …"
+          ) : used.length ? (
+            <>
+              Daraus gelesen: <strong>{used.map((f) => `${f.label} ${f.value.toFixed(1).replace(".", ",")}`).join(" · ")}</strong>
+              {rest.length ? <span className="cmap-hint-rest">Zählt nicht: {rest.map((f) => f.label).join(", ")}</span> : null}
+            </>
+          ) : (
+            "Gerade nicht lesbar. Speichern geht trotzdem."
+          )}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/**
  * „Bearbeiten“ eines Workflows: Name, Beschreibung, Modell (leer = wie °_Agent),
  * Anweisung; Speichern, Abbrechen, Löschen in einer Zeile.
  */
@@ -246,16 +302,7 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
           Name
           <input type="text" value={label} maxLength={40} onChange={(e) => setLabel(e.target.value)} />
         </label>
-        <label className="cmap-field">
-          Aufgabe
-          <input
-            type="text"
-            value={desc}
-            maxLength={300}
-            onChange={(e) => setDesc(e.target.value)}
-            placeholder="Was genau tut dieser Workflow? Danach wählt Glyph das Modell."
-          />
-        </label>
+        <TaskField value={desc} onChange={setDesc} read={agentModel === "automatisch" && !clean} />
         <label className="cmap-field">
           Modell
           <input
@@ -321,7 +368,7 @@ function WorkflowForm({ workflow, agentModel, suggestions, busy, onSave, onRemov
 }
 
 /** Neuer Workflow: „Arbeitet wie“, Name, Beschreibung, Anweisung. */
-function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
+function NewWorkflowForm({ modules, auto, busy, onCreate, onCancel }) {
   const [label, setLabel] = useState("");
   const [base, setBase] = useState(modules[0]?.id || "search");
   const [desc, setDesc] = useState("");
@@ -360,16 +407,7 @@ function NewWorkflowForm({ modules, busy, onCreate, onCancel }) {
             autoFocus
           />
         </label>
-        <label className="cmap-field">
-          Aufgabe
-          <input
-            type="text"
-            value={desc}
-            maxLength={300}
-            onChange={(e) => setDesc(e.target.value)}
-            placeholder="Was genau tut dieser Workflow? Danach wählt Glyph das Modell."
-          />
-        </label>
+        <TaskField value={desc} onChange={setDesc} read={auto} />
         <label className="cmap-field">
           Anweisung (optional)
           <textarea rows={3} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} placeholder={INSTRUCTION_HINT} />
@@ -1768,6 +1806,7 @@ export function ConnectionMap({
           <h3>Workflow anlegen</h3>
           <NewWorkflowForm
             modules={modules}
+            auto={!web && scout?.settings?.mode === "auto"}
             busy={busy}
             onCancel={() => setEditor(null)}
             onCreate={async (spec) => {

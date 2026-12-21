@@ -141,23 +141,6 @@ Header (begrenzt): Befehle · Theme · **Aufladen** · **UI neu laden** · **Spe
 
 **Nicht v1:** native iOS-App, WhatsApp-Anbindung an Glyph.
 
-#### HSEQ-Knopf vom Arbeits-PC (Obsidian Sync)
-
-Der Knopf **Jetzt verarbeiten** in `00 ▶ HSEQ verarbeiten` schreibt am Arbeits-PC nur eine
-Trigger-Notiz in den Vault (`00 Arbeitsfluss/_hseq-trigger.md`). Kein HTTP, kein Passwort,
-kein `127.0.0.1` — deshalb egal, was das Firmennetz blockt. Obsidian Sync bringt die Notiz
-zum Mac; der Server liest sie (Takt `GLYPH_HSEQ_POLL_MS`, Default 5 s) und startet denselben
-recurring-Job wie um 18:00.
-
-| Schritt | Datei / Ort |
-|---------|-------------|
-| Knopf schreibt | `HSEQ Sync/00 Arbeitsfluss/_hseq-trigger.md` |
-| Mac merkt letzten Token | `~/.glyph-ui/hseq-trigger.json` |
-| Mac schreibt Ergebnis | `HSEQ Sync/00 Arbeitsfluss/_hseq-status.md` |
-
-Rollen strikt getrennt (Knopf schreibt Trigger, Mac schreibt Status) → keine Sync-Konflikte.
-Aktivierung: `GLYPH_HSEQ_VAULT` auf den Vault setzen; ohne die Variable bleibt der Wächter aus.
-
 ---
 
 ## 2. Oberfläche auf einen Blick
@@ -466,9 +449,6 @@ In der App: Symbol **Befehle** (filterbare Legende).
 | `GLYPH_UI_STATE_DIR` | `~/.glyph-ui` | UI-State (z. B. Closed-Log, Web-Passwort) |
 | `GLYPH_WEB_PASSWORD` | Datei `~/.glyph-ui/web-password` | Web-Tor für glyph-ui.com |
 | `GLYPH_WEB_HOSTS` | `glyph-ui.com,www.glyph-ui.com` | Extra-Hostnames für die Web-Fläche |
-| `GLYPH_HSEQ_VAULT` | — | Obsidian-Vault für den Sync-Auslöser (leer = aus) |
-| `GLYPH_HSEQ_TRIGGER_FILE` | — | Trigger-Notiz direkt statt über den Vault |
-| `GLYPH_HSEQ_POLL_MS` | `5000` | Lesetakt der Trigger-Notiz |
 
 Beispiel:
 

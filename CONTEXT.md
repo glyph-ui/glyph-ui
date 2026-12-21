@@ -359,4 +359,4 @@ _Avoid_: OpenRouter-Antwort in UI-Strings; OpenRouter als Slot-Name in der Anbin
 ### Plan & Aktivität entfernt (2026-12-21)
 
 - Panel (Aufgaben, wiederkehrende To-dos, Heatmap), „Als Fehlermeldung“ und die UI-Wege `/api/tasks`, `/api/recurring`, `/api/activity`, `/api/routines` sind weg. Zeitpläne laufen außerhalb von Glyph.
-- Bleibt: `PlanBar` (Plan der laufenden Antwort), Engine-Endpunkte in glyph-agent, Sync-Auslöser (spricht direkt mit der Engine).
+- Bleibt: `PlanBar` (Plan der laufenden Antwort), Engine-Endpunkte in glyph-agent.

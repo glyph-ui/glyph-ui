@@ -1,19 +1,24 @@
 /*
- * Quellen-Fenster als geteilte Ansicht (Ansatz aus dem Figma-Entwurf).
- * Breit: Chat links, Quelle rechts als Spalte neben dem Chat — kein Fenster
- * über dem Chat. Schmal: Vollbild mit „Chat“ zurück.
+ * Quellen-Fenster als geteilte Ansicht, Gestaltung nach dem Figma-Entwurf
+ * (Kopf in Playfair, Trefferkarten, Werkzeugzeile, Papierblatt, Fußzeile).
+ * Farben bleiben neutral aus dem Theme; Gold nur für Auswahl und Hauptknopf.
+ * Breit: Chat links, Quelle rechts als Spalte neben dem Chat.
+ * Schmal: Vollbild mit „Chat“ zurück.
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
 
 /* Breite aus dem Trenner (Anteil der Quelle). */
 .app-drawer.source-viewer.source-viewer--sized {
+  --source-line: color-mix(in srgb, var(--text) 11%, transparent);
+  --source-hover: color-mix(in srgb, var(--text) 7%, transparent);
   width: var(--source-pct, 60%);
+  padding: 0;
+  background: var(--panel);
 }
 
 /* ── Geteilt: Spalte im Fluss von .app (Rail | Chat | Quelle) ── */
 @media (min-width: 900px) {
-  .app-drawer.source-viewer.is-split,
-  .app-drawer.source-viewer.is-split.app-drawer--side-right {
+  .app-drawer.source-viewer.source-viewer--sized.is-split.app-drawer--side-right {
     position: relative;
     inset: auto;
     flex: 0 1 var(--source-pct, 60%);
@@ -22,11 +27,11 @@
     max-width: none;
     height: auto;
     margin: 10px 10px 10px 0;
-    padding-left: 18px;
+    overflow: visible;
     transform: none;
     box-shadow: none;
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid var(--source-line);
+    border-radius: 16px;
     z-index: 1;
   }
 
@@ -41,52 +46,605 @@
   }
 
   /* Volle Breite: die Quelle nimmt die Spalte des Chats mit. */
-  .app-drawer.source-viewer.is-split.source-viewer--wide {
+  .app-drawer.source-viewer.source-viewer--sized.is-split.source-viewer--wide.app-drawer--side-right {
     flex: 1 1 0;
-    left: auto;
+    margin-left: 10px;
   }
   .app:has(> .source-viewer.is-split.source-viewer--wide) > .app-main {
     display: none;
   }
 
-  /* Trenner sitzt auf der linken Kante der Spalte — sichtbarer Griff. */
+  /* Trenner: liegt unsichtbar im Zwischenraum. Beim Überfahren erscheint nur
+     eine feine Linie auf der Fensterkante — kein farbiger Balken. */
   .source-viewer.is-split .source-resize {
-    width: 12px;
-    left: 0;
-    border-radius: 12px 0 0 12px;
-  }
-  .source-viewer.is-split .source-resize::after {
-    top: 50%;
-    bottom: auto;
-    left: 5px;
-    height: 36px;
-    transform: translateY(-50%);
-    background: color-mix(in srgb, var(--text) 28%, transparent);
+    left: -8px;
+    width: 14px;
   }
 }
 
-.source-resize {
+.source-viewer .source-resize,
+.source-viewer .source-resize:hover,
+.source-viewer .source-resize:active {
+  background: none;
   user-select: none;
+  cursor: col-resize;
 }
 
-.source-resize:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: -2px;
+.source-viewer .source-resize::after,
+.source-viewer .source-resize:hover::after,
+.source-viewer .source-resize:active::after {
+  top: 16px;
+  bottom: 16px;
+  left: 7px;
+  width: 1px;
+  background: var(--muted);
+  opacity: 0;
+  transition: opacity 0.15s ease;
 }
 
-/* ── „Chat“ zurück: nur auf dem Telefon, dort statt × ── */
+.source-viewer .source-resize:hover::after {
+  opacity: 0.45;
+}
+
+.source-viewer .source-resize:active::after,
+.source-viewer .source-resize:focus-visible::after {
+  opacity: 0.8;
+}
+
+.source-viewer .source-resize:focus {
+  outline: none;
+}
+
+/* Das Fenster nimmt beim Öffnen den Fokus (für Esc) — ohne Rahmen drumherum. */
+.app-drawer.source-viewer:focus {
+  outline: none;
+}
+
+/* ── Kopf ── */
+.source-viewer.source-viewer--sized .app-drawer-head {
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px 12px 20px;
+  border-bottom: 1px solid var(--source-line);
+}
+
+.source-viewer .app-drawer-head .overview-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gold-ink, var(--gold));
+}
+
+.source-viewer .app-drawer-head h2 {
+  margin: 1px 0 0;
+  font-family: "Playfair Display Variable", Georgia, serif;
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.source-viewer .source-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-color: var(--source-line);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.source-viewer .source-icon-btn:hover {
+  border-color: var(--source-line);
+  background: var(--source-hover);
+  color: var(--text);
+}
+
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--source-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.source-pill:hover,
+.source-pill[aria-expanded="true"] {
+  background: var(--source-hover);
+}
+
+.source-pill-n {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .source-back {
   display: none;
 }
 
+/* ── Aufteilung: Trefferkarten | Dokument ── */
+.source-viewer.source-viewer--sized .app-drawer-body {
+  padding: 0;
+}
+
+.source-shell {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.source-shell.is-roomy {
+  flex-direction: row;
+}
+
+.source-aside {
+  flex: 0 0 auto;
+  max-height: 38%;
+  padding: 12px;
+  box-sizing: border-box;
+  overflow: auto;
+  border-bottom: 1px solid var(--source-line);
+}
+
+.is-roomy > .source-aside {
+  width: 230px;
+  max-height: none;
+  border-right: 1px solid var(--source-line);
+  border-bottom: 0;
+}
+
+.source-scopes {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.source-scopes button {
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.source-scopes button:hover {
+  background: var(--source-hover);
+}
+
+.source-scopes button.is-on {
+  border-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  color: var(--text);
+}
+
+.source-cards {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-card {
+  display: block;
+  width: 100%;
+  padding: 10px 11px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.source-card:hover {
+  background: var(--source-hover);
+}
+
+.source-card.is-on {
+  border-color: color-mix(in srgb, var(--gold) 50%, transparent);
+  background: var(--source-hover);
+}
+
+.source-card-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.source-card-title {
+  display: -webkit-box;
+  margin-top: 3px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.source-card-origin {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-doc {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Werkzeugzeile ── */
+.source-bar {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--source-line);
+}
+
+.source-bar-row,
+.source-bar-actions,
+.source-place-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.source-bar-row {
+  justify-content: space-between;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--source-hover);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.source-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  border: 1px solid var(--source-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.source-btn:hover {
+  background: var(--source-hover);
+}
+
+.source-btn.is-main {
+  color: var(--gold-ink, var(--gold));
+}
+
+.source-viewer .source-find {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.source-viewer .source-find-input {
+  min-height: 40px;
+  padding: 0 14px;
+  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: 12px;
+}
+
+.source-viewer .source-find-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--gold) 70%, transparent);
+}
+
+.source-viewer .source-find-count {
+  min-width: 0;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-viewer .source-find-nav {
+  width: 40px;
+  min-height: 40px;
+  border: 1px solid var(--source-line);
+  border-radius: 12px;
+}
+
+/* ── Fundort im Vault (aufklappbar) ── */
+.source-place,
+.source-passages {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--source-line);
+  font-size: 0.8rem;
+}
+
+.source-place > summary,
+.source-passages > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  color: var(--muted);
+  list-style: none;
+  cursor: pointer;
+}
+
+.source-place > summary::-webkit-details-marker,
+.source-passages > summary::-webkit-details-marker {
+  display: none;
+}
+
+.source-place > summary::after,
+.source-passages > summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 3px auto;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.source-place[open] > summary::after,
+.source-passages[open] > summary::after {
+  margin-bottom: -3px;
+  transform: rotate(-135deg);
+}
+
+.source-place > summary:hover,
+.source-passages > summary:hover {
+  color: var(--text);
+}
+
+.source-place-path {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-place-actions {
+  padding: 0 16px 12px;
+}
+
+/* ── Lesebereich ── */
+.source-viewer .source-pdf-scroll,
+.source-read {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  background: var(--bg);
+}
+
+.source-viewer .source-pdf-page {
+  margin: 14px auto;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.source-viewer .source-frame {
+  border-radius: 0;
+}
+
+.source-read {
+  padding: 20px;
+}
+
+.source-read:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+
+/* Papierblatt: in Hell und Dunkel weiß wie eine PDF-Seite. */
+.source-paper {
+  --text: #171613;
+  --muted: #5d5a54;
+  --bg: #f7f6f3;
+  --panel: #ffffff;
+  --border: #e2e0da;
+  --gold-ink: #7d5f20;
+  --ok: #7d5f20;
+  --link: #7d5f20;
+  --type-chat: 1em;
+  max-width: 740px;
+  margin: 0 auto;
+  padding: clamp(20px, 5%, 36px);
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.source-paper-origin {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.source-paper-title {
+  margin: 12px 0 0;
+  font-family: "Playfair Display Variable", Georgia, serif;
+  font-weight: 500;
+  font-size: 1.75em;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.source-paper-text {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.source-paper .md-h {
+  font-size: 1.1em;
+}
+
+.source-paper .md-h--sm {
+  font-size: 1em;
+}
+
+/* ── Fundstellen ── */
+.source-passages {
+  border-top: 1px solid var(--source-line);
+  border-bottom: 0;
+}
+
+.source-passages ol {
+  max-height: 24vh;
+  margin: 0;
+  padding: 0 12px 10px;
+  overflow: auto;
+  list-style: none;
+}
+
+.source-passages li button {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.source-passages li button:hover,
+.source-passages li button.is-on {
+  background: var(--source-hover);
+}
+
+/* ── Fußzeile ── */
+.source-foot {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 10px 4px 16px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--source-line);
+}
+
+.source-foot-note {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source-zoom {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+.source-zoom button {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.source-zoom .source-zoom-n {
+  min-width: 54px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.source-zoom button:hover:not(:disabled) {
+  background: var(--source-hover);
+  color: var(--text);
+}
+
+.source-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.source-viewer :is(.source-pill, .source-btn, .source-card, .source-scopes button, .source-zoom button, .source-back, summary):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+/* ── Telefon ── */
 @media (max-width: 720px) {
   .app-drawer.source-viewer.source-viewer--sized.app-drawer--side-right {
     top: var(--overlay-inset-top, 0px);
     right: 0;
     bottom: 0;
     left: 0;
-    border-radius: 0;
     border: 0;
+    border-radius: 0;
+  }
+  .source-viewer.source-viewer--sized .app-drawer-head {
+    padding: 10px 12px;
+    background: var(--panel);
+  }
+  .source-viewer .app-drawer-head h2 {
+    font-size: 1.15rem;
   }
   .source-viewer .source-icon-btn--close,
   .source-viewer .source-max-btn {
@@ -97,123 +655,31 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    min-height: 44px;
     padding: 0 12px 0 8px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border: 1px solid var(--source-line);
+    border-radius: 12px;
     background: transparent;
     color: var(--text);
     font: inherit;
     font-size: 0.85rem;
     cursor: pointer;
   }
-}
-
-/* ── Quellen dieser Antwort (einklappbar) ── */
-.source-list {
-  flex: 0 0 auto;
-  margin: 8px 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.82rem;
-}
-
-.source-list > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 10px;
-  color: var(--muted);
-  cursor: pointer;
-  list-style: none;
-}
-
-.source-list > summary::-webkit-details-marker {
-  display: none;
-}
-
-.source-list > summary::after {
-  content: "⌄";
-  margin-left: auto;
-  transition: transform 0.15s ease;
-}
-
-.source-list[open] > summary::after {
-  transform: rotate(180deg);
-}
-
-.source-list-n {
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
-.source-list ul {
-  margin: 0;
-  padding: 4px;
-  list-style: none;
-  max-height: 32vh;
-  overflow: auto;
-  border-top: 1px solid var(--border);
-}
-
-.source-list button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 32px;
-  padding: 4px 6px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.source-list button:hover {
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-}
-
-.source-list button.is-on {
-  border-color: color-mix(in srgb, var(--gold) 45%, var(--border));
-}
-
-.source-list-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* ── Fundort im Vault ── */
-.source-where {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 8px 0;
-  min-width: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.source-where-path {
-  min-width: 0;
-  flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.source-where-link {
-  flex: 0 0 auto;
-  color: var(--link, var(--gold-ink));
-  text-decoration: none;
-}
-
-.source-where-link:hover {
-  text-decoration: underline;
+  .source-back,
+  .source-pill,
+  .source-btn,
+  .source-scopes button,
+  .source-zoom button,
+  .source-viewer .source-find-nav,
+  .source-viewer .source-find-input {
+    min-height: 44px;
+  }
+  .source-bar {
+    padding: 10px 12px;
+  }
+  .source-read {
+    padding: 12px;
+  }
+  .source-foot {
+    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  }
 }

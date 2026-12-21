@@ -11,7 +11,7 @@ import { AssistantMeta } from "./components/AssistantMeta.jsx";
 import { SourceChips } from "./components/SourceChips.jsx";
 import { SourceViewer } from "./components/SourceViewer.jsx";
 import { onOpenVaultSource } from "./utils/sourceOpen.js";
-import { setKnownVaults } from "./utils/sourceLinks.js";
+import { setKnownVaults, sourcesForFile } from "./utils/sourceLinks.js";
 import { PlanBar } from "./components/PlanBar.jsx";
 import { ContextLvlBar } from "./components/ContextLvlBar.jsx";
 import { CommandOverview } from "./components/CommandOverview.jsx";
@@ -603,7 +603,10 @@ function AppInner() {
   const [sourceFile, setSourceFileRaw] = useState(null);
   /** Alle Quellen der Antwort, aus der die offene Quelle stammt. */
   const [sourceList, setSourceList] = useState([]);
-  const sourceListRef = useRef([]);
+  const messagesRef = useRef(messages);
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
   /** Zuletzt offene Quelle — das Kopf-Symbol blendet sie wieder ein. */
   const [lastSource, setLastSource] = useState(null);
   const [chatFile, setChatFile] = useState(null);
@@ -611,16 +614,8 @@ function AppInner() {
   const setSourceFile = useCallback((f, list) => {
     setSourceFileRaw(f || null);
     if (!f) return;
-    // Link im Antworttext (ohne Liste): die Liste bleibt, wenn die Quelle
-    // darin steht — sonst öffnet sie allein.
-    const key = String(f.url || f.path || "");
-    const prev = sourceListRef.current;
-    const next = Array.isArray(list)
-      ? list
-      : prev.some((x) => String(x?.url || x?.path || "") === key)
-        ? prev
-        : [];
-    sourceListRef.current = next;
+    // Link im Antworttext bringt keine Liste mit: die der Antwort nehmen.
+    const next = Array.isArray(list) ? list : sourcesForFile(messagesRef.current, f);
     setSourceList(next);
     setLastSource({ file: f, list: next });
   }, []);
@@ -635,7 +630,6 @@ function AppInner() {
       return;
     }
     if (lastSource?.file) {
-      sourceListRef.current = lastSource.list || [];
       setSourceList(lastSource.list || []);
       setSourceFileRaw(lastSource.file);
     }
@@ -2582,6 +2576,21 @@ function AppInner() {
       void runVaultSearch(q, folder);
     },
     [runVaultSearch],
+  );
+
+  /** „Im Ordner suchen“ im Quellen-Fenster: letzte Frage, nur dieser Ordner. */
+  const searchSourceFolder = useCallback(
+    (folder) => {
+      if (!String(vaultLastQueryRef.current || "").trim()) {
+        const last = [...messagesRef.current]
+          .reverse()
+          .find((m) => m.role === "user" && String(m.text || "").trim());
+        if (last) vaultLastQueryRef.current = String(last.text).trim();
+      }
+      setVaultHitsOpen(true);
+      searchInVaultFolder(folder);
+    },
+    [searchInVaultFolder],
   );
 
   const send = useCallback((explicitText) => {
@@ -5234,9 +5243,17 @@ function AppInner() {
                 if (q) void runVaultSearch(q, "");
               }}
               onOpenFile={(hit) => {
-                const p = String(hit?.path || "");
-                if (!p) return;
-                setSourceFile({ path: p, title: p.split("/").pop() });
+                const toFile = (h) => {
+                  const p = String(h?.path || "");
+                  return { path: p, title: p.split("/").pop() };
+                };
+                if (!hit?.path) return;
+                setSourceFile(
+                  toFile(hit),
+                  (vaultHits?.hits || [])
+                    .filter((h) => h.path && h.kind !== "folder")
+                    .map(toFile),
+                );
               }}
               onSearchFolder={(folder) =>
                 searchInVaultFolder(String(folder || ""))
@@ -5885,6 +5902,7 @@ function AppInner() {
         mode="overlay"
         list={sourceList}
         onPick={pickSource}
+        onSearchFolder={isAgentProfile ? searchSourceFolder : undefined}
       />
       <ChatFileDrawer
         file={chatFile}

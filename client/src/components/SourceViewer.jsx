@@ -1,12 +1,13 @@
 /**
  * SourceViewer — zitierte Quelle im Seitenfenster (Vault-PDF/Notiz oder Web).
  *
- * PDF: nativer Viewer + Begriffsuche (Textlayer via pdfjs). Web: iframe,
- * Fuß Browser (+ Textansicht). Vault: Fundort, Obsidian im Kopf. Chat bleibt, Esc/×.
+ * PDF: Seiten + Begriffsuche (Textlayer via pdfjs). Web: iframe oder
+ * Textansicht. Vault: Fundort mit Ordnersuche, Obsidian. Chat bleibt, Esc/×.
  *
  * Breites Fenster: geteilte Ansicht — Chat links, Quelle rechts (Start 60 %),
  * der Trenner lässt sich ziehen oder mit ←/→ verschieben. Schmal: Vollbild
- * mit „Chat“ zurück. Mehrere Quellen einer Antwort: einklappbare Liste.
+ * mit „Chat“ zurück. Aufbau nach dem Figma-Entwurf: Trefferkarten links,
+ * Werkzeugzeile, Lesebereich mit Papierblatt, Fußzeile mit Zoom.
  *
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
@@ -25,6 +26,7 @@ import {
   IconExpand,
   IconFolder,
   IconGlobe,
+  IconSearch,
 } from "./icons.jsx";
 import {
   obsidianFolderSearchUrl,
@@ -32,6 +34,7 @@ import {
   shortLinkLabel,
   sourceFileUrl,
   sourceFolder,
+  sourceKey,
   sourceKind,
   sourceKindLabel,
   sourceTitle,
@@ -122,7 +125,79 @@ function useSplitWidth() {
   return wide;
 }
 
-const sourceKey = (f) => String(f?.url || f?.path || "");
+/** Ab dieser Fensterbreite stehen die Treffer als Spalte neben dem Dokument. */
+const ROOMY_W = 720;
+
+/** Zweite Zeile einer Trefferkarte: Herausgeber (Web) bzw. Ordner (Vault). */
+function sourceOrigin(f) {
+  if (sourceKind(f) === "web") {
+    try {
+      return new URL(f.url || f.path).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  }
+  return sourceFolder(f).split("/").pop() || sourceVault(f);
+}
+
+/** Trefferliste links: Karten, bei gemischten Quellen mit Filter. */
+function SourceList({ picks, current, onPick }) {
+  const [scope, setScope] = useState("all");
+  const nWeb = picks.filter((f) => sourceKind(f) === "web").length;
+  const mixed = nWeb > 0 && nWeb < picks.length;
+  const shown = !mixed || scope === "all"
+    ? picks
+    : picks.filter((f) => (sourceKind(f) === "web") === (scope === "web"));
+  return (
+    <aside className="source-aside" aria-label="Quellen">
+      {mixed ? (
+        <div className="source-scopes" role="group" aria-label="Quellentyp">
+          {[
+            ["all", "Alle"],
+            ["web", "Web"],
+            ["vault", "Vault"],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              className={scope === id ? "is-on" : ""}
+              aria-pressed={scope === id}
+              onClick={() => setScope(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <ul className="source-cards">
+        {shown.map((f) => {
+          const k = sourceKind(f);
+          const on = sourceKey(f) === current;
+          return (
+            <li key={sourceKey(f)}>
+              <button
+                type="button"
+                className={`source-card${on ? " is-on" : ""}`}
+                aria-current={on ? "true" : undefined}
+                onClick={() => onPick(f)}
+                title={String(f.url || f.path || "")}
+              >
+                <span className="source-card-kind">
+                  {k === "web" ? <IconGlobe size={14} /> : <IconDocument size={14} />}
+                  {KIND_NAME[k] || sourceKindLabel(k)}
+                </span>
+                <span className="source-card-title">{sourceTitle(f) || sourceOrigin(f)}</span>
+                <span className="source-card-origin">{sourceOrigin(f)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </aside>
+  );
+}
+
+const KIND_NAME = { web: "Web", md: "Notiz", text: "Text", docx: "Word", xlsx: "Excel", pptx: "PowerPoint" };
 
 function SourceViewer({
   file,
@@ -132,8 +207,22 @@ function SourceViewer({
   mode = "overlay",
   list = [],
   onPick,
+  onSearchFolder,
 }) {
   const split = useSplitWidth();
+  /** Trefferspalte: null = automatisch (offen, wenn genug Platz ist). */
+  const [listOpen, setListOpen] = useState(null);
+  const [shell, setShell] = useState(null);
+  const [roomy, setRoomy] = useState(false);
+  useEffect(() => {
+    if (!shell) return undefined;
+    const measure = () => setRoomy(shell.offsetWidth >= ROOMY_W);
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(shell);
+    return () => ro.disconnect();
+  }, [shell]);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [pdfPages, setPdfPages] = useState(null);
@@ -144,7 +233,7 @@ function SourceViewer({
   const [webReload, setWebReload] = useState(0);
   const [query, setQuery] = useState("");
   const [hitIndex, setHitIndex] = useState(0);
-  const [pdfZoom, setPdfZoom] = useState(100);
+  const [zoom, setZoom] = useState(100);
   const [saveErr, setSaveErr] = useState("");
   const [saved, setSaved] = useState(false);
   const [maxW, setMaxW] = useState(() => {
@@ -187,7 +276,7 @@ function SourceViewer({
     setTextAnsicht(false);
     setQuery("");
     setHitIndex(0);
-    setPdfZoom(100);
+    setZoom(100);
     setSaveErr("");
     setSaved(false);
   }, [open, path, url, fileUrl]);
@@ -293,8 +382,39 @@ function SourceViewer({
   const folderSearch = ext && folder ? obsidianFolderSearchUrl(vault, folder) : "";
   const current = sourceKey(file);
   const picks = Array.isArray(list) ? list.filter((f) => sourceKey(f)) : [];
+  const hasList = picks.length > 1;
+  const showList = hasList && (listOpen ?? roomy);
+  const pages = isPdf && Array.isArray(pdfPages) ? pdfPages.length : 0;
+  const chip = [
+    KIND_NAME[kind] || sourceKindLabel(kind),
+    isWeb ? (showText ? "Textansicht" : "") : pages ? `${pages} ${pages === 1 ? "Seite" : "Seiten"}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  // Eingebettete Webseiten lassen sich von außen nicht vergrößern.
+  const canZoom = !isWeb || showText;
+  const [zoomMin, zoomMax] = isPdf ? [50, 250] : [75, 200];
+  const paperStyle = { fontSize: `${zoom / 100}em` };
+  const footNote = isWeb
+    ? webBlocked
+      ? "Die Seite erlaubt keine Einbettung — hier als Text."
+      : showText
+        ? "Nur Text. Die ganze Seite zeigt „Website öffnen“."
+        : webErr
+          ? "Seite nicht prüfbar. Bleibt sie leer: „Textansicht“."
+          : "Bleibt die Seite leer: „Textansicht“."
+    : path.split("/").pop() || "";
+
+  const pick = (f) => {
+    onPick?.(f);
+    if (!roomy) setListOpen(false);
+  };
+  const searchFolder = () => {
+    setMaxW(false);
+    if (!split) onClose?.();
+    onSearchFolder?.(`/${[vault, folder].filter(Boolean).join("/")}`);
+  };
   const title = sourceTitle(file) || shortLinkLabel(url) || "Quelle";
-  const kicker = isWeb ? "Quelle · Web" : vault ? `Quelle · ${vault}` : "Quelle";
   const canFind = !isWeb;
   const pdfLoading = isPdf && pdfPages === null && !pdfErr;
   const findDisabled = isPdf && (pdfNoText || pdfErr || pdfLoading);
@@ -391,19 +511,19 @@ function SourceViewer({
     [pct, keepPct],
   );
 
-  const mdSnippets = !isPdf && !isWeb && query.trim()
-    ? mdHits.slice(0, 12).map((m, i) => ({
-        i,
-        snippet: snippetAround(text, m.start, m.end),
-      }))
-    : [];
+  // Fundstellen im Dokument, PDF mit Seitenzahl.
+  const passages = !query.trim()
+    ? []
+    : isPdf
+      ? pdfHits.slice(0, 16).map((h, i) => ({ i, label: `S. ${h.page} · ${h.snippet}` }))
+      : mdHits.slice(0, 12).map((m, i) => ({ i, label: snippetAround(text, m.start, m.end) }));
 
   return (
     <SideDrawer
       open={open}
       onClose={onClose}
       title={title}
-      kicker={kicker}
+      kicker="Glyph / Recherche"
       side={side}
       mode={mode}
       className={`source-viewer source-viewer--sized${maxW ? " source-viewer--wide" : ""}${
@@ -431,15 +551,15 @@ function SourceViewer({
       }
       headExtra={
         <div className="source-open-row">
-          {!isWeb ? (
+          {hasList ? (
             <button
               type="button"
-              className={`source-icon-btn${saved ? " is-done" : ""}`}
-              onClick={saveSource}
-              aria-label="Datei herunterladen"
-              title="Datei herunterladen (Downloads-Ordner)"
+              className="source-pill"
+              aria-expanded={showList}
+              onClick={() => setListOpen(!showList)}
+              title={showList ? "Quellen ausblenden" : "Quellen dieser Antwort einblenden"}
             >
-              {saved ? <IconCheck size={16} /> : <IconDownload size={17} />}
+              Quellen <span className="source-pill-n">{picks.length}</span>
             </button>
           ) : null}
           <button
@@ -456,15 +576,6 @@ function SourceViewer({
           >
             {maxW ? <IconCollapse size={17} /> : <IconExpand size={17} />}
           </button>
-          {ext ? (
-            <a
-              className="source-icon-btn source-icon-btn--text"
-              href={ext}
-              title="In Obsidian öffnen"
-            >
-              Obsidian
-            </a>
-          ) : null}
           <button
             type="button"
             className="source-icon-btn source-icon-btn--close"
@@ -481,201 +592,190 @@ function SourceViewer({
         </div>
       }
     >
-      {picks.length > 1 ? (
-        <details className="source-list">
-          <summary>
-            Quellen dieser Antwort <span className="source-list-n">{picks.length}</span>
-          </summary>
-          <ul>
-            {picks.map((f) => {
-              const k = sourceKind(f);
-              const on = sourceKey(f) === current;
-              return (
-                <li key={sourceKey(f)}>
+      <div className={`source-shell${roomy ? " is-roomy" : ""}`} ref={setShell}>
+        {showList ? <SourceList picks={picks} current={current} onPick={pick} /> : null}
+        <div className="source-doc">
+          <div className="source-bar">
+            <div className="source-bar-row">
+              <span className="source-badge">
+                {isWeb ? <IconGlobe size={14} /> : <IconDocument size={14} />}
+                {chip}
+              </span>
+              <div className="source-bar-actions">
+                {isWeb && !webBlocked ? (
                   <button
                     type="button"
-                    className={on ? "is-on" : ""}
-                    aria-current={on ? "true" : undefined}
-                    onClick={() => onPick?.(f)}
-                    title={sourceKey(f)}
+                    className="source-btn"
+                    aria-pressed={showText}
+                    onClick={() => {
+                      setTextAnsicht((v) => !v);
+                      if (!webPage) setWebReload((n) => n + 1);
+                    }}
                   >
-                    <span className={`source-chip-kind source-chip-kind--${k}`} aria-hidden="true">
-                      {sourceKindLabel(k)}
-                    </span>
-                    <span className="source-list-title">{sourceTitle(f) || sourceKey(f)}</span>
+                    {showText ? <IconExpand size={15} /> : <IconDocument size={15} />}
+                    <span>{showText ? "Webseite" : "Textansicht"}</span>
                   </button>
-                </li>
-              );
-            })}
-          </ul>
-        </details>
-      ) : null}
-
-      {!isWeb && (vault || folder) ? (
-        <div className="source-where">
-          <IconFolder size={15} />
-          <span className="source-where-path" title={[vault, folder].filter(Boolean).join("/")}>
-            {[vault, ...folder.split("/")].filter(Boolean).join(" / ")}
-          </span>
-          {folderSearch ? (
-            <a className="source-where-link" href={folderSearch} title="In Obsidian in diesem Ordner weitersuchen">
-              Ordner in Obsidian
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-
-      {canFind ? (
-        <SourceFindBar
-          query={query}
-          onQuery={setQuery}
-          hits={hits}
-          index={hitIndex}
-          onIndex={setHitIndex}
-          disabled={findDisabled}
-          emptyHint={
-            pdfLoading ? "lädt …" : pdfErr ? "Text nicht lesbar" : pdfNoText ? "Scan — kein Text" : ""
-          }
-        />
-      ) : null}
-
-      {saveErr ? <p className="source-error">{saveErr}</p> : null}
-
-      {isWeb ? (
-        <div className="source-web">
-          {showText ? (
-            <div className="source-web-text">
-              <p className="source-web-hint">
-                {webBlocked
-                  ? "Diese Seite verbietet die Einbettung (X-Frame-Options) — hier als Textansicht."
-                  : "Textansicht. Die ganze Seite öffnet „Browser“."}
-              </p>
-              <p className="source-web-url">{(webPage && webPage.url) || url}</p>
-              {webPage && webPage.text
-                ? webPage.text.split(/\n{2,}/).map((para, i) => (
-                    <p className="source-web-p" key={`p${i}`}>
-                      {para}
-                    </p>
-                  ))
-                : null}
-              {!webPage || !webPage.text ? (
-                <p className="source-web-hint">
-                  {webErr ? `Kein Text ladbar — ${webErr}.` : "Lädt …"}
-                </p>
-              ) : null}
+                ) : null}
+                {isWeb && url ? (
+                  <button type="button" className="source-btn is-main" onClick={() => openWebUrl(url)}>
+                    <IconGlobe size={15} />
+                    <span>Website öffnen</span>
+                  </button>
+                ) : null}
+                {ext ? (
+                  <a className="source-btn" href={ext} title="Datei in Obsidian öffnen">
+                    <span>Obsidian</span>
+                  </a>
+                ) : null}
+                {!isWeb ? (
+                  <button
+                    type="button"
+                    className="source-btn is-main"
+                    onClick={saveSource}
+                    title="In den Downloads-Ordner"
+                  >
+                    {saved ? <IconCheck size={15} /> : <IconDownload size={15} />}
+                    <span>{saved ? "Gespeichert" : "Herunterladen"}</span>
+                  </button>
+                ) : null}
+              </div>
             </div>
-          ) : (
-            <>
-              <iframe
-                className="source-frame"
-                src={url}
-                title={title}
-                sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-                referrerPolicy="no-referrer"
+            {canFind ? (
+              <SourceFindBar
+                query={query}
+                onQuery={setQuery}
+                hits={hits}
+                index={hitIndex}
+                onIndex={setHitIndex}
+                disabled={findDisabled}
+                emptyHint={
+                  pdfLoading ? "lädt …" : pdfErr ? "Text nicht lesbar" : pdfNoText ? "Scan — kein Text" : ""
+                }
               />
-              <p className="source-web-hint">
-                {webErr
-                  ? `Seitenprüfung fehlgeschlagen (${webErr}). Bei leerem Fenster: „Textansicht“ oder „Browser“.`
-                  : "Sitzt die Seite leer, ist die Einbettung gesperrt — dann „Textansicht“."}
-              </p>
-            </>
-          )}
-          <div className="source-actions">
-            {webBlocked ? null : (
-              <button
-                type="button"
-                className="source-action"
-                onClick={() => {
-                  setTextAnsicht((v) => !v);
-                  if (!webPage) setWebReload((n) => n + 1);
-                }}
-              >
-                {showText ? (
-                  <>
-                    <IconExpand size={15} />
-                    <span>Im Fenster</span>
-                  </>
-                ) : (
-                  <>
-                    <IconDocument size={15} />
-                    <span>Textansicht</span>
-                  </>
-                )}
-              </button>
-            )}
-            {url ? (
-              <button
-                type="button"
-                className="source-action"
-                onClick={() => openWebUrl(url)}
-              >
-                <IconGlobe size={15} />
-                <span>Browser</span>
-              </button>
             ) : null}
+            {saveErr ? <p className="source-error">{saveErr}</p> : null}
           </div>
-        </div>
-      ) : isPdf ? (
-        <div className="source-pdf">
-          <div className="source-pdf-tools">
-            <button
-              type="button"
-              className="source-pdf-btn"
-              onClick={() => setPdfZoom((z) => Math.max(50, z - 25))}
-              aria-label="Kleiner"
-            >
-              −
-            </button>
-            <span className="source-pdf-zoom">{pdfZoom}%</span>
-            <button
-              type="button"
-              className="source-pdf-btn"
-              onClick={() => setPdfZoom((z) => Math.min(250, z + 25))}
-              aria-label="Größer"
-            >
-              +
-            </button>
-          </div>
-          <PdfSheet url={fileUrl} zoom={pdfZoom} focusPage={pdfFocus} />
-        </div>
-      ) : error ? (
-        <p className="source-error">{error}</p>
-      ) : (
-        <div className="source-text" ref={textRef}>
-          <MarkdownBody text={text || "lädt …"} highlight={query} />
-          {mdSnippets.length > 1 ? (
-            <ol className="source-hit-list">
-              {mdSnippets.map((s) => (
-                <li key={s.i}>
-                  <button
-                    type="button"
-                    className={s.i === hitIndex ? "is-on" : ""}
-                    onClick={() => setHitIndex(s.i)}
-                  >
-                    {s.snippet}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          ) : null}
-        </div>
-      )}
 
-      {isPdf && pdfHits.length > 1 ? (
-        <ol className="source-hit-list">
-          {pdfHits.slice(0, 16).map((h, i) => (
-            <li key={`${h.page}-${h.start}-${i}`}>
-              <button
-                type="button"
-                className={i === hitIndex ? "is-on" : ""}
-                onClick={() => setHitIndex(i)}
-              >
-                S. {h.page} · {h.snippet}
-              </button>
-            </li>
-          ))}
-        </ol>
-      ) : null}
+          {!isWeb && (vault || folder) ? (
+            <details className="source-place">
+              <summary>
+                <IconFolder size={15} />
+                <span className="source-place-path" title={[vault, folder].filter(Boolean).join("/")}>
+                  {[vault, ...folder.split("/")].filter(Boolean).join(" / ")}
+                </span>
+              </summary>
+              <div className="source-place-actions">
+                {onSearchFolder ? (
+                  <button type="button" className="source-btn" onClick={searchFolder}>
+                    <IconSearch size={15} />
+                    <span>Im Ordner suchen</span>
+                  </button>
+                ) : null}
+                {folderSearch ? (
+                  <a className="source-btn" href={folderSearch}>
+                    <span>Ordner in Obsidian</span>
+                  </a>
+                ) : null}
+              </div>
+            </details>
+          ) : null}
+
+          {isPdf ? (
+            <PdfSheet url={fileUrl} zoom={zoom} focusPage={pdfFocus} />
+          ) : isWeb && !showText ? (
+            <iframe
+              className="source-frame"
+              src={url}
+              title={title}
+              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+              referrerPolicy="no-referrer"
+            />
+          ) : (
+            <div className="source-read" ref={textRef} tabIndex={0} role="region" aria-label="Lesebereich">
+              <article className="source-paper" style={paperStyle}>
+                <p className="source-paper-origin">
+                  {isWeb ? <IconGlobe size={15} /> : <IconDocument size={15} />}
+                  {isWeb ? sourceOrigin({ kind: "web", url: webPage?.url || url }) : vault || "Vault"}
+                </p>
+                <h3 className="source-paper-title">{title}</h3>
+                <div className="source-paper-text">
+                  {isWeb ? (
+                    webPage?.text ? (
+                      webPage.text.split(/\n{2,}/).map((para, i) => (
+                        <p className="source-web-p" key={`p${i}`}>
+                          {para}
+                        </p>
+                      ))
+                    ) : (
+                      <p>{webErr ? `Kein Text ladbar — ${webErr}.` : "Lädt …"}</p>
+                    )
+                  ) : error ? (
+                    <p>{error}</p>
+                  ) : (
+                    <MarkdownBody text={text || "lädt …"} highlight={query} />
+                  )}
+                </div>
+              </article>
+            </div>
+          )}
+
+          {passages.length > 1 ? (
+            <details className="source-passages">
+              <summary>
+                Fundstellen <span className="source-pill-n">{hits.length}</span>
+              </summary>
+              <ol>
+                {passages.map((h) => (
+                  <li key={h.i}>
+                    <button
+                      type="button"
+                      className={h.i === hitIndex ? "is-on" : ""}
+                      onClick={() => setHitIndex(h.i)}
+                    >
+                      {h.label}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : null}
+
+          <footer className="source-foot">
+            <span className="source-foot-note" title={footNote}>
+              {footNote}
+            </span>
+            {canZoom ? (
+              <div className="source-zoom" role="group" aria-label="Größe">
+                <button
+                  type="button"
+                  disabled={zoom <= zoomMin}
+                  onClick={() => setZoom((z) => Math.max(zoomMin, z - 25))}
+                  aria-label="Kleiner"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  className="source-zoom-n"
+                  onClick={() => setZoom(100)}
+                  aria-label={`${zoom} Prozent, zurücksetzen`}
+                  title="Auf 100 % zurücksetzen"
+                >
+                  {zoom} %
+                </button>
+                <button
+                  type="button"
+                  disabled={zoom >= zoomMax}
+                  onClick={() => setZoom((z) => Math.min(zoomMax, z + 25))}
+                  aria-label="Größer"
+                >
+                  +
+                </button>
+              </div>
+            ) : null}
+          </footer>
+        </div>
+      </div>
     </SideDrawer>
   );
 }

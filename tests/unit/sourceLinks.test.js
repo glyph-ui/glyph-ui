@@ -19,6 +19,8 @@ import {
   obsidianUrl,
   obsidianFolderSearchUrl,
   sourceFolder,
+  sourceKey,
+  sourcesForFile,
   setKnownVaults,
   shortLinkLabel,
   siteLabel,
@@ -562,5 +564,36 @@ describe("Fundort im Quellen-Fenster", () => {
     );
     assert.equal(obsidianFolderSearchUrl("Arbeit", ""), "");
     assert.equal(obsidianFolderSearchUrl("", "BA"), "");
+  });
+});
+
+describe("sourcesForFile — Liste auch für Links im Antworttext", () => {
+  const messages = [
+    { role: "assistant", trace: { sources: { vault: { items: ["/Arbeit/Alt.pdf"] } } } },
+    { role: "user", text: "Frage" },
+    {
+      role: "assistant",
+      trace: {
+        sources: {
+          vault: { files: [{ path: "/Arbeit/BA/Stapler.pdf", title: "Stapler.pdf" }] },
+          web: [{ url: "https://example.org/seite/", title: "Seite" }],
+        },
+      },
+    },
+  ];
+
+  it("findet die Antwort über Pfad oder Web-Adresse", () => {
+    assert.equal(sourcesForFile(messages, { path: "Arbeit/BA/Stapler.pdf" }).length, 2);
+    assert.equal(sourcesForFile(messages, { kind: "web", url: "https://example.org/seite" }).length, 2);
+    assert.equal(sourcesForFile(messages, { path: "/Arbeit/Alt.pdf" }).length, 1);
+  });
+
+  it("unbekannte Quelle: keine Liste", () => {
+    assert.deepEqual(sourcesForFile(messages, { path: "/Arbeit/Neu.pdf" }), []);
+    assert.deepEqual(sourcesForFile([], { path: "" }), []);
+  });
+
+  it("sourceKey ignoriert Schreibweise", () => {
+    assert.equal(sourceKey({ path: "/Arbeit/BA%20Stapler.pdf" }), sourceKey({ path: "Arbeit/BA Stapler.pdf" }));
   });
 });

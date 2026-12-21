@@ -473,6 +473,36 @@ export function isCitedUrl(url, cited) {
   return (cited?.urls || []).includes(_normUrl(url));
 }
 
+/** Vergleichsschlüssel einer Quelle — Schreibweise von Pfad/URL egal. */
+export function sourceKey(file) {
+  if (sourceKind(file) === "web") return _normUrl(file?.url || file?.path || "");
+  return _normPath(file?.path || "");
+}
+
+/** Alle Quellen einer Antwort (Vault, dann Web) — auch die im Text verlinkten. */
+export function answerSources(sources, web) {
+  return [
+    ...buildSourceList(sources),
+    ...buildWebList(web).map((w) => ({ kind: "web", url: w.url, path: w.url, title: w.title })),
+  ];
+}
+
+/**
+ * Quellen der Antwort, zu der eine angeklickte Quelle gehört (jüngste zuerst).
+ * Links im Antworttext bringen selbst keine Liste mit.
+ */
+export function sourcesForFile(messages, file) {
+  const key = sourceKey(file);
+  if (!key) return [];
+  for (let i = (messages || []).length - 1; i >= 0; i -= 1) {
+    const src = messages[i]?.trace?.sources;
+    if (!src) continue;
+    const list = answerSources(src.vault, src.web || (Array.isArray(src) ? src : undefined));
+    if (list.some((f) => sourceKey(f) === key)) return list;
+  }
+  return [];
+}
+
 // --- Vault-Namen (enthalten Leerzeichen → Anker statt Whitespace-Grenze) ---
 let _vaults = [];
 let _vaultsVersion = 0;

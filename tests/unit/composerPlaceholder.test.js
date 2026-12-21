@@ -15,6 +15,7 @@ test("Handy: jeder Hinweis passt in eine Zeile", () => {
 
 test("Breit: ausführlicher Hinweis bleibt, normale Nachricht hat keinen eigenen", () => {
   assert.match(actionPlaceholder("write"), /optional mit Auftrag/);
+  assert.match(actionPlaceholder("vault"), /Unterlagen suchen/);
   assert.match(actionPlaceholder("vault", { hits: true }), /Mit Auswahl senden/);
   assert.equal(actionPlaceholder("chat"), "");
 });

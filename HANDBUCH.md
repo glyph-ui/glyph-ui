@@ -21,7 +21,7 @@ Browser (React)  ──WebSocket──►  Node-Bridge  ──stdio ACP──►
 
 | Profil | Typ | Auth | Fähigkeiten (in Glyph) |
 |--------|-----|------|-------------------------|
-| **grok** (Standard) | Cloud | OAuth | Sessions ✅ · Deep Search ✅ · Swarm ✗ · Aktivität ✅ · Voice ✅ |
+| **grok** (Standard) | Cloud | OAuth | Sessions ✅ · Deep Search ✅ · Swarm ✗ · Voice ✅ |
 | **^_tick** | Lokal + Cloud (Direct Vision-Exp) | Direct + Router-Reserve (OpenRouter oder Orca) | **Routine-Kopf** (Job-Ordner `memory-wiki/Routinen/`, Plan & Aktivität) · Read/Write/Shell mit Freigabe (Einmal / Auftrag / Task) · Swarm ✅ |
 | **°_Agent** (id `glyph-agent`) | Lokal + Cloud-Antwort | — | VaultFind, Web-Recherche, Cloud-Antwort (Engine); Swarm ✅; Deep Search ✗ |
 
@@ -43,7 +43,7 @@ Für Power-User mit lokalem Zugriff auf eigene Dateien (z. B. Mac Mini). Kein 
 
 In der App: **Buch** → Tabs **Handbuch** · **Legende**. Keys: Graph → Kopf → **Anbindung**.
 
-**Seitenpanel:** Befehle & Skills, Plan & Aktivität, Buch, Suche & Sessions — Desk links an der Rail, Web Overlay rechts; Chat-Breite bleibt. **Graph** = Vollfläche (Ausnahme). `/` im Composer öffnet dasselbe Skills-Panel. Nur ein Inhalts-Panel zugleich.
+**Seitenpanel:** Befehle & Skills, Buch, Suche & Sessions — Desk links an der Rail, Web Overlay rechts; Chat-Breite bleibt. **Graph** = Vollfläche (Ausnahme). `/` im Composer öffnet dasselbe Skills-Panel. Nur ein Inhalts-Panel zugleich.
 
 ### Brauchst du
 
@@ -205,7 +205,6 @@ CSS-Tokens u. a. in `client/src/styles.css` (`--bg`, `--user`, `--assistant`, Sn
 | **Stift** | Neuer Chat | Frische ACP-Session, leerer Verlauf (TUI `/new` — Disk bleibt) |
 | **Befehle** | Legende | Filterbare Befehls-Legende (Slash, Composer, Leiste) |
 | **Buch** (unten) | Handbuch | Seitenpanel: Kurzhandbuch · Legende (Desk an der Rail / Web Overlay) |
-| **4 Kästchen** | Kalender | **Seitenpanel** Plan/Aktivität (Desk Rail / Web Overlay; Chat steht) · Graph = Vollfläche |
 | **Wiki (i)** | Wiki | Öffnet den Wiki-Index (`.md`) in Obsidian / Standard-App |
 | **Workspace** | Ordner | Öffnet den aktuellen Arbeitsordner (`cwd`) im Finder |
 | **Theme** | Hell/Dunkel | Darstellung umschalten |
@@ -383,43 +382,9 @@ Schließen löscht den Ordner unter `~/.grok/sessions`. Ins Wiki schreibt das ni
 
 ---
 
-## 8. Aktivitäts-Kalender
+## 8. Zeitpläne und Aufgaben
 
-Symbol: **4 Kästchen** in der linken Leiste. Öffnet ein **Seitenpanel** (Desk an der Rail links / Web Overlay rechts; Chat bleibt sichtbar; Composer nutzbar). Esc / Schließen. Zwei Tabs: **Plan** und **Aktivität**.
-
-**Ausnahme:** Der **Graph** bleibt Vollfläche (nicht Seitenpanel) — öffnet den Graph, schließt jedes Seitenpanel.
-
-### Tab Plan (Aufgaben + wiederkehrende To-dos)
-
-**Aufgaben:** Kette an einer Antwort → Arbeitsleiste: Beleg (Meldung + Antwort, aufklappbar) + Titel + **Was ist zu tun**. Ohne das Paar keine Aufgabe. Kein Sprung in die Session. Landet unter Plan & Aktivität. **Übernehmen** legt den Startkontext in den Composer — kein automatischer Kopfwechsel. **Erledigt** nimmt die Aufgabe aus dem Plan (kein Pfad). Aufgabe ≠ Task-Freigabe.
-
-Täglich/wöchentlich · **Fertig wenn** · Pause · Einmal jetzt · Löschen. Nach erfolgreichem Lauf: **Fertig** löscht die To-do. Leerlauf (`LEER`) ist nicht Erfolg.
-
-Neue wiederkehrende Arbeit nicht jeden Morgen im Chat erklären. Skill **`einmal-job`**: erst 1× mit Plan→Ja in der Session, dann hier **Neu**. Irreversibles (löschen, senden, buchen, kündigen) wartet auf Ja. Leben-Admin nicht in den Vault.
-
-### Heatmap (Tab Aktivität, Grok)
-
-| Kästchen im Icon | Bedeutung |
-|------------------|-----------|
-| Rot | Apfel (Snack-Stil) |
-| Dunkel + Punkt | Kopf / Peak-Tag |
-| Gold | mittlere Aktivität |
-| Hellgold | leichte Aktivität |
-
-- **Gelb/Gold** = aktiver Tag  
-- **Heller** = weniger Events · **Dunkler** = mehr Events  
-- **Peak** = dunkelstes Kästchen mit kleinem „Auge“ (höchste Frequenz)
-
-### Events & Sessions (Begriffe)
-
-| Begriff | Bedeutung |
-|---------|-----------|
-| **Session** | Ein Chat / eine Arbeitsrunde |
-| **Event** | Ein protokollierter Eintrag in `events.jsonl` (Nachricht, Tool-Schritt, Update …) |
-
-Beispiel: *12 Events · 2 Sessions* = an dem Tag 12 Aktivitätseinträge in 2 verschiedenen Chats.
-
-**Klick** auf ein Kästchen → Sessions dieses Tages → ggf. **Öffnen**.
+Zeitpläne, Aufgaben und die Aktivitätsansicht sind seit 2026-12-21 nicht mehr Teil von Glyph; Wiederkehrendes läuft außerhalb von Glyph. Der Plan einer laufenden Antwort steht weiter in der Leiste über dem Eingabefeld.
 
 ---
 
@@ -436,7 +401,7 @@ Workspace steuert, wo der Agent Dateien liest/schreibt (Standard oft Home oder `
 
 ## 10. Was der Agent in dieser UI kann
 
-**Nicht alle Fähigkeiten gelten für alle Profile.** **grok** hat als einziges Sessions-Liste, Deep Search und Aktivitäts-Kalender. Terminal/Shell und Workspace-Schreiben sind **nicht** bei °_Agent.
+**Nicht alle Fähigkeiten gelten für alle Profile.** **grok** hat als einziges Sessions-Liste und Deep Search. Terminal/Shell und Workspace-Schreiben sind **nicht** bei °_Agent.
 
 **^_tick Freigabe:** `r+w` = Workspace beschreibbar, nicht Auto-Write. Dialog **Einmal** · **Für Auftrag** · **Für Task** — kein „immer“, kein „Für diese Session“. Aktiver Task in der Arbeitsleiste, **Widerrufen** dort. Tool-Karte: *Warum erlaubt?*
 
@@ -466,7 +431,6 @@ Viele `/Befehle` sind **TUI-Builtins**. Im Browser reichen oft **Freitext** + di
 | `/compact [notiz]` | Kontext komprimieren |
 | `/context` · `/session-info` | Status / Context |
 | `/plan` · `/view-plan` | Erst planen, dann umsetzen |
-| `/einmal-job` | Wiederkehrendes 1× mit Ja, dann Kalender → Plan |
 | `/effort low\|medium\|high\|xhigh` | Reasoning-Tiefe (TUI) |
 | `/model <name>` | Modell (TUI) |
 | `/deep-research <query>` | Recherche (UI: Deep Search) |
@@ -532,12 +496,7 @@ GLYPH_UI_CWD="$HOME/mein-projekt" npm run dev
 1. **Lupe** → Session **Schließen** (Disk-Ordner weg)  
 2. Was bleiben soll: **`/merken`**  
 
-### D) Sehen, wann du gearbeitet hast
-
-1. **Kalender** → Heatmap  
-2. Tag anklicken → Sessions des Tages  
-
-### E) Neues Thema, sauberer Kontext
+### D) Neues Thema, sauberer Kontext
 
 1. **Stift** (Neuer Chat)  
 2. Oder **Fork**, wenn du den bisherigen Verlauf behalten und abzweigen willst  
@@ -567,7 +526,6 @@ Diagnose im TUI: **`/doctor`**.
 | `server/index.js` | Express + WebSocket, spawnt das aktive Agent-Profil … stdio, ACP-Bridge |
 | `server/agents.js` | Agent-Profile (grok, ^_tick, °_Agent) + Auflösung |
 | `server/sessions.js` | Session-Liste, Close, Transcript |
-| `server/activity.js` | Heatmap aus `events.jsonl` |
 | `server/wiki-archive.js` | Wiki-Root (kein Session-Dump mehr) |
 
 Glyph ist ein **ACP-Client**, kein Modell-Client: Ein Profil zu wechseln bedeutet, ein anderes
@@ -585,7 +543,7 @@ Aktives Profil wird beim Start aus `GLYPH_AGENT` übernommen (Default: `grok`).
 
 | Profil | Spawnt | Hinweis |
 |--------|--------|---------|
-| **grok** (Default) | `grok agent --always-approve --no-leader stdio` | `GROK_BIN`; volle Fähigkeiten (Sessions, Deep Search, Aktivität) |
+| **grok** (Default) | `grok agent --always-approve --no-leader stdio` | `GROK_BIN`; volle Fähigkeiten (Sessions, Deep Search) |
 | **^_tick** (id `_tick`) | `node server/glyph-agent-acp.mjs` + `GLYPH_AGENT_MODE=tick` | Routine-Kopf: `memory-wiki/Routinen/` (Daily/Inbox/Blocked/Done/Log) + Plan & Aktivität per Chat (RoutineOverview/Jobs/Plan/Set/Run); Plan-Tab mit **Routine-Lage** (Kacheln + Job-Dateien + letzter Lauf); erbt Workspace-Tools, Write/Shell mit Freigabe (Einmal / Auftrag / Task) |
 | **°_Agent** (id `glyph-agent`) | `node server/glyph-agent-acp.mjs` | Vault/Tools + Cloud-Antwort; dünne ACP-Brücke zum lokalen Dienst auf `127.0.0.1:18899` |
 
@@ -678,7 +636,7 @@ Volle Details + Beispiele: siehe README → „Anhänge & Uploads".
 - [ ] Workspace passt (Tooltip auf Glyph #0.9.0 / Workspace-Button / `GLYPH_UI_CWD`)  
 - [ ] Desk: Enter = senden · Handy: Tastatur-Enter = Zeile, Kopf = senden 
 - [ ] Während Arbeit: Text → Queue, leer → Stop  
-- [ ] Sessions: Lupe · Aktivität: Kalender · Wissen: Wiki  
+- [ ] Sessions: Lupe · Wissen: Wiki  
 - [ ] Sprache (nur grok): `XAI_API_KEY` (falls nötig) · Mic diktieren · Lautsprecher vorlesen  
 
 ---

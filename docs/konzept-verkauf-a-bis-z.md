@@ -25,7 +25,7 @@
 
 - Leerbild: „Womit kann ich helfen?" · „Screenshot **einfügen** · Datei **ziehen**".
 - Schnellstart-Knöpfe mit **festen Texten** (keine Modell-Zufälle):
-  **Was ist Glyph?** · **So arbeitest du** · **Befehle** · **Im Vault suchen** (setzt den Such-Modus).
+  **Was kann Glyph?** · **Befehle** · **Im Vault suchen** (setzt den Such-Modus).
 - Quellen erscheinen als **Knöpfe** (WEB/PDF/MD) und öffnen das Seitenfenster. Gesperrte Webseiten
   kommen als Textansicht, „Browser" öffnet das Original.
 

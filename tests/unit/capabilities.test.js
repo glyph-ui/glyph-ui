@@ -11,8 +11,8 @@ test("Capability-Testmatrix", async (t) => {
   const profiles = buildAgentProfiles({ PATH: "/nonexistent-dir-xyz" });
 
   const cases = {
-    grok: { sessionList: true, activity: true, swarm: false },
-    "glyph-agent": { sessionList: false, activity: false, swarm: true },
+    grok: { sessionList: true, swarm: false },
+    "glyph-agent": { sessionList: false, swarm: true },
   };
 
   for (const [id, expected] of Object.entries(cases)) {
@@ -20,7 +20,6 @@ test("Capability-Testmatrix", async (t) => {
       const p = findAgent(profiles, id);
       assert.ok(p, `Profil ${id} fehlt`);
       assert.equal(p.capabilities.sessionList, expected.sessionList, `${id}: sessionList`);
-      assert.equal(p.capabilities.activity, expected.activity, `${id}: activity`);
       assert.equal(p.capabilities.swarm, expected.swarm, `${id}: swarm`);
       assert.equal(p.capabilities.sessionHistory, true, `${id}: sessionHistory`);
       assert.equal(p.capabilities.summarize, undefined, `${id}: kein summarize`);

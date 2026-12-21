@@ -37,11 +37,6 @@ const COMMAND_LEGEND = [
         desc: "Kurzhandbuch und UI-Legende als Seitenpanel (Desk an der Rail / Web Overlay). Tab Legende = Bedienung erklären; Skills/Agent-Commands ausführen nur unter „Befehle und Skills“.",
       },
       {
-        cmd: "Glyph · Plan & Aktivität",
-        need: "optional",
-        desc: "Kalender-Icon → Seitenpanel (Desk links an der Rail / Web Overlay rechts; Chat bleibt; Graph = Vollfläche-Ausnahme). Tab Plan = Aufgaben + To-dos (Übernehmen → Composer, Panel darf offen bleiben). Tab Aktivität = Heatmap (Grok). ACP-Session-Plan = Leiste über dem Composer.",
-      },
-      {
         cmd: "Wiki (i)",
         need: "optional",
         desc: "Öffnet Wiki-Index als .md (00 Index / WIKI.md / index.md) in Obsidian oder Standard-App.",
@@ -305,7 +300,7 @@ const SHORT_HANDBOOK = [
     id: "layout",
     title: "Oberfläche",
     body: [
-      "Links: Kalender, Lupe, **Graph**, Neuer Chat, **Befehle und Skills**, Wiki, Workspace, Theme, UI neu laden, **Buch** (Handbuch · UI-Legende). Kalender & Skills = **Seitenpanel** (Chat bleibt); **Graph** = Vollfläche.",
+      "Links: Lupe, **Graph**, Neuer Chat, **Befehle und Skills**, Wiki, Workspace, Theme, UI neu laden, **Buch** (Handbuch · UI-Legende). Skills = **Seitenpanel** (Chat bleibt); **Graph** = Vollfläche.",
       "Header links: Glyph #0.9.0 · Term · ACP. cwd nicht in der Zeile (Tooltip / Workspace-Button). Rechts: Profil · Modell-Pille (eingesetztes Modell, nicht Primary→Reserve) · Kette.",
       "glyph-ui.com: Header Stift · Befehle · Theme · Aufladen · **UI neu laden**. Keine Kette (Beenden).",
       "Mitte: Chat-Verlauf (Markdown).",
@@ -321,7 +316,6 @@ const SHORT_HANDBOOK = [
       ["Graph", "Direkt unter der Lupe · Köpfe um Glyph · Punkt → Legende"],
       ["Stift", "Neuer Chat (wie TUI /new — Disk bleibt)"],
       ["Buch", "Handbuch · UI-Legende"],
-      ["Kalender", "Seitenpanel Plan/Aktivität (Chat bleibt) · Heatmap (Grok)"],
       ["Wiki", "Wiki-Index (.md) in Obsidian / Standard-App"],
       ["Ordner", "Aktuellen Workspace (cwd) im Finder öffnen"],
       ["Theme", "Hell / Dunkel"],
@@ -400,18 +394,7 @@ const SHORT_HANDBOOK = [
       "**Fortsetzen:** Lupe → Session öffnen → weiterchatten.",
       "**Aufräumen:** Lupe → Schließen (Disk). Wissen: `/merken`.",
       "**Merken:** `/merken` → Karte zeigen → Ja. Ohne Suchwert ablehnen.",
-      "**Aktivität:** Kalender → Tag → Sessions.",
       "**Neues Thema:** Stift (/new, Disk bleibt) oder Fork (Abzweig mit Verlauf).",
-      "**Aufgabe übergeben:** Kette an der Antwort → Beleg hängt (Meldung + Antwort). **Was ist zu tun** = Korrektur. **Übernehmen** in den Composer, kein Auto-Kopfwechsel.",
-    ],
-  },
-  {
-    id: "aufgaben",
-    title: "Aufgaben (Übergabe)",
-    body: [
-      "Kette an einer Antwort: Arbeitsleiste, Beleg (Meldung + Antwort, aufklappbar) + Titel + **Was ist zu tun**. Ohne das Paar keine Aufgabe. Kein Session-Sprung.",
-      "Liegt unter **Plan & Aktivität**. **Übernehmen** → Composer. **Erledigt** nimmt die Aufgabe aus dem Plan (kein Pfad).",
-      "Aufgabe ≠ Task-Freigabe, ≠ wiederkehrendes To-do.",
     ],
   },
   {
@@ -438,7 +421,7 @@ const SHORT_HANDBOOK = [
       "✓ Workspace passt (Header-Pfad)",
       "✓ Desk: Enter = senden · Handy: Tastatur-Enter = Zeile, Senden-Knopf = senden",
       "✓ Arbeit: Text → Queue, leer → Stop",
-      "✓ Lupe · Kalender · Wiki · Mic / Lautsprecher",
+      "✓ Lupe · Wiki · Mic / Lautsprecher",
     ],
   },
 ];

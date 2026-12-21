@@ -162,7 +162,7 @@ Auswahl in der UI (Header), Start-Profil via `GLYPH_AGENT` (Default `grok`).
 
 | Profil | Spawnt | Hinweis |
 |--------|--------|---------|
-| **grok** (Default) | `grok agent --always-approve --no-leader stdio` | Volle Fähigkeiten (Sessions, Deep Search, Aktivität) |
+| **grok** (Default) | `grok agent --always-approve --no-leader stdio` | Volle Fähigkeiten (Sessions, Deep Search) |
 | **^_tick** | `node server/glyph-agent-acp.mjs` + `GLYPH_AGENT_MODE=tick` | Routine-Kopf: `memory-wiki/Routinen/` (Daily/Inbox/…) + Plan & Aktivität per Chat; Plan-Tab zeigt die **Routine-Lage** (offene To-dos, offene Aufgaben, Job-Ordner); erbt Workspace-Tools, Write/Shell mit Glyph-Freigabe |
 | **°_Agent** (id `glyph-agent`) | `node server/glyph-agent-acp.mjs` | Dünne Brücke zum lokalen glyph-agent-Dienst (Vault/Tools + Cloud-Antwort) |
 

@@ -101,13 +101,11 @@ export function resolveClaudeCommand(env = process.env) {
  * @property {string} [via]
  * @property {string} [hint]
  * @property {NodeJS.ProcessEnv | Record<string, string>} [env]
- * @property {{ deepSearch: boolean, swarm: boolean, activity: boolean, sessionList: boolean, sessionHistory: boolean, routines: boolean }} capabilities
+ * @property {{ deepSearch: boolean, swarm: boolean, sessionList: boolean, sessionHistory: boolean }} capabilities
  *   - deepSearch     : Grok-only Multi-Quellen-Recherche
  *   - swarm          : °_Agent / ^_tick — Planer+Suche+Synthese (Engine)
- *   - activity       : Aktivitäts-Kalender (liest ~/.grok/events.jsonl)
  *   - sessionList    : persistente Session-Liste (nur grok, ~/.grok/sessions)
  *   - sessionHistory : aktiver In-Memory-Verlauf der aktuellen Session (über ACP session/history)
- *   - routines       : ^_tick — Routine-Lage im Plan-Tab (Job-Ordner, offene To-dos/Aufgaben)
  */
 
 /**
@@ -129,7 +127,7 @@ export function buildAgentProfiles(env = process.env) {
       // Messung 2026-12-12: bei medium noch ~40% Denken, 9–37 Runden je Antwort.
       args: ["agent", "--always-approve", "--no-leader", "--reasoning-effort", "low", "stdio"],
       via: "bin",
-      capabilities: { deepSearch: true, swarm: false, activity: true, sessionList: true, sessionHistory: true, routines: false },
+      capabilities: { deepSearch: true, swarm: false, sessionList: true, sessionHistory: true },
     },
     {
       id: "glyph-agent",
@@ -142,7 +140,7 @@ export function buildAgentProfiles(env = process.env) {
         GLYPH_AGENT_ACP_NAME: "°_Agent",
       },
       hint: "B+: VaultFind + Web + ReadPdf/ReadDoc · Cloud-Antwort · kein Shell · Diff+Backup · :18899",
-      capabilities: { deepSearch: false, swarm: true, activity: false, sessionList: false, sessionHistory: true, routines: false },
+      capabilities: { deepSearch: false, swarm: true, sessionList: false, sessionHistory: true },
     },
   ];
 }

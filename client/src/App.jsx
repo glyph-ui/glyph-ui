@@ -22,7 +22,6 @@ import { PromptHistoryPopup } from "./components/PromptHistoryPopup.jsx";
 import { RewindPicker } from "./components/RewindPicker.jsx";
 import { SlashHighlightedText } from "./components/SlashHighlightedText.jsx";
 import { VaultSearchHits } from "./components/VaultSearchHits.jsx";
-import { TaskHandoffDialog } from "./components/TaskHandoffDialog.jsx";
 import { ImageLightbox } from "./components/ImageLightbox.jsx";
 import {
   findSlashHighlightRanges,
@@ -66,7 +65,6 @@ import {
   IconCommands,
   IconLage,
   IconBook,
-  IconCalendar,
   IconWiki,
   IconWorkspace,
   IconTheme,
@@ -130,7 +128,6 @@ import { GRANT_DEMO_REQ, TASK_DEMO } from "./utils/codeGrants.js";
 import {
   TRANSCRIPT_WINDOW,
   formatToolText,
-  priorUserMessage,
   transcriptWindow,
   upsertToolMessage,
 } from "./utils/messages.js";
@@ -187,11 +184,6 @@ const CommandLegend = lazyPart(() =>
     default: m.CommandLegend,
   })),
 );
-const ActivityCalendar = lazyPart(() =>
-  import("./components/ActivityCalendar.jsx").then((m) => ({
-    default: m.ActivityCalendar,
-  })),
-);
 
 /** Fehlt ein Teil nach einem Update: Hinweis statt Absturz, der Chat bleibt. */
 function lazyPart(load) {
@@ -216,25 +208,7 @@ function formatMsgClock(at) {
   }
 }
 
-/** Selbstdarstellung für glyph-ui.com — feste Festlegung, kein Modellaufruf. */
-const ABOUT_GLYPH = `**Glyph** ist dein Recherche-Assistent – ein Kollege, der erst nachschlägt und dann antwortet.
-
-**Was Glyph für dich tut**:
-
-- **Fachfragen beantworten (Search)** – Glyph recherchiert im Internet und antwortet mit Quellenlinks. Deine Unterlagen sieht Glyph dabei nicht.
-- **Texte formulieren (Write)** – E-Mails, Berichte, Notizen: Glyph glättet deinen Text oder baut ihn nach Auftrag um, ohne Recherche und ohne etwas dazuzuerfinden.
-- **Fundstellen liefern (Vault)** – durchsucht die freigegebene Wissenssammlung (PDFs, Word-Vorlagen, Notizen) und zeigt dir, wo es steht. Jede Fundstelle ist anklickbar.
-- **Große Aufgaben (Swarm)** – plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
-
-**Gut zu wissen:** Glyph liest nur, es ändert und speichert nichts. Bitte keine Personen- oder Firmendaten eingeben.
-
-Kurz gesagt: kein typischer Chatbot, sondern ein Searchbot.`;
-
-/** Kurzhinweis zum Knopf „Im Vault suchen“ — feste Festlegung. */
-const VAULT_HINT_TEXT = `**Im Vault suchen** ist aktiv.
-Tippe deine Frage unten ein und sende ab — Glyph sucht dann in den angeschlossenen Wissenssammlungen und zeigt dir die Fundstellen zum Anklicken. Eine Fundstelle kannst du mit in die nächste Frage nehmen.`;
-
-/** Sendearten für glyph-ui.com — feste Festlegung, kein Modellaufruf. */
+/** „Was kann Glyph?“ — feste Festlegung, kein Modellaufruf. */
 const SEND_MODES_HELP = `Drei Arten, wie du mit Glyph arbeiten kannst — kurz erklärt:
 
 **Chat** — das normale Gespräch.
@@ -249,7 +223,7 @@ Glyph plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 Faustregel: klein und schnell → Chat, in den Wissenssammlungen → Vault, groß oder belegt → Swarm.`;
 
 /** Sendearten auf °_Agent — Search ist die Beschriftung, die Aktion bleibt Chat. */
-const SEND_MODES_HELP_AGENT = `Vier Arten, mit Glyph zu arbeiten:
+const SEND_MODES_HELP_AGENT = `**Glyph** ist dein Recherche-Assistent – ein Kollege, der erst nachschlägt und dann antwortet. Vier Arten, damit zu arbeiten:
 
 **Search** – die normale Frage.
 Glyph recherchiert im Internet und antwortet mit Quellenlinks. Deine Unterlagen sieht Glyph dabei nicht – dafür gibt es Vault.
@@ -263,14 +237,16 @@ Glyph durchsucht Auditberichte, Vorlagen, Notizen und PDFs und zeigt die Fundste
 **Swarm** – für große Aufgaben, die belegt sein müssen.
 Glyph plant, sucht in mehreren Quellen und liefert das Ergebnis mit Fundstellen.
 
-Faustregel: Antwort gesucht → Search · Text formulieren → Write · Fundstelle gesucht → Vault · groß und belegpflichtig → Swarm.`;
+Faustregel: Antwort gesucht → Search · Text formulieren → Write · Fundstelle gesucht → Vault · groß und belegpflichtig → Swarm.
+
+**Gut zu wissen:** Glyph liest nur, es ändert und speichert nichts. Bitte keine Personen- oder Firmendaten eingeben.`;
 
 const COMPOSER_MODE_HELP = {
   chat: "Normale Nachricht an Glyph",
   "deep-search": "Hintergrund-Recherche mit Quellen",
   fork: "Session branchen — Text = optionale Directive",
   swarm: "Planer, Suche und Synthese mit Quellen",
-  vault: "Arbeits-Vault beim Senden, Treffer in der Leiste",
+  vault: "Glyph sucht in den Unterlagen, Fundstellen zum Anklicken",
   write: "Glyph formuliert deinen Text, ohne Recherche",
 };
 
@@ -378,24 +354,11 @@ function AppInner() {
     return () => {
       cancelled = true;
     };
-  }, [seat]);  /** Ausgewählter Beleg für eine gemeinsame Kopf-zu-Kopf-Aufgabe. `?handoff=demo`. */
-  const [taskHandoff, setTaskHandoff] = useState(() => {
-    if (typeof window === "undefined") return null;
-    try {
-      return new URLSearchParams(window.location.search).get("handoff") === "demo"
-        ? {
-            message: { text: "Apfel sitzt über dem Kopf." },
-            userMessage: { text: "Bitte den Apfel-Button verschieben" },
-          }
-        : null;
-    } catch {
-      return null;
-    }
-  });
+  }, [seat]);
   const [cwd, setCwd] = useState("");
   /**
    * Active ACP agent + the catalog to switch between. Capabilities decide
-   * which grok-only controls stay usable (Deep Search, sessions, calendar).
+   * which grok-only controls stay usable (Deep Search, sessions).
    */
   const [agent, setAgent] = useState(null);
   const [agents, setAgents] = useState([]);
@@ -447,7 +410,7 @@ function AppInner() {
   /** ACP execution plan (agent todo list) — slim bar above composer. */
   const [planEntries, setPlanEntries] = useState([]);
   const [planCollapsed, setPlanCollapsed] = useState(false);
-  /** × an der Plan-Leiste: Leiste aus, Einträge bleiben unter Kalender → Tab Plan. */
+  /** × an der Plan-Leiste: ausgeblendet bis zum nächsten Plan. */
   const [planBarHidden, setPlanBarHidden] = useState(false);
   const [rewindOpen, setRewindOpen] = useState(false);
   const [rewindBusy, setRewindBusy] = useState(false);
@@ -563,12 +526,11 @@ function AppInner() {
     }
     return "handbook";
   });
-  /** P6: content drawer — null | skills | plan | book | search (XOR; Graph closes). */
+  /** P6: content drawer — null | skills | book | search (XOR; Graph closes). */
   const [drawer, setDrawer] = useState(() => {
     if (typeof window === "undefined") return null;
     try {
       const q = new URLSearchParams(window.location.search);
-      if (q.has("plan") || q.has("cal")) return "plan";
       const b = q.get("buch");
       if (b && b !== "lage" && b !== "graph") return "book";
       if (q.has("sessions") || q.has("suche") || q.has("search")) return "search";
@@ -580,7 +542,6 @@ function AppInner() {
   const openDrawer = useCallback((kind, opts = {}) => {
     if (
       kind !== "skills" &&
-      kind !== "plan" &&
       kind !== "book" &&
       kind !== "search"
     ) {
@@ -601,7 +562,6 @@ function AppInner() {
   }, []);
   const closeDrawer = useCallback(() => setDrawer(null), []);
   const showExtensions = drawer === "skills";
-  const showCalendar = drawer === "plan";
   const showBook = drawer === "book";
   const showSearch = drawer === "search";
   /** Desk: left beside rail; Web: forced overlay-right (no chat squash). */
@@ -3327,11 +3287,8 @@ function AppInner() {
   const canSwarmAction = caps ? Boolean(caps.swarm) : true;
   // Fork: ^_Code und Grok Build — im °_Agent gesperrt (keine Session-Übersicht).
   const canForkAction = canFork(agent?.id);
-  // Session-Lupe (persistent) nur bei sessionList:true (Grok); Aktivität nur bei activity:true.
+  // Session-Lupe (persistent) nur bei sessionList:true (Grok).
   const canBrowseSessions = caps ? Boolean(caps.sessionList) : true;
-  const canSeeActivity = caps ? Boolean(caps.activity) : true;
-  /** Routine-Lage (Job-Ordner, offene To-dos/Aufgaben): nur Köpfe mit der Fähigkeit. */
-  const canSeeRoutines = caps ? Boolean(caps.routines) : false;
   const agentLabel = agent?.label || "Agent";
   /**
    * Kopfzeile: der aktive Kopf — klar benannt (Grok / Code / Agent).
@@ -3403,7 +3360,6 @@ function AppInner() {
   }, [webSurface, isAgentProfile]);
 
   // Same for panels that are open when the agent changes under them.
-  // Kalender-Panel bleibt offen (Tab Plan gilt für alle Profile; Aktivität ggf. deaktiviert).
   useEffect(() => {
     if (!canBrowseSessions && drawer === "search") setDrawer(null);
   }, [canBrowseSessions, drawer]);
@@ -3611,55 +3567,6 @@ function AppInner() {
     if (!el) return;
     requestAnimationFrame(() => setScrollHud(scrollMetrics(el)));
   }, [messages.length, isWorking, webUnlocked]);
-
-  // Wiederkehrende To-dos: Systemzeile im Chat wenn UI offen (Q20=B)
-  const recurringEventsAfterRef = useRef("");
-  useEffect(() => {
-    let cancelled = false;
-    const poll = async () => {
-      try {
-        const after = recurringEventsAfterRef.current;
-        const q = after ? `?after=${encodeURIComponent(after)}` : "";
-        const res = await fetch(`/api/recurring/events${q}`);
-        const j = await res.json().catch(() => ({}));
-        if (!res.ok || cancelled) return;
-        const events = Array.isArray(j.events) ? j.events : [];
-        if (!events.length) return;
-        // Erster Poll: nur Cursor setzen, keine Flut alter Events
-        if (!recurringEventsAfterRef.current) {
-          const last = events[events.length - 1];
-          recurringEventsAfterRef.current = String(last.ts || "");
-          return;
-        }
-        for (const ev of events) {
-          if (ev.ts) recurringEventsAfterRef.current = String(ev.ts);
-          if (ev.type !== "run") continue;
-          const title = String(ev.title || ev.id || "To-do");
-          const ok = Boolean(ev.ok);
-          const preview = String(ev.preview || "").trim();
-          const line = ok
-            ? `To-do fertig: ${title}${preview ? ` — ${preview.slice(0, 160)}` : ""}`
-            : `To-do Fehler: ${title}${preview ? ` — ${preview.slice(0, 160)}` : ""}`;
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `recurring-${ev.ts || Date.now()}-${ev.id || ""}`,
-              role: "system",
-              text: line,
-            },
-          ]);
-        }
-      } catch {
-        /* offline ok */
-      }
-    };
-    void poll();
-    const id = window.setInterval(poll, 20000);
-    return () => {
-      cancelled = true;
-      window.clearInterval(id);
-    };
-  }, []);
 
   // Keep streaming mirror in sync (e.g. after history load / finalize)
   useEffect(() => {
@@ -4217,63 +4124,25 @@ function AppInner() {
   // Web-Startansicht: Frage, Eingabefeld und Vorschläge zusammen in der Mitte.
   // Mit der ersten Nachricht rückt das Eingabefeld nach unten.
   const webStart = webSurface && visibleMessages.length === 0;
+  // Aufgaben-Knöpfe schalten nur die Sendeart um (zweiter Klick: zurück auf
+  // Search). Kein künstlicher Chat, die Startansicht bleibt stehen.
+  const starterMode = (action, label) => (
+    <button
+      type="button"
+      className="empty-starter-chip"
+      aria-pressed={sendAction === action}
+      onClick={() => {
+        setSendAction(sendAction === action ? "chat" : action);
+        composerRef.current?.focus();
+      }}
+    >
+      {label}
+    </button>
+  );
   const starters = (
     <div className="empty-starters" role="group" aria-label="Schnellstart">
-      {webSurface && isAgentProfile ? (
-        <button
-          type="button"
-          className="empty-starter-chip"
-          onClick={() => {
-            setSendAction("write");
-            composerRef.current?.focus();
-          }}
-        >
-          Text schreiben
-        </button>
-      ) : null}
-      {isAgentProfile ? (
-        <button
-          type="button"
-          className="empty-starter-chip"
-          onClick={() => {
-            // Modus einschalten und kurz erklären — wie die
-            // anderen Schnellstart-Knöpfe (Meldung 2026-10-03).
-            setSendAction("vault");
-            composerRef.current?.focus();
-            const tv = Date.now();
-            setMessages((prev) => [
-              ...prev,
-              {
-                id: `user-${tv}`,
-                role: "user",
-                text: "Im Vault suchen",
-                synthetic: true,
-                at: tv,
-              },
-              {
-                id: `assistant-${tv}-vault`,
-                role: "assistant",
-                text: VAULT_HINT_TEXT,
-                streaming: false,
-                protocolCollapsed: true,
-                at: tv + 1,
-              },
-            ]);
-            requestAnimationFrame(() => scrollToBottom({ force: true }));
-          }}
-        >
-          Im Vault suchen
-        </button>
-      ) : null}
-      {canSeeRoutines ? (
-        <button
-          type="button"
-          className="empty-starter-chip"
-          onClick={() => openDrawer("plan")}
-        >
-          Routinen
-        </button>
-      ) : null}
+      {webSurface && isAgentProfile ? starterMode("write", "Text schreiben") : null}
+      {isAgentProfile ? starterMode("vault", "Im Vault suchen") : null}
       {/* Web: „Befehle“ steht schon oben und im Eingabefeld. */}
       {webSurface ? null : (
         <button
@@ -4288,7 +4157,7 @@ function AppInner() {
         type="button"
         className="empty-starter-chip"
         onClick={() => {
-          // Feste Selbstdarstellung: sofort, kostenlos, immer gleich
+          // Feste Antwort: sofort, kostenlos, immer gleich
           // (Meldung 2026-10-03) — kein Modellaufruf, keine Suche.
           const t = Date.now();
           setMessages((prev) => [
@@ -4296,42 +4165,12 @@ function AppInner() {
             {
               id: `user-${t}`,
               role: "user",
-              text: "Was ist Glyph?",
+              text: "Was kann Glyph?",
               synthetic: true,
               at: t,
             },
             {
               id: `assistant-${t}-about`,
-              role: "assistant",
-              text: ABOUT_GLYPH,
-              streaming: false,
-              protocolCollapsed: true,
-              at: t + 1,
-            },
-          ]);
-          requestAnimationFrame(() => scrollToBottom({ force: true }));
-        }}
-      >
-        Was ist Glyph?
-      </button>
-      <button
-        type="button"
-        className="empty-starter-chip"
-        onClick={() => {
-          // Feste Festlegung: sofort, kostenlos, immer gleich —
-          // kein Modellaufruf, keine Suche (Meldung 2026-10-03).
-          const t = Date.now();
-          setMessages((prev) => [
-            ...prev,
-            {
-              id: `user-${t}`,
-              role: "user",
-              text: "Wie arbeite ich mit Glyph?",
-              synthetic: true,
-              at: t,
-            },
-            {
-              id: `assistant-${t}-modes`,
               role: "assistant",
               text: isAgentProfile ? SEND_MODES_HELP_AGENT : SEND_MODES_HELP,
               streaming: false,
@@ -4342,7 +4181,7 @@ function AppInner() {
           requestAnimationFrame(() => scrollToBottom({ force: true }));
         }}
       >
-        So arbeitest du
+        Was kann Glyph?
       </button>
     </div>
   );
@@ -4357,16 +4196,6 @@ function AppInner() {
         className="side-rail"
         aria-label="Hauptaktionen"
       >
-        <button
-          type="button"
-          className="side-rail-btn"
-          onClick={() => (showCalendar ? closeDrawer() : openDrawer("plan"))}
-          title="Plan & Aktivität — wiederkehrende To-dos + Heatmap"
-          aria-label="Plan und Aktivität"
-          aria-pressed={showCalendar}
-        >
-          <IconCalendar />
-        </button>
         <button
           type="button"
           className="side-rail-btn"
@@ -4886,7 +4715,7 @@ function AppInner() {
                       {transcript.hiddenCount} ältere Nachrichten
                     </button>
                   ) : null}
-                  {transcript.visible.map((m, messageIndex) => {
+                  {transcript.visible.map((m) => {
                   if (m.role === "tool") {
                     return (
                       <article
@@ -4898,10 +4727,6 @@ function AppInner() {
                       </article>
                     );
                   }
-                  const priorUser = priorUserMessage(
-                    visibleMessages,
-                    transcript.start + messageIndex,
-                  );
                   const roleLabel =
                     m.role === "user"
                       ? "Du"
@@ -4969,22 +4794,6 @@ function AppInner() {
                           }}
                         >
                           <IconRewind size={18} />
-                        </button>
-                      ) : null}
-                      {m.role === "assistant" && priorUser ? (
-                        <button
-                          type="button"
-                          className="msg-action-btn msg-bottom-btn"
-                          title="Als Fehlermeldung"
-                          aria-label="Als Fehlermeldung"
-                          onClick={() => {
-                            setTaskHandoff({
-                              message: m,
-                              userMessage: priorUser,
-                            });
-                          }}
-                        >
-                          <IconLink size={18} />
                         </button>
                       ) : null}
                       {m.role === "assistant" ? (
@@ -5233,7 +5042,6 @@ function AppInner() {
               collapsed={planCollapsed}
               onToggle={() => setPlanCollapsed((c) => !c)}
               onDismiss={() => {
-                // Leiste aus — Plan bleibt unter Kalender-Icon → Tab Plan
                 setPlanBarHidden(true);
                 setPlanCollapsed(false);
               }}
@@ -5250,19 +5058,6 @@ function AppInner() {
               src={zoomedImage.src}
               name={zoomedImage.name}
               onClose={() => setZoomedImage(null)}
-            />
-          ) : null}
-          {taskHandoff ? (
-            <TaskHandoffDialog
-              source={agent?.id || "glyph-agent"}
-              message={taskHandoff.message}
-              userMessage={taskHandoff.userMessage}
-              onClose={() => setTaskHandoff(null)}
-              onUsePrompt={(prompt) => {
-                setInput(prompt);
-                setTaskHandoff(null);
-                composerRef.current?.focus();
-              }}
             />
           ) : null}
           {isAgentProfile && (vaultSearchBusy || vaultHits || vaultSearchError) ? (
@@ -6017,26 +5812,6 @@ function AppInner() {
         side={drawerSide}
         mode={drawerMode}
       />
-      {showCalendar ? (
-        <Suspense fallback={null}>
-          <ActivityCalendar
-            open={showCalendar}
-            onClose={closeDrawer}
-            onOpenSession={handleOpenSession}
-            side={drawerSide}
-            mode={drawerMode}
-            onUseTask={(prompt) => {
-              setInput(prompt);
-              composerRef.current?.focus();
-            }}
-            canSeeActivity={canSeeActivity}
-            canSeeRoutines={canSeeRoutines}
-            ownerLabel={agent?.id === "_tick" ? "^_tick" : "den Kopf"}
-          />
-        </Suspense>
-      ) : null}
-
-
     </div>
   );
 }

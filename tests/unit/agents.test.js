@@ -96,18 +96,14 @@ test("buildAgentProfiles", async (t) => {
     assert.deepEqual(findAgent(profiles, "grok").capabilities, {
       deepSearch: true,
       swarm: false,
-      activity: true,
       sessionList: true,
       sessionHistory: true,
-      routines: false,
     });
     assert.deepEqual(findAgent(profiles, "glyph-agent").capabilities, {
       deepSearch: false,
       swarm: true,
-      activity: false,
       sessionList: false,
       sessionHistory: true,
-      routines: false,
     });
     assert.equal(findAgent(profiles, "glyph-agent").env?.GLYPH_AGENT_MODE, "agent");
   });

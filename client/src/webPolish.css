@@ -22,14 +22,25 @@
   }
 }
 
-/* Schnellstart auf der Web-Fläche: zwei ruhige Reihen (2 + 2) statt 3 + 1,
-   gleich breite Knöpfe. */
+/* Gewählte Aufgabe am Knopf zeigen — neutral, ohne Akzentfarbe. */
+.empty-starter-chip[aria-pressed="true"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 55%, transparent);
+  background: color-mix(in srgb, var(--text) 14%, var(--panel));
+}
+
+/* Schnellstart auf der Web-Fläche: zwei gleich breite Knöpfe je Reihe,
+   ein einzelner letzter Knopf nimmt die ganze Reihe. */
 :root.web-surface .empty-starters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: max-content;
   max-width: 100%;
   margin-inline: auto;
+}
+
+:root.web-surface .empty-starter-chip:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 /* Symbole oben rechts: kurzer Text beim Darüberfahren, beim Fokus per

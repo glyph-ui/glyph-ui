@@ -145,8 +145,6 @@ const WEB_ADMIN_PREFIXES = [
   "/api/code/",
   "/api/wiki/open",
   "/api/workspace/open",
-  "/api/activity",
-  "/api/recurring",
   "/api/voice",
   "/api/tts",
 ];

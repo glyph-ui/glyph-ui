@@ -8,7 +8,7 @@
 
 const WIDE = {
   vaultHits: "Treffer in der Leiste anwählen · Mit Auswahl senden",
-  vault: "Vault… Arbeitsordner, Treffer in der Leiste",
+  vault: "Wonach soll ich in den Unterlagen suchen?",
   "deep-search": "Deep Search Query… z. B. Compare Postgres 17 vs MySQL 9",
   swarm: "Thema eingeben — Swarm sucht und belegt mit Quellen",
   write: "Text oder Stichpunkte einfügen — optional mit Auftrag, z. B. „als E-Mail“",
@@ -17,7 +17,7 @@ const WIDE = {
 
 const NARROW = {
   vaultHits: "Treffer anwählen, dann senden",
-  vault: "Im Vault suchen …",
+  vault: "In den Unterlagen suchen …",
   "deep-search": "Thema für Deep Search …",
   swarm: "Thema für Swarm …",
   write: "Text oder Stichpunkte …",

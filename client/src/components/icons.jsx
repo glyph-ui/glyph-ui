@@ -2,7 +2,6 @@
  * Copyright (c) 2026 Alexander Hubert
  * SPDX-License-Identifier: MIT
  */
-import { GlyphMark } from "./EgyptMarks.jsx";
 import { TabletPhoto } from "./GraphFaces.jsx";
 
 function IconSearch({ size = 20 }) {
@@ -100,13 +99,6 @@ function IconBook({ size = 20 }) {
       />
     </svg>
   );
-}
-
-/**
- * Glyph mark — cartouche + Aten. Activity-calendar action is unchanged.
- */
-function IconCalendar({ size = 20 }) {
-  return <GlyphMark size={size} className="icon-glyph-mark" />;
 }
 
 function IconFolder({ size = 20 }) {
@@ -687,7 +679,6 @@ export {
   IconCommands,
   IconLage,
   IconBook,
-  IconCalendar,
   IconFolder,
   IconWiki,
   IconWorkspace,

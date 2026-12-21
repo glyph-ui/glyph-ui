@@ -5944,6 +5944,7 @@ function AppInner() {
         list={sourceList}
         onPick={pickSource}
         onSearchFolder={isAgentProfile ? searchSourceFolder : undefined}
+        inObsidian={seat === "desk"}
       />
       <ChatFileDrawer
         file={chatFile}

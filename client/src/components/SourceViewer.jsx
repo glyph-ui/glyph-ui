@@ -30,6 +30,7 @@ import {
   IconSplit,
 } from "./icons.jsx";
 import {
+  obsidianUrl,
   shortLinkLabel,
   sourceFileUrl,
   sourceFolder,
@@ -215,6 +216,8 @@ function SourceViewer({
   list = [],
   onPick,
   onSearchFolder,
+  /** Nur am Mac: Dort liegen die Vaults, und dort öffnet sich Obsidian. */
+  inObsidian = false,
 }) {
   const split = useSplitWidth();
   /** Trefferspalte: null = automatisch (offen, wenn genug Platz ist). */
@@ -393,6 +396,7 @@ function SourceViewer({
   }, [isPdf, isWeb, query, hitIndex, mdHits.length, text]);
 
   const vault = sourceVault(file);
+  const obsidian = inObsidian && !isWeb ? obsidianUrl(file) : "";
   const folder = !isWeb ? sourceFolder(file) : "";
   const place =
     !isWeb && (vault || folder) ? (
@@ -656,6 +660,11 @@ function SourceViewer({
                     <IconGlobe size={15} />
                     <span>Website öffnen</span>
                   </button>
+                ) : null}
+                {obsidian ? (
+                  <a className="source-btn" href={obsidian} title="Datei in Obsidian öffnen">
+                    <span>Obsidian</span>
+                  </a>
                 ) : null}
                 {!isWeb || isWebPdf ? (
                   <button

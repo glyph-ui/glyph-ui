@@ -186,8 +186,8 @@ CSS-Tokens u. a. in `client/src/styles.css` (`--bg`, `--user`, `--assistant`, Sn
 | **Lupe** | Sessions | Suche, öffnen; Schließen löscht den Disk-Ordner. Wissen: `/merken` |
 | **Graph** | Graph | Köpfe um Glyph; Vaults/Roots als Punkte. Direkt unter der Lupe |
 | **Stift** | Neuer Chat | Frische ACP-Session, leerer Verlauf (TUI `/new` — Disk bleibt) |
-| **Befehle** | Legende | Filterbare Befehls-Legende (Slash, Composer, Leiste) |
-| **Buch** (unten) | Handbuch | Seitenpanel: Kurzhandbuch · Legende (Desk an der Rail / Web Overlay) |
+| **Befehle** | Befehle & Skills | Liste zum Einfügen ins Eingabefeld; gesendet wird nichts |
+| **Buch** (unten) | Handbuch | Handbuch und Legende im selben Fenster wie eine Quelle: Kapitel als Karten, Suche, Zoom; öffnet links neben der Leiste (nicht auf glyph-ui.com) |
 | **Wiki (i)** | Wiki | Öffnet den Wiki-Index (`.md`) in Obsidian / Standard-App |
 | **Workspace** | Ordner | Öffnet den aktuellen Arbeitsordner (`cwd`) im Finder |
 | **Theme** | Hell/Dunkel | Darstellung umschalten |
@@ -428,7 +428,7 @@ Viele `/Befehle` sind **TUI-Builtins**. Im Browser reichen oft **Freitext** + di
 Vollständige Liste im TUI: **`/docs`**  
 Datei: `~/.grok/docs/user-guide/04-slash-commands.md`
 
-In der App: Symbol **Befehle** (filterbare Legende).
+In der App: Symbol **Befehle**.
 
 ---
 
@@ -621,4 +621,4 @@ Volle Details + Beispiele: siehe README → „Anhänge & Uploads".
 
 ---
 
-*Stand: passend zur lokalen App **Glyph** (Repo-Ordner: `glyph-ui`). In der App: **Buch** ganz unten in der Leiste → Kurzhandbuch; **Befehle** in der Mitte → Legende.*
+*Stand: passend zur lokalen App **Glyph** (Repo-Ordner: `glyph-ui`). In der App: **Buch** ganz unten in der Leiste → Handbuch und Legende.*

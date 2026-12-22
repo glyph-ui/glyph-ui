@@ -6,7 +6,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ErrorBoundary } from "./components/ErrorBoundary.jsx";
 import { UpdateNotice } from "./components/UpdateNotice.jsx";
-import { clearChat, loadChat, saveChat } from "./utils/chatKeep.js";
+import { clearChat, hasKeptChat, loadChat, saveChat } from "./utils/chatKeep.js";
 
 import { AssistantText } from "./components/AssistantText.jsx";
 import { AssistantMeta } from "./components/AssistantMeta.jsx";
@@ -179,9 +179,9 @@ import {
 const GraphModal = lazyPart(() =>
   import("./components/ConnectionMap.jsx").then((m) => ({ default: m.GraphModal })),
 );
-const CommandLegend = lazyPart(() =>
-  import("./components/CommandLegend.jsx").then((m) => ({
-    default: m.CommandLegend,
+const Handbook = lazyPart(() =>
+  import("./components/Handbook.jsx").then((m) => ({
+    default: m.Handbook,
   })),
 );
 
@@ -508,24 +508,6 @@ function AppInner() {
       return "";
     }
   });
-  const [legendTab, setLegendTab] = useState(() => {
-    if (typeof window === "undefined") return "handbook";
-    try {
-      const t = new URLSearchParams(window.location.search).get("buch") || "";
-      if (
-        t === "vaults" ||
-        t === "workspaces" ||
-        t === "bindings" ||
-        t === "handbook" ||
-        t === "legend"
-      ) {
-        return t;
-      }
-    } catch {
-      /* ignore */
-    }
-    return "handbook";
-  });
   /** P6: content drawer — null | skills | book | search (XOR; Graph closes). */
   const [drawer, setDrawer] = useState(() => {
     if (typeof window === "undefined") return null;
@@ -554,15 +536,13 @@ function AppInner() {
         opts.query != null ? String(opts.query) : "",
       );
     }
-    if (kind === "book" && opts.tab) {
-      setLegendTab(opts.tab);
-    }
     composerRef.current?.blur?.();
     setDrawer(kind);
   }, []);
   const closeDrawer = useCallback(() => setDrawer(null), []);
   const showExtensions = drawer === "skills";
-  const showBook = drawer === "book";
+  // Das Handbuch beschreibt die Oberfläche am Mac; im Web gibt es keinen Knopf.
+  const showBook = drawer === "book" && !webSurface;
   const showSearch = drawer === "search";
   /** Desk: left beside rail; Web: forced overlay-right (no chat squash). */
   const drawerSide = webSurface ? "right" : "left";
@@ -580,8 +560,13 @@ function AppInner() {
   // zurückholen. Nur Admin-Fläche — das Web bekommt keinen Schlüssel.
   const [chatKey, setChatKey] = useState("");
   const chatKeptRef = useRef(false);
+  // Bis der Schlüssel da ist, keine Startansicht zeigen: sonst springt das
+  // Eingabefeld beim Neuladen kurz in die Mitte und wieder nach unten.
+  const [chatPending, setChatPending] = useState(() => !webSurface && hasKeptChat());
   useEffect(() => {
-    if (!chatKey || messagesRef.current.length) return;
+    if (!chatKey) return;
+    setChatPending(false);
+    if (messagesRef.current.length) return;
     const kept = loadChat(chatKey);
     if (kept.length) setMessages(kept);
   }, [chatKey]);
@@ -628,6 +613,13 @@ function AppInner() {
       setSourceFileRaw(lastSource.file);
     }
   }, [sourceFile, lastSource]);
+  // Neben dem Chat ist Platz für ein Fenster: Handbuch oder Quelle.
+  useEffect(() => {
+    if (sourceFile) setDrawer((d) => (d === "book" ? null : d));
+  }, [sourceFile]);
+  useEffect(() => {
+    if (showBook) setSourceFileRaw(null);
+  }, [showBook]);
 
   useEffect(() => {
     const live = new Set();
@@ -3822,10 +3814,8 @@ function AppInner() {
       hits: Boolean(vaultHits),
     });
     if (byAction) return byAction;
-    if (webSurface || !composerWide) return "Nachricht an Glyph …";
-    return "Nachricht an Glyph …  ·  / für Befehle";
+    return "Nachricht an Glyph …";
   }, [
-    webSurface,
     composerWide,
     connected,
     isWorking,
@@ -4121,9 +4111,9 @@ function AppInner() {
     );
   }
 
-  // Web-Startansicht: Frage, Eingabefeld und Vorschläge zusammen in der Mitte.
-  // Mit der ersten Nachricht rückt das Eingabefeld nach unten.
-  const webStart = webSurface && visibleMessages.length === 0;
+  // Startansicht (App und Web gleich): Frage, Eingabefeld und Vorschläge
+  // zusammen in der Mitte. Mit der ersten Nachricht rückt das Feld nach unten.
+  const startView = visibleMessages.length === 0 && !chatPending;
   // Aufgaben-Knöpfe schalten nur die Sendeart um (zweiter Klick: zurück auf
   // Search). Kein künstlicher Chat, die Startansicht bleibt stehen.
   const starterMode = (action, label) => (
@@ -4141,18 +4131,8 @@ function AppInner() {
   );
   const starters = (
     <div className="empty-starters" role="group" aria-label="Schnellstart">
-      {webSurface && isAgentProfile ? starterMode("write", "Text schreiben") : null}
+      {isAgentProfile ? starterMode("write", "Text schreiben") : null}
       {isAgentProfile ? starterMode("vault", "Im Vault suchen") : null}
-      {/* Web: „Befehle“ steht schon oben und im Eingabefeld. */}
-      {webSurface ? null : (
-        <button
-          type="button"
-          className="empty-starter-chip"
-          onClick={() => openDrawer("skills")}
-        >
-          Befehle
-        </button>
-      )}
       <button
         type="button"
         className="empty-starter-chip"
@@ -4188,7 +4168,7 @@ function AppInner() {
 
   return (
     <div
-      className={`app${webSurface ? " app--web" : ""}${webStart ? " app--start" : ""}${drawer ? " app--drawer-open" : ""}${drawer ? ` app--drawer-${drawerSide}` : ""}`}
+      className={`app${webSurface ? " app--web" : ""}${startView ? " app--start" : ""}${drawer ? " app--drawer-open" : ""}${drawer ? ` app--drawer-${drawerSide}` : ""}`}
       data-drawer={drawer || ""}
     >
       {webSurface ? null : (
@@ -4301,16 +4281,23 @@ function AppInner() {
           onClick={() =>
             showBook
               ? closeDrawer()
-              : openDrawer("book", { tab: "handbook" })
+              : openDrawer("book")
           }
-          title="Kurzhandbuch · UI-Legende"
-          aria-label="Kurzhandbuch öffnen"
+          title="Handbuch und Legende"
+          aria-label="Handbuch und Legende"
           aria-pressed={showBook}
         >
           <IconBook />
         </button>
       </aside>
       )}
+
+      {/* Steht vor dem Chat: Das Handbuch geht links auf, neben der Leiste. */}
+      {showBook ? (
+        <Suspense fallback={null}>
+          <Handbook open={showBook} onClose={closeDrawer} side="left" />
+        </Suspense>
+      ) : null}
 
       <div
         className="app-main"
@@ -4674,34 +4661,14 @@ function AppInner() {
             onDrop={onMessagesDrop}
           >
             <div className="messages-content" ref={messagesContentRef}>
-              {visibleMessages.length === 0 ? (
+              {startView ? (
                 <div className="empty">
-                  {webSurface ? (
-                    <span className="empty-ornament" aria-hidden="true">
-                      <span />
-                      <span className="empty-ornament-diamond" />
-                      <span />
-                    </span>
-                  ) : null}
-                  {webSurface ? (
-                    <h2 className="empty-title">Womit kann ich helfen?</h2>
-                  ) : (
-                    <>
-                      {`Schreib eine Nachricht — Glyph verbindet lokal per ACP mit ${agentLabel}.`}
-                      <br />
-                      <span className="empty-soft">
-                        Screenshot <strong>einfügen</strong> · Datei hierher{" "}
-                        <strong>ziehen</strong>
-                        {canBrowseSessions ? (
-                          <>
-                            {" "}
-                            · Sessions: <strong>Lupe</strong>
-                          </>
-                        ) : null}
-                      </span>
-                    </>
-                  )}
-                  {webSurface ? null : starters}
+                  <span className="empty-ornament" aria-hidden="true">
+                    <span />
+                    <span className="empty-ornament-diamond" />
+                    <span />
+                  </span>
+                  <h2 className="empty-title">Womit kann ich helfen?</h2>
                 </div>
               ) : (
                 <>
@@ -5539,19 +5506,16 @@ function AppInner() {
               <span className="composer-mode-hint" aria-live="polite">
                 {activeFlow ? customFlowHint(activeFlow) : composerModeHint(sendAction, agent?.id)}
               </span>
-              {webSurface ? (
-                /* Kurze Erklärung „/ Befehle“ (Design-Runde 2026-12-19):
-                   der Schrägstrich ist ein Bestandteil von Glyph. Tippen
-                   öffnet die Befehlsliste wie der Schnellstart-Knopf. */
-                <button
-                  type="button"
-                  className="composer-slash-hint"
-                  onClick={() => openDrawer("skills")}
-                  aria-label="Befehle anzeigen (Schrägstrich)"
-                >
-                  <kbd>/</kbd> Befehle
-                </button>
-              ) : null}
+              {/* „/ Befehle“ (Design-Runde 2026-12-19): der Schrägstrich ist ein
+                  Bestandteil von Glyph. Tippen öffnet die Befehlsliste. */}
+              <button
+                type="button"
+                className="composer-slash-hint"
+                onClick={() => openDrawer("skills")}
+                aria-label="Befehle anzeigen (Schrägstrich)"
+              >
+                <kbd>/</kbd> Befehle
+              </button>
               <button
                 type="button"
                 className={`voice-mic-btn${recording ? " is-recording" : ""}${
@@ -5679,7 +5643,7 @@ function AppInner() {
             </div>
           </div>
           </div>
-          {webStart ? starters : null}
+          {startView ? starters : null}
           {webSurface ? (
             <p className="composer-privacy">
               Eingaben gehen an eine Websuche und ein KI-Modell. Bitte keine Personen- oder
@@ -5716,25 +5680,6 @@ function AppInner() {
             activeProfile={agent?.id || ""}
             working={isWorking}
             surface={webSurface ? "web" : "desk"}
-          />
-        </Suspense>
-      ) : null}
-      {showBook ? (
-        <Suspense fallback={null}>
-          <CommandLegend
-            open={showBook}
-            onClose={closeDrawer}
-            initialTab={legendTab}
-            agentCommands={agentCommands}
-            agentProfileId={agent?.id || ""}
-            agentCaps={agent?.capabilities || null}
-            side={drawerSide}
-            mode={drawerMode}
-            onOpenLage={(which) => {
-              setDrawer(null);
-              setLageFocus(which || "");
-              setShowLage(true);
-            }}
           />
         </Suspense>
       ) : null}

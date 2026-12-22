@@ -1,0 +1,158 @@
+/*
+ * Handbuch: Rahmen und Karten kommen aus sourcePane.css. Hier nur, was fehlt:
+ * dasselbe Fenster auf der linken Seite und die Zeilen auf dem Papierblatt.
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ */
+
+/* ── Linke Seite, gespiegelt zu .app-drawer--side-right ── */
+.app-drawer.source-viewer.source-viewer--sized.app-drawer--side-left {
+  top: 10px;
+  bottom: 10px;
+  left: calc(var(--rail-width, 48px) + 10px);
+  max-width: calc(100% - var(--rail-width, 48px) - 20px);
+  border: 1px solid var(--source-line);
+  border-radius: 16px;
+}
+
+/* Ganz außerhalb des Fensters: innen am Rand liegt der Scrollbalken. */
+.source-viewer.app-drawer--side-left .source-resize {
+  right: -13px;
+  left: auto;
+  width: 13px;
+}
+
+.source-viewer.app-drawer--side-left .source-resize::after {
+  left: 0;
+}
+
+@media (min-width: 900px) {
+  .app-drawer.source-viewer.source-viewer--sized.is-split.app-drawer--side-left {
+    position: relative;
+    inset: auto;
+    flex: 0 1 var(--source-pct, 60%);
+    min-width: 0;
+    width: auto !important;
+    max-width: none;
+    height: auto;
+    margin: 10px 0 10px 10px;
+    overflow: visible;
+    transform: none;
+    box-shadow: none;
+    z-index: 1;
+  }
+
+  .app-drawer.source-viewer.source-viewer--sized.is-split.source-viewer--wide.app-drawer--side-left {
+    flex: 1 1 0;
+    margin-right: 10px;
+  }
+}
+
+/* Drei Filter in die schmale Spalte, ohne dass sie seitlich scrollt. */
+.handbook .source-scopes {
+  gap: 2px;
+}
+
+.handbook .source-scopes button {
+  padding: 0 6px;
+}
+
+.handbook .is-roomy > .source-aside {
+  width: clamp(218px, 28%, 230px);
+}
+
+/* Die Rechtslinks sollen alle lesbar bleiben. */
+.handbook .source-foot-note {
+  white-space: normal;
+}
+
+/* ── Zeilen: (Symbol) Name, Erklärung ── */
+.book-p,
+.book-rows {
+  margin: 0 0 14px;
+}
+
+.book-h {
+  margin: 22px 0 8px;
+  font-size: 1.05em;
+  font-weight: 650;
+}
+
+.source-paper-text > :first-child {
+  margin-top: 0;
+}
+
+.source-paper-text > :last-child {
+  margin-bottom: 0;
+}
+
+.book-row {
+  display: grid;
+  grid-template-columns: minmax(7em, 28%) minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border);
+}
+
+.book-row:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.has-icons > .book-row {
+  grid-template-columns: 22px minmax(7em, 28%) minmax(0, 1fr);
+}
+
+/* Darüber liegt schon die Linie unter dem Titel. */
+.source-paper-text > .book-rows:first-child > .book-row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.book-icon {
+  display: inline-flex;
+  align-items: center;
+  height: 1.6em;
+  color: var(--muted);
+}
+
+.book-row dt {
+  font-weight: 600;
+}
+
+.book-row dd {
+  margin: 0;
+}
+
+.source-paper-text code {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+/* ── Telefon: Vollbild wie das Quellen-Fenster ── */
+@media (max-width: 720px) {
+  .app-drawer.source-viewer.source-viewer--sized.app-drawer--side-left {
+    top: var(--overlay-inset-top, 0px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* Erklärung unter den Namen: nebeneinander bliebe je Zeile kaum Platz. */
+  .book-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .has-icons > .book-row {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+
+  .has-icons > .book-row dd {
+    grid-column: 2;
+  }
+}

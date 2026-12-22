@@ -29,9 +29,9 @@
   background: color-mix(in srgb, var(--text) 14%, var(--panel));
 }
 
-/* Schnellstart auf der Web-Fläche: zwei gleich breite Knöpfe je Reihe,
+/* Schnellstart: zwei gleich breite Knöpfe je Reihe,
    ein einzelner letzter Knopf nimmt die ganze Reihe. */
-:root.web-surface .empty-starters {
+:root .app.app--start .empty-starters {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: max-content;
@@ -39,7 +39,7 @@
   margin-inline: auto;
 }
 
-:root.web-surface .empty-starter-chip:last-child:nth-child(odd) {
+:root .app.app--start .empty-starter-chip:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
@@ -237,43 +237,43 @@
   color: var(--text);
 }
 
-:root.web-surface .app--start .empty {
+:root .app.app--start .empty {
   max-width: none;
 }
 
-:root.web-surface .app--start .context-lvl-row {
+:root .app.app--start .context-lvl-row {
   display: none;
 }
 
 @media (min-width: 641px) {
-  :root.web-surface .app--start .messages-shell {
+  :root .app.app--start .messages-shell {
     flex: 1 1 0;
   }
 
-  :root.web-surface .app--start .empty {
+  :root .app.app--start .empty {
     margin: 0 0 16px;
   }
 
-  :root.web-surface .app--start .composer.composer--grok {
+  :root .app.app--start .composer.composer--grok {
     flex: 1.4 0 0;
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
   }
 
-  :root.web-surface .app--start .composer-privacy {
+  :root .app.app--start .composer-privacy {
     flex: 0 0 auto;
     margin-top: auto;
   }
 
-  :root.web-surface .app--start .empty-starters {
+  :root .app.app--start .empty-starters {
     display: flex;
     width: auto;
   }
 }
 
 /* Leeres Eingabefeld: kein Rollbalken neben dem Platzhalter. */
-:root.web-surface .composer-box textarea:placeholder-shown {
+:root .app .composer-box textarea:placeholder-shown {
   overflow: hidden;
 }
 
@@ -290,18 +290,18 @@
 
 /* Handy: Eingabefeld bleibt unten bei der Tastatur, Vorschläge darüber. */
 @media (max-width: 640px) {
-  :root.web-surface .app--start .composer.composer--grok {
+  :root .app.app--start .composer.composer--grok {
     display: flex;
     flex-direction: column;
   }
 
-  :root.web-surface .app--start .empty-starters {
+  :root .app.app--start .empty-starters {
     order: -1;
     width: 100%;
     margin: 0 0 10px;
   }
 
-  :root.web-surface .app--start .empty-starter-chip {
+  :root .app.app--start .empty-starter-chip {
     min-height: 44px;
   }
 }
@@ -309,16 +309,16 @@
 /* Symbole ohne Kreis: kein Rand, keine Fläche — nur beim Darüberfahren
    ein leiser Hintergrund. Gilt für die Kopfzeile und Anhang/Mikrofon. */
 :root.web-surface .top-actions :is(button, a).pill-btn.pill-btn--icon,
-:root.web-surface .composer-plus-btn,
-:root.web-surface .voice-mic-btn {
+:root .app .composer-plus-btn,
+:root .app .voice-mic-btn {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
 
 :root.web-surface .top-actions :is(button, a).pill-btn.pill-btn--icon:hover,
-:root.web-surface .composer-plus-btn:hover:not(:disabled),
-:root.web-surface .voice-mic-btn:hover:not(:disabled) {
+:root .app .composer-plus-btn:hover:not(:disabled),
+:root .app .voice-mic-btn:hover:not(:disabled) {
   border-color: transparent;
   background: color-mix(in srgb, var(--text) 8%, transparent);
   transform: none;
@@ -378,12 +378,22 @@
    Unterkante: Modus-Hinweis 11 px tiefer als „Search“, Senden 8 px höher),
    dazu etwas Abstand zwischen „Search“ und dem Hinweis. */
 @media (min-width: 640px) {
-  :root.web-surface .composer-row {
+  :root .app .composer-row {
     align-items: center;
   }
 
-  :root.web-surface .composer-mode-hint {
+  /* Freier Platz nur vor „/ Befehle“: der Hinweis bleibt neben „Search“. */
+  :root .app .composer-mode-wrap {
+    margin-right: 0;
+  }
+
+  :root .app .composer-mode-hint {
     margin-left: 8px;
+    margin-right: 0;
+  }
+
+  :root .app .composer-slash-hint {
+    margin-left: auto;
   }
 }
 

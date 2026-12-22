@@ -41,7 +41,7 @@
     width: auto;
     min-width: 340px;
   }
-  .app:has(> .source-viewer.is-split) .composer-mode-hint {
+  .app:has(> .source-viewer.is-split) :is(.composer-mode-hint, .composer-slash-hint) {
     display: none;
   }
 

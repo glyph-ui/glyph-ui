@@ -44,6 +44,10 @@
   .app:has(> .source-viewer.is-split) :is(.composer-mode-hint, .composer-slash-hint) {
     display: none;
   }
+  /* Ohne die beiden hält „Search“ den Abstand: Senden bleibt ganz rechts. */
+  .app:has(> .source-viewer.is-split) .composer-mode-wrap {
+    margin-right: auto;
+  }
 
   /* Volle Breite: die Quelle nimmt die Spalte des Chats mit. */
   .app-drawer.source-viewer.source-viewer--sized.is-split.source-viewer--wide.app-drawer--side-right {

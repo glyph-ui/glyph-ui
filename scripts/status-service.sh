@@ -1,5 +1,5 @@
 #!/bin/bash
-# Show LaunchAgent + HTTP health for Glyph UI.
+# Show launchd state + HTTP health for Glyph UI (LaunchAgent or system daemon).
 # Prod port model: always 5174 (unless overridden in the installed plist).
 
 set -euo pipefail
@@ -9,6 +9,11 @@ PLIST_DST="$HOME/Library/LaunchAgents/${LABEL}.plist"
 LOG_DIR="$HOME/Library/Logs/glyph-ui"
 UID_NUM="$(id -u)"
 DOMAIN="gui/${UID_NUM}"
+AGENT_LABEL="com.lxndrhbrt.glyph-agent"
+if launchctl print "system/${LABEL}" >/dev/null 2>&1; then
+  DOMAIN="system"
+  PLIST_DST="/Library/LaunchDaemons/${LABEL}.plist"
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # Production default — matches server/index.js and start-service.sh
 PORT="${PORT:-5174}"
@@ -26,23 +31,30 @@ if [[ "$PORT" == "5174" && -f "$PLIST_DST" ]]; then
   PORT="$(/usr/libexec/PlistBuddy -c 'Print :EnvironmentVariables:PORT' "$PLIST_DST" 2>/dev/null || echo 5174)"
 fi
 
-echo "=== LaunchAgent ==="
+if [[ "$DOMAIN" == "system" ]]; then
+  echo "=== Systemdienst ==="
+else
+  echo "=== LaunchAgent ==="
+fi
 if [[ -f "$PLIST_DST" ]]; then
   echo "plist: $PLIST_DST (present)"
 else
   echo "plist: missing — run: npm run service:install"
 fi
 
-if launchctl print "${DOMAIN}/${LABEL}" >/dev/null 2>&1; then
-  echo "launchd: loaded"
-  launchctl print "${DOMAIN}/${LABEL}" 2>/dev/null | awk '
-    /state =/ { print "  " $0 }
-    /pid =/ { print "  " $0 }
-    /last exit code/ { print "  " $0 }
-    /runs =/ { print "  " $0 }
-  '
-else
-  echo "launchd: NOT loaded"
+print_launchd() {
+  local info
+  if info="$(launchctl print "$1" 2>/dev/null)"; then
+    echo "${1##*/}: loaded"
+    # Nur die oberste Ebene: verschachtelte Blöcke haben eigene state-Zeilen.
+    awk '/^\t(state|pid|runs|last exit code) =/ { print "  " $0 }' <<<"$info"
+  else
+    echo "${1##*/}: NOT loaded"
+  fi
+}
+print_launchd "${DOMAIN}/${LABEL}"
+if [[ "$DOMAIN" == "system" ]]; then
+  print_launchd "system/${AGENT_LABEL}"
 fi
 
 echo

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { useEffect, useState } from "react";
-import { hitId, hitKindLabel, hitVaultLabel } from "../utils/vaultSearch.js";
+import { hitId, hitKindLabel, hitMatchLabel, hitVaultLabel } from "../utils/vaultSearch.js";
 import { ComposerSheet } from "./ComposerSheet.jsx";
 
 export function VaultSearchHits({
@@ -111,6 +111,9 @@ export function VaultSearchHits({
                       {" · "}
                       {h.title}
                     </span>
+                    {hitMatchLabel(h) ? (
+                      <span className="vault-hit-excerpt">{hitMatchLabel(h)}</span>
+                    ) : null}
                     {h.excerpt ? (
                       <span className="vault-hit-excerpt">{h.excerpt}</span>
                     ) : h.path && h.path !== h.title ? (

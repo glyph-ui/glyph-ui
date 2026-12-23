@@ -110,6 +110,17 @@ function filterPickerHits(hits) {
   });
 }
 
+/** Warum der Treffer hier steht: nur Name, oder nur am Rande passend. */
+function hitMatchLabel(hit) {
+  if (!hit || hit.kind === "web") return "";
+  const parts = [];
+  if (hit.neben) parts.push("Nebentreffer");
+  if (hit.treffer === "name") {
+    parts.push(hit.kind === "folder" ? "nur Ordnername passt" : "nur Dateiname passt");
+  }
+  return parts.join(" · ");
+}
+
 function hitKindLabel(hit) {
   if (!hit) return "Datei";
   if (hit.kind === "folder") return "Ordner";
@@ -152,6 +163,8 @@ function normalizeHit(raw) {
     excerpt,
     score: typeof raw.score === "number" ? raw.score : null,
     source,
+    ...(raw.treffer ? { treffer: String(raw.treffer) } : {}),
+    ...(raw.neben ? { neben: true } : {}),
   };
 }
 
@@ -273,6 +286,7 @@ export {
   migrateVaultSearchOn,
   hitId,
   hitKindLabel,
+  hitMatchLabel,
   hitVaultLabel,
   PICKER_VAULT_ALLOWLIST,
   hubSearchScopeLabel,

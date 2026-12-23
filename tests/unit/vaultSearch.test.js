@@ -17,6 +17,7 @@ import {
   vaultSendIntent,
   isSameVaultTopic,
   hitKindLabel,
+  hitMatchLabel,
   hitVaultLabel,
   vaultFindHttpError,
   appleToggleLabel,
@@ -379,5 +380,28 @@ describe("hub + picker allowlist", () => {
     );
     assert.equal(preview.hits.length, 1);
     assert.equal(hitVaultLabel(preview.hits[0]), "ASI, BS. UWS, QM, EM");
+  });
+});
+
+describe("Trefferart in der Trefferliste (Retest 2026-12-12, Punkt 4)", () => {
+  it("bleibt beim Normalisieren erhalten und wird beschriftet", () => {
+    const p = "/ASI, BS. UWS, QM, EM/A";
+    const { hits } = normalizePreviewPayload({
+      hits: [
+        { kind: "file", path: `${p}/Brandschutz.pdf`, treffer: "inhalt", neben: false },
+        { kind: "file", path: `${p}/Checkliste QM.xlsx`, treffer: "name", neben: true },
+        { kind: "folder", path: `${p}/Brandschutz`, treffer: "name" },
+      ],
+    });
+    assert.deepEqual(hits.map(hitMatchLabel), [
+      "",
+      "Nebentreffer · nur Dateiname passt",
+      "nur Ordnername passt",
+    ]);
+  });
+
+  it("alte Antworten ohne Trefferart bleiben ohne Hinweis", () => {
+    assert.equal(hitMatchLabel({ kind: "file", path: "/V/a.pdf" }), "");
+    assert.equal(hitMatchLabel({ kind: "web", path: "https://x.de", neben: true }), "");
   });
 });

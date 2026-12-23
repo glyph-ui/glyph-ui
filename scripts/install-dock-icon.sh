@@ -7,9 +7,13 @@
 # Pipeline:
 #   1. prepare-mac-icon.py — scale + macOS squircle mask (transparent corners)
 #   2. Build .icns + web favicons from the prepared master
-#   3. Set icon on ~/Applications/Glyph UI.app (or APP_PATH)
+#   3. Nur mit PATCH_APP=1: Set icon on ~/Applications/Glyph UI.app (or APP_PATH).
+#      Standard ist AUS — das Verändern des Bündels bricht die Signatur der
+#      Safari-Web-App, sie startet dann nicht mehr (siehe unten bei Schritt 3).
+#      Neues Symbol stattdessen über Safari → „Zum Dock hinzufügen“ holen.
 #
 # Env:
+#   PATCH_APP    1 = App-Bündel trotzdem verändern (nicht empfohlen)
 #   APP_PATH     override app bundle
 #   ICON_SCALE   content scale 0.5–1.0 (default 0.82 — optical inset so the
 #                glyph matches other Dock / Web-App icons; 1.0 = full-bleed)
@@ -116,6 +120,21 @@ if [[ -d "$ROOT/client/dist" ]]; then
     cp "$ROOT/client/public/site.webmanifest" "$ROOT/client/dist/" 2>/dev/null || true
   fi
 fi
+
+# Schritt 3 verändert das App-Bündel (Info.plist, icns, Finder-Symbol). Das bricht
+# die Signatur der Safari-Web-App. Seit macOS 27 haben Web-Apps kein eigenes
+# Programm mehr (LSTemplateApplication); mit ungültiger Signatur startet die App
+# nicht mehr: „cannot be opened because its executable is missing“ (so passiert
+# mit Glyph UI.app nach dem Lauf vom 2026-10-31). Deshalb nur noch auf Wunsch.
+if [[ "${PATCH_APP:-0}" != "1" ]]; then
+  echo
+  echo "Symbole gebaut (Iconset, icns, Web-Symbole). Die App wurde NICHT verändert."
+  echo "Neues Symbol ins Dock: Glyph aus dem Dock entfernen, ~/Applications/Glyph UI.app"
+  echo "löschen, dann Safari → http://127.0.0.1:5174 → Ablage → Zum Dock hinzufügen."
+  echo "Safari übernimmt dabei das neue apple-touch-icon."
+  exit 0
+fi
+echo "WARN: PATCH_APP=1 — verändert das App-Bündel und bricht dessen Signatur." >&2
 
 if [[ ! -d "$APP" ]]; then
   echo "WARN: App not found: $APP" >&2

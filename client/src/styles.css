@@ -36,7 +36,7 @@
   --composer-min-h: 2.25rem;
   --composer-max-h: min(42vh, 28rem);
   /* P3 shared focus ring — thin gold ~2px */
-  --focus-ring: 2px solid color-mix(in srgb, var(--gold, #cfa95e) 70%, transparent);
+  --focus-ring: 2px solid color-mix(in srgb, var(--gold, #e0a93a) 70%, transparent);
   --focus-ring-offset: 2px;
   /* P6 side drawer — width by viewport; rail stays 48px */
   --rail-width: 48px;
@@ -52,17 +52,23 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0a09;
-  --panel: #141210;
-  --border: #2a2520;
-  --text: #f1ece0;
-  --muted: #9a9287;
+  /* Aufgehellt (2026-11-12): braun getönte, fast gleich dunkle Flächen wirkten
+     wie „Licht aus“. Jetzt neutrales Schwarz in klaren Stufen (Fläche und Rand
+     heben sich sichtbar ab), Nebentext deutlich heller. Wärme kommt nur noch
+     aus dem Weiß, dem Gold und der Glut. */
+  --bg: #0a0a0b;
+  --panel: #17171a;
+  --border: #303035;
+  --text: #f3f1ec;
+  --muted: #aeaba4;
 
   /* THE gold — Linie und Schrift (Tag, Raupe, Ränder, verbunden) */
-  --gold: #cfa95e;
-  /* THE Glut — Zustand und Bewegung. --accent ist die auf Dunkel lesbare Stufe. */
-  --ember: #b54a15;
-  --accent: #e8894a;
+  --gold: #e0a93a;
+  /* THE Glut — Zustand und Bewegung. --accent ist die auf Dunkel lesbare Stufe.
+     Schrift AUF Glut ist Obsidian (--on-ember), nicht Weiß: „Black / Orange“. */
+  --ember: #e8590c;
+  --on-ember: #140a04;
+  --accent: #fb7a26;
   --accent-bright: color-mix(in srgb, var(--accent) 72%, #ffffff);
   --accent-dim: var(--ember);
   --gold-bright: color-mix(in srgb, var(--gold) 68%, #ffffff);
@@ -118,9 +124,9 @@
   --snack-pixel-gap: 2px;
 
   /* LVL bar track / stones / meta — readable on dark */
-  --lvl-track: rgba(140, 130, 118, 0.22);
-  --lvl-gray: rgba(165, 156, 144, 0.58);
-  --lvl-gray-edge: rgba(204, 196, 184, 0.78);
+  --lvl-track: rgba(140, 140, 146, 0.24);
+  --lvl-gray: rgba(170, 170, 176, 0.6);
+  --lvl-gray-edge: rgba(208, 208, 214, 0.8);
   --lvl-soft-cap: color-mix(in srgb, var(--gold-bright) 85%, transparent);
   --lvl-meta: color-mix(in srgb, var(--text) 92%, var(--muted));
   --lvl-meta-bg: color-mix(in srgb, var(--bg) 78%, transparent);
@@ -128,21 +134,21 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  /* Warmes Weiß aus der Palette „Obsidian & Cognac“ (2026-11). Vorher war das
-     Blatt fast neutral (#f6f5f3), weil #f4f2ec als Elfenbein zu gelb-rot wirkte;
-     die neue Palette will das warme Weiß bewusst. Fläche etwas heller als das
-     Blatt, Rand ein warmes Grau statt einer beigen Linie. */
-  --bg: #f6f1e7;
-  --panel: #fcf9f2;
-  --border: #e1dacd;
-  --text: #1d1a16;
-  --muted: #6a6359;
+  /* Frisches Papier: fast neutral, nur ein Hauch warm, Flächen reinweiß.
+     Das zwischenzeitliche Beige (#f6f1e7, „warmes Weiß“) wirkte stumpf und
+     vergilbt — genau das Elfenbein, das hier schon einmal verworfen wurde. */
+  --bg: #f7f6f3;
+  --panel: #ffffff;
+  --border: #e2e0da;
+  --text: #171613;
+  --muted: #5d5a54;
 
   /* Same gold hex as dark — only mixes change for contrast on light surfaces */
-  --gold: #cfa95e;
+  --gold: #e0a93a;
   /* Glut auf Hell: dunkle, lesbare Stufe für Schrift und Ränder */
-  --ember: #b54a15;
-  --accent: #9a3f10;
+  --ember: #e8590c;
+  --on-ember: #140a04;
+  --accent: #b83f08;
   --accent-bright: var(--ember);
   --accent-dim: color-mix(in srgb, var(--accent) 80%, #000000);
   --gold-bright: color-mix(in srgb, var(--gold) 55%, #ffffff);
@@ -162,7 +168,7 @@
   --danger-dim: color-mix(in srgb, var(--danger) 75%, #000000);
 
   /* Gold als Schrift auf Hell: dunklere Stufe, mind. 4,5 : 1 (reines Gold liegt bei 2 : 1) */
-  --gold-ink: color-mix(in srgb, var(--gold) 62%, #000000);
+  --gold-ink: color-mix(in srgb, var(--gold) 56%, #000000);
   --ok: var(--gold-ink);
 
   --send-fg: color-mix(in srgb, var(--gold) 15%, #000000);
@@ -187,9 +193,9 @@
   --snack-leaf: #5a9e4a;
 
   /* LVL bar — stronger contrast on light surfaces, same ink as the page */
-  --lvl-track: rgba(45, 38, 30, 0.14);
-  --lvl-gray: rgba(75, 68, 58, 0.55);
-  --lvl-gray-edge: rgba(45, 38, 30, 0.72);
+  --lvl-track: rgba(40, 38, 36, 0.14);
+  --lvl-gray: rgba(70, 68, 64, 0.55);
+  --lvl-gray-edge: rgba(40, 38, 36, 0.72);
   --lvl-soft-cap: color-mix(in srgb, var(--gold-deep) 80%, transparent);
   --lvl-meta: var(--text);
   --lvl-meta-bg: color-mix(in srgb, var(--panel) 88%, transparent);
@@ -1479,6 +1485,12 @@ button.send .send-icon {
   align-items: center;
   justify-content: center;
   line-height: 0;
+}
+
+/* Sendebereit = Glut: der Pfeil leuchtet orange, sobald etwas zum Senden da ist.
+   (Die Raupe bleibt Gold — das regeln die .send-snake-/.send-tail-Regeln.) */
+button.send:not(:disabled):not(.send--working) .send-icon {
+  color: var(--accent);
 }
 
 button.send .send-icon svg {
@@ -3193,9 +3205,10 @@ button.tool-card-summary:hover .tool-card-verb {
 .composer-sheet {
   flex: 0 0 auto;
   margin: 0 0 8px;
-  border: 1px solid color-mix(in srgb, var(--gold) 28%, var(--border));
+  /* Neutrale Fläche mit klarer Goldlinie — der 12-%-Goldschleier wirkte auf Dunkel braun */
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border));
   border-radius: 12px;
-  background: color-mix(in srgb, var(--panel) 88%, var(--gold));
+  background: var(--panel);
   overflow: hidden;
 }
 
@@ -3208,8 +3221,8 @@ button.tool-card-summary:hover .tool-card-verb {
 }
 
 .composer-sheet--done {
-  border-color: color-mix(in srgb, var(--gold) 30%, var(--border));
-  background: color-mix(in srgb, var(--panel) 90%, var(--gold));
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--border));
+  background: var(--panel);
 }
 
 .composer-sheet-toolbar {
@@ -3278,10 +3291,10 @@ button.composer-sheet-head:hover {
 .composer-sheet-go {
   min-height: 2rem;
   padding: 0 10px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border: 1px solid var(--ember);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent) 16%, var(--panel));
-  color: var(--text);
+  background: var(--ember);
+  color: var(--on-ember);
   font: inherit;
   font-size: 0.72rem;
   font-weight: 650;
@@ -3289,7 +3302,7 @@ button.composer-sheet-head:hover {
 }
 
 .composer-sheet-go:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 26%, var(--panel));
+  background: color-mix(in srgb, var(--ember) 86%, #ffffff);
 }
 
 .composer-sheet-go:disabled,
@@ -3868,7 +3881,8 @@ button.composer-sheet-head:hover {
   background: transparent;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  caret-color: var(--text);
+  /* Schreibmarke in Glut — kleiner, aber ständiger Orange-Punkt im Ruhezustand */
+  caret-color: var(--accent);
   font: inherit;
   font-size: var(--composer-font-size);
   font-family: inherit;
@@ -3991,7 +4005,7 @@ button.composer-sheet-head:hover {
 
 .slash-popup-row.is-selected,
 .slash-popup-row:hover {
-  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  background: color-mix(in srgb, var(--text) 8%, var(--panel));
 }
 
 .slash-popup-name {
@@ -4076,7 +4090,7 @@ button.composer-sheet-head:hover {
 
 .rewind-picker-row.is-selected,
 .rewind-picker-row:hover {
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  background: color-mix(in srgb, var(--text) 8%, var(--panel));
 }
 
 .rewind-picker-idx {
@@ -4650,8 +4664,8 @@ button.composer-sheet-head:hover {
 }
 
 .composer-mode-option.is-active {
-  color: var(--send-fg, var(--text));
-  background: color-mix(in srgb, var(--accent) 42%, var(--bg));
+  color: var(--on-ember);
+  background: var(--ember);
 }
 
 .composer-mode-option.is-blocked,
@@ -4929,9 +4943,9 @@ button.composer-sheet-head:hover {
 }
 
 .action-picker-btn--active {
-  color: var(--send-fg);
-  background: color-mix(in srgb, var(--accent) 48%, var(--panel));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  color: var(--on-ember);
+  background: var(--ember);
+  box-shadow: none;
 }
 
 .action-picker-btn:disabled {
@@ -4965,6 +4979,7 @@ button.composer-sheet-head:hover {
   font: inherit;
   line-height: 1.4;
   overflow-y: auto;
+  caret-color: var(--accent);
 }
 
 .composer textarea:focus {
@@ -4990,10 +5005,18 @@ button.ghost {
   background: transparent;
 }
 
+/* Hauptaktion: volle Glut-Fläche mit Obsidian-Schrift („Black / Orange“) —
+   kein trüber Zwischenton aus Orange und Fläche. */
 button.primary {
-  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  color: var(--text);
+  background: var(--ember);
+  border-color: var(--ember);
+  color: var(--on-ember);
+  font-weight: 600;
+}
+button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ember) 86%, #ffffff);
+  border-color: color-mix(in srgb, var(--ember) 86%, #ffffff);
+  color: var(--on-ember);
 }
 
 button.danger {
@@ -5215,7 +5238,7 @@ button.danger {
   opacity: 1;
 }
 .extensions-row.is-selected {
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+  background: color-mix(in srgb, var(--text) 8%, var(--panel));
 }
 .extensions-empty {
   padding: 16px 12px;
@@ -5392,12 +5415,12 @@ button.danger {
 
 /* List cursor (mouse / ↑↓) — clear highlight that MOVES */
 .session-row.is-selected {
-  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  background: color-mix(in srgb, var(--text) 8%, var(--panel));
   border-left-color: var(--accent);
 }
 
 .session-row.is-selected.is-active {
-  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  background: color-mix(in srgb, var(--text) 11%, var(--panel));
 }
 
 .session-row:hover:not(.is-selected) {
@@ -7673,13 +7696,15 @@ button.cal-cell {
 
 .bindings-actions .pill-btn.primary {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
-  background: color-mix(in srgb, var(--accent) 18%, var(--panel));
+  border-color: var(--ember);
+  background: var(--ember);
+  color: var(--on-ember);
 }
 
 .bindings-actions .pill-btn.primary:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
-  background: color-mix(in srgb, var(--accent) 24%, var(--panel));
+  border-color: color-mix(in srgb, var(--ember) 86%, #ffffff);
+  background: color-mix(in srgb, var(--ember) 86%, #ffffff);
+  color: var(--on-ember);
 }
 
 .bindings-actions .pill-btn.ghost {
@@ -7871,9 +7896,9 @@ button.cal-cell {
 }
 .permission-btn--allow {
   /* Own accent fill — must NOT share send tokens (send is --bg / no gold plate) */
-  background: color-mix(in srgb, var(--accent) 46%, var(--panel));
-  border-color: color-mix(in srgb, var(--accent) 62%, var(--border));
-  color: var(--accent-bright, var(--accent));
+  background: var(--ember);
+  border-color: var(--ember);
+  color: var(--on-ember);
 }
 .permission-btn--reject {
   background: color-mix(in srgb, var(--danger) 16%, var(--panel));
@@ -9718,7 +9743,7 @@ button.send.send-eyes-away .graph-pupils {
   margin-top: 18px;
   border-radius: 4px;
   /* Flacher Knopf in Glut (Hauptaktion = Orange, wie in der App und in NonaHub):
-     feiner Verlauf, gesperrte Versalien, warmweiße Schrift (≥ 4,5 : 1).
+     feiner Verlauf, gesperrte Versalien, Obsidian-Schrift auf Orange (≥ 4,5 : 1).
      Gold bleibt am Tor die feine Linie: Punkt, Trennstrich, Fokus des Feldes. */
   border: 1px solid color-mix(in srgb, var(--ember) 78%, #ffffff);
   background: linear-gradient(
@@ -9726,7 +9751,7 @@ button.send.send-eyes-away .graph-pupils {
     color-mix(in srgb, var(--ember) 96%, #ffffff),
     color-mix(in srgb, var(--ember) 90%, #000000)
   );
-  color: #fff8ee;
+  color: var(--on-ember);
   font: inherit;
   font-size: 0.7rem;
   font-weight: 700;

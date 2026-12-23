@@ -105,7 +105,7 @@ npm run dev
 ### Dauerbetrieb (macOS LaunchAgent)
 
 ```bash
-npm run service:install   # baut UI neu + Start bei Login
+npm run service:install   # baut UI neu, richtet den Dienst ein; als Systemdienst: startet UI + Agent neu
 npm run service:status
 npm run service:uninstall # wieder entfernen
 npm run open              # oder Doppelklick: scripts/Open Glyph.command

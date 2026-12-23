@@ -54,6 +54,31 @@ PATH_VALUE="${HOME_DIR}/.local/bin:${HOME_DIR}/.grok/bin:/usr/local/bin:/usr/bin
 echo "Building production client…"
 (cd "$ROOT" && npm run build)
 
+# Läuft Glyph schon als Systemdienst, ersetzt der Neustart die Installation:
+# Ein zweiter Dienst unter dem Benutzer würde um denselben Port streiten.
+if launchctl print "system/${LABEL}" >/dev/null 2>&1; then
+  # shellcheck source=scripts/_restart-daemon.sh
+  source "$ROOT/scripts/_restart-daemon.sh"
+  AGENT_LABEL="com.lxndrhbrt.glyph-agent"
+  AGENT_URL="${GLYPH_AGENT_URL:-$(env_from_file GLYPH_AGENT_URL)}"
+  AGENT_URL="${AGENT_URL:-http://127.0.0.1:18899}"
+  failed=0
+  if launchctl print "system/${AGENT_LABEL}" >/dev/null 2>&1; then
+    restart_daemon "$AGENT_LABEL" "${AGENT_URL%/}/health" || failed=1
+  else
+    echo "– ${AGENT_LABEL} ist kein Systemdienst, nicht neu gestartet"
+  fi
+  restart_daemon "$LABEL" "http://127.0.0.1:${PORT}/api/health" || failed=1
+  asset="$(grep -oE 'assets/index-[A-Za-z0-9_-]+\.js' "$ROOT/client/dist/index.html" | head -n 1)"
+  if curl -fsS -m 5 "http://127.0.0.1:${PORT}/" | grep -qF "$asset"; then
+    echo "✓ Neue Oberfläche wird ausgeliefert: http://127.0.0.1:${PORT}/"
+  else
+    echo "✗ Oberfläche ist nicht auf dem gebauten Stand (${asset})" >&2
+    failed=1
+  fi
+  exit "$failed"
+fi
+
 mkdir -p "$HOME_DIR/Library/LaunchAgents" "$LOG_DIR" "$GLYPH_UI_STATE_DIR"
 
 # Free our port only if a leftover Glyph bridge holds it (never kill strangers).

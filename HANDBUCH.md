@@ -602,7 +602,7 @@ je nach Profil verarbeitet:
 - **Datenschutz:** Bilder verlassen den Rechner (Direct/OpenRouter, auch °_Agent/^_tick).
   Keys nur in geschützten Env/.env (gitignored), nie in Dateien/Logs/Commits.
 
-Volle Details + Beispiele: siehe README → „Anhänge & Uploads".
+Volle Details + Beispiele: siehe [docs/TECHNIK.md](./docs/TECHNIK.md#anhänge--uploads).
 
 ---
 

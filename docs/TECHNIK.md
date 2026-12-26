@@ -107,6 +107,8 @@ Glyph bleibt auf **127.0.0.1**. Nach draußen nur **glyph-ui.com**.
 Web-Tor: Passwort in `~/.glyph-ui/web-password` (oder `GLYPH_WEB_PASSWORD`).  
 Details: [HANDBUCH.md § Remote](../HANDBUCH.md#remote).
 
+> **Hinweis zur Vault-Suche im Web:** Die Vault-Suche befindet sich derzeit in der Überarbeitung und ist im Web-Zugang daher vorübergehend nicht freigeschaltet. Lokal auf dem eigenen Mac bleibt der Zugriff wie gewohnt verfügbar.
+
 ### Tests & CI
 
 ```bash
@@ -147,6 +149,8 @@ und streamt die Antwort als Chunks zurück. Spielregeln: `glyph-agent/CONSTITUTI
 
 - **Vault intern:** Lesen (`VaultFind`, `ReadNote`) · Schreiben (`CreateNote`, `ProposeEdit`/Diff, `ApplyEdit`) nur mit Bestätigung
 - **Recherche extern:** grob Exa / fein TinyFish — getrennt von internen Daten
+
+> **Hinweis zur Vault-Suche im Web:** Die Vault-Suche wird gerade überarbeitet und ist im Web-Zugang deshalb vorübergehend nicht freigeschaltet. Lokal auf dem eigenen Mac bleibt der Zugriff wie gewohnt verfügbar.
 
 Voraussetzung: lokalen Dienst starten → `cd ~/glyph-agent && python server.py`, prüfen mit
 `curl http://127.0.0.1:18899/health` (→ `ok`).

@@ -16,7 +16,7 @@ Glyph ist unabhängig und inoffiziell. Es steht in keiner Verbindung zu Grok ode
 - **Chatten und mitlesen:** Die Antwort erscheint live, während sie entsteht.
 - **Im Web suchen:** Fragen können mit aktuellen Quellen aus dem Netz beantwortet werden.
 - **Texte formulieren:** Entwürfe, Zusammenfassungen und Überarbeitungen entstehen im Chat.
-- **Eigene Notizen durchsuchen:** Lokale Notizen und dein Vault bleiben auf dem Rechner und können in die Antwort einfließen.
+- **Eigene Notizen durchsuchen:** Lokale Notizen und dein Vault bleiben auf dem Rechner und können in die Antwort einfließen. Im Browser ist diese Suche gerade in der Überarbeitung und deshalb vorübergehend nicht verfügbar.
 - **Mehrstufig recherchieren:** Eine Frage kann in mehreren Schritten geplant, gesucht und zusammengeführt werden.
 - **Lokale Coding-Agenten einbinden:** Zum Beispiel die Grok-CLI auf deinem Rechner, damit der Agent Dateien lesen und im Arbeitsordner arbeiten kann.
 
@@ -37,6 +37,8 @@ Voraussetzung: Node.js 22 oder neuer, auf dem Mac oder unter Windows.
 Auf dem eigenen Rechner öffnest du Glyph unter [http://127.0.0.1:5174](http://127.0.0.1:5174). Das ist die volle lokale Ansicht: Chat, Agenten und Einstellungen bleiben bei dir.
 
 Optional gibt es die Web-Ansicht unter [glyph-ui.com](https://glyph-ui.com). Sie läuft über denselben Rechner, ist mit einem Passwort geschützt und zeigt eine schlankere Chat-Fläche. Die lokale Ansicht bleibt die vollständige.
+
+> **Hinweis zur Vault-Suche im Web:** Die Suche in eigenen Notizen wird gerade überarbeitet und ist in der Web-Ansicht deshalb vorübergehend nicht freigeschaltet. Lokal auf deinem Rechner bleibt sie wie gewohnt nutzbar.
 
 ## Gut zu wissen
 

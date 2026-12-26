@@ -127,6 +127,8 @@ Nach draußen nur **glyph-ui.com**. Bridge bleibt `127.0.0.1:5174`. Kein Tailsca
 
 Öffentliche Domain über Cloudflare-Tunnel. **Sitz `web`**, nur **°_Agent**, maximierter Chat. Spiegelt nicht den Schreibtisch. Grok Build und ^_tick nur auf dem Mac.
 
+> **Hinweis zur Vault-Suche im Web:** Die Vault-Suche befindet sich derzeit in der Überarbeitung und ist auf der Web-Fläche daher vorübergehend nicht freigeschaltet. Lokal auf dem eigenen Mac bleibt der Zugriff wie gewohnt verfügbar.
+
 | Schicht | Rolle |
 |---------|--------|
 | Glyph | `127.0.0.1:5174` |
@@ -300,6 +302,8 @@ Markdown (Codeblöcke, Links, …) wird vor dem TTS grob bereinigt.
 | Ordner-Suche | Modus Vault: Antwort zuerst, Engine sucht den Vault automatisch. Optionale Vertiefung über die Suche an der letzten Antwort; ausgewählte Dateien gehen als Zusatz-Kontext in eine erneute Frage. × bricht die Suche ab. Vault leer: KomNet einmal, sonst DGUV. Ohne Vault: allgemeine Suche, Internet, soziale Netze |
 | Text + Enter während Arbeit | Nachricht landet in der **Warteschlange** |
 | Leerer Klick / Snack während Arbeit | **Soft-Stop** (ACP-Cancel bzw. Vault-Suche). Kritische Tools können noch sauber enden |
+
+> **Hinweis zur Vault-Suche im Web:** Die Vault-Suche wird gerade überarbeitet und ist im Web-Zugang deshalb vorübergehend nicht freigeschaltet. Lokal auf dem eigenen Mac bleibt sie wie gewohnt verfügbar.
 
 ### Warteschlange (WARTE)
 
@@ -550,6 +554,8 @@ der Engine gekapselt.
 | **Vault intern** | VaultFind, ReadNote | Lesen ✅ (Vault-Daten bleiben intern) |
 | **Vault schreiben** | CreateNote, ProposeEdit (Diff), ApplyEdit | Nur mit Bestätigung ✅ |
 | **Recherche extern** | WebSearch (Exa grob), ExtractUrl/FetchUrl (TinyFish fein) | Nur bei Bedarf — getrennt von internen Daten |
+
+> **Hinweis zur Vault-Suche im Web:** Die Vault-Suche befindet sich derzeit in der Überarbeitung und ist im Web-Zugang daher vorübergehend nicht freigeschaltet. Lokal auf dem eigenen Mac bleibt der Zugriff wie gewohnt verfügbar.
 
 **Voraussetzung:** Der lokale Dienst muss laufen, sonst antwortet das Profil mit
 `glyph-agent HTTP <code>` anstelle einer Antwort:

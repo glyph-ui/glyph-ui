@@ -101,7 +101,7 @@ ul{padding-left:20px}
 a{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
 .stand{color:var(--muted);font-size:.85rem;margin-bottom:24px}
 .hinweis{border:1px solid var(--gold);border-radius:6px;padding:12px 14px;margin:16px 0}
-nav{display:flex;gap:18px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
+nav{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);margin-top:40px;padding-top:16px}
 `;
 
 function page(title, body) {

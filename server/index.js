@@ -3597,7 +3597,7 @@ class GrokBridge {
     if (!q && !atts.length) throw new Error("Swarm braucht ein Thema");
     this.broadcast({
       type: "system",
-      text: "Swarm gestartet. Bericht kommt in diesen Chat.",
+      text: "Swarm gestartet.",
     });
     await this.chat(q, atts, { swarm: true, workflow: opts.workflow });
   }

@@ -72,17 +72,20 @@ export function WebGate({ onUnlocked, hint }) {
   }
 
   return (
-    <div className="web-gate">
+    <main className="web-gate">
       <form className="web-gate-card" onSubmit={(e) => void submit(e)}>
         <h1 className="web-gate-logo">
+          <span className="sr-only">Glyph</span>
           <img
             src="/wordmark-negativ.png"
-            alt="Glyph"
+            alt=""
+            aria-hidden="true"
             className="web-gate-wordmark web-gate-wordmark--dark"
           />
           <img
             src="/wordmark-hell.png"
-            alt="Glyph"
+            alt=""
+            aria-hidden="true"
             className="web-gate-wordmark web-gate-wordmark--light"
           />
         </h1>
@@ -206,6 +209,6 @@ export function WebGate({ onUnlocked, hint }) {
           Impressum
         </a>
       </p>
-    </div>
+    </main>
   );
 }

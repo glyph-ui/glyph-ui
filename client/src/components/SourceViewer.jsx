@@ -10,7 +10,7 @@
  *
  * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PaneFind, PaneZoom, SplitPane, useSplitPane } from "./SplitPane.jsx";
 import { MarkdownBody } from "./MarkdownBody.jsx";
 import {
@@ -36,7 +36,10 @@ import {
 import { findInPages, findMatchOffsets, snippetAround } from "../utils/sourceFind.js";
 import { extractPdfPages } from "../utils/pdfText.js";
 import { openWebUrl } from "../utils/sourceOpen.js";
-import { PdfSheet, readPdfPages } from "./PdfSheet.jsx";
+
+const PdfSheet = lazy(() =>
+  import("./PdfSheet.jsx").then((m) => ({ default: m.PdfSheet })),
+);
 
 /** Zweite Zeile einer Trefferkarte: Herausgeber (Web) bzw. Ordner (Vault). */
 function sourceOrigin(f) {
@@ -231,7 +234,7 @@ function SourceViewer({
   useEffect(() => {
     if (!open || !isPdf || !pdfUrl) return undefined;
     let alive = true;
-    (isWebPdf ? readPdfPages(pdfUrl) : extractPdfPages(pdfUrl))
+    (isWebPdf ? import("./PdfSheet.jsx").then((m) => m.readPdfPages(pdfUrl)) : extractPdfPages(pdfUrl))
       .then((pages) => {
         if (alive) setPdfPages(pages);
       })
@@ -455,7 +458,9 @@ function SourceViewer({
       ) : null}
 
       {isPdf ? (
-        <PdfSheet url={pdfUrl} zoom={zoom} focusPage={pdfFocus} />
+        <Suspense fallback={<div className="source-loading">PDF wird geladen…</div>}>
+          <PdfSheet url={pdfUrl} zoom={zoom} focusPage={pdfFocus} />
+        </Suspense>
       ) : isWeb && !showText ? (
         <iframe
           className="source-frame"

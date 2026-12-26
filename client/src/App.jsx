@@ -662,6 +662,7 @@ function AppInner() {
   // Vault-Namen einmal laden: Pfade mit Leerzeichen („ASI, BS. UWS, QM, EM/…")
   // lassen sich nur damit sicher im Antworttext erkennen.
   useEffect(() => {
+    if (webSurface && !webUnlocked) return undefined;
     let alive = true;
     fetch("/api/vaults")
       .then((r) => (r.ok ? r.json() : null))
@@ -676,7 +677,7 @@ function AppInner() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [webSurface, webUnlocked]);
   const [skills, setSkills] = useState([]);
   /** °_Agent: gewählter Ablauf (/5-whys …), gilt bis „Beenden“ oder Neu beginnen. */
   const [activeSkill, setActiveSkill] = useState(null);
@@ -800,6 +801,7 @@ function AppInner() {
   }, [queue]);
 
   useEffect(() => {
+    if (webSurface && !webUnlocked) return undefined;
     const loadHealth = () => {
       seatFetch("/api/health")
         .then((r) => r.json())
@@ -828,9 +830,14 @@ function AppInner() {
     // Nach dem Web-Login neu laden: vor dem Tor kennt der Server die Sitzung
     // nicht und liefert kein °_Agent-Profil — die Startseite zeigte dann
     // „Chat" statt „Search" bis zum nächsten Neuladen.
-  }, [webUnlocked]);
+  }, [webSurface, webUnlocked]);
 
   useEffect(() => {
+    if (webSurface) {
+      setVoiceAvailable(false);
+      setVoiceHint("");
+      return undefined;
+    }
     let cancelled = false;
     (async () => {
       try {
@@ -890,7 +897,7 @@ function AppInner() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [webSurface]);
 
   useEffect(() => {
     try {
@@ -3474,6 +3481,7 @@ function AppInner() {
 
   // Fetch context used/window (grok signals or map defaults)
   useEffect(() => {
+    if (webSurface && !webUnlocked) return undefined;
     let cancelled = false;
     const load = async () => {
       try {
@@ -3523,7 +3531,7 @@ function AppInner() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- contextInfo.model intentionally not a dep (write target)
-  }, [sessionId, agent?.id, isWorking, messages.length]);
+  }, [sessionId, agent?.id, isWorking, messages.length, webSurface, webUnlocked]);
 
   // Poll grok signals while tools run (context grows without turn_done)
   useEffect(() => {
@@ -3697,6 +3705,7 @@ function AppInner() {
 
   /** Read-only poll for the model pill. Writes: connect, Graph-save, mismatch-Klick. */
   useEffect(() => {
+    if (webSurface && !webUnlocked) return undefined;
     if (!webSurface && !isCloudModelProfile(agent?.id || "")) {
       setModelHud({
         kind: "grok",
@@ -3708,11 +3717,11 @@ function AppInner() {
     void refreshModelHud();
     const id = window.setInterval(() => void refreshModelHud(), 15000);
     return () => window.clearInterval(id);
-  }, [agent?.id, refreshModelHud, webSurface]);
+  }, [agent?.id, refreshModelHud, webSurface, webUnlocked]);
 
   /** Apply saved models when the agent connects — not every poll. */
   useEffect(() => {
-    if (!connected || !isCloudModelProfile(agent?.id || "")) return undefined;
+    if (webSurface || !connected || !isCloudModelProfile(agent?.id || "")) return undefined;
     let cancelled = false;
     (async () => {
       await fetch("/api/models/apply", { method: "POST" }).catch(() => {});
@@ -3721,7 +3730,7 @@ function AppInner() {
     return () => {
       cancelled = true;
     };
-  }, [agent?.id, connected, refreshModelHud]);
+  }, [agent?.id, connected, refreshModelHud, webSurface]);
 
   /**
    * Provider-Wechsel im Header.
@@ -3854,8 +3863,9 @@ function AppInner() {
   }, []);
 
   useEffect(() => {
+    if (webSurface && !webUnlocked) return undefined;
     void loadSkills(agent?.id || "grok");
-  }, [agent?.id, loadSkills]);
+  }, [agent?.id, loadSkills, webSurface, webUnlocked]);
 
   // Prompt-History ist pro Profil gespeichert — der In-Memory-Stand darf beim
   // Kopfwechsel nicht den alten Verlauf anbieten.
@@ -5027,7 +5037,7 @@ function AppInner() {
               onClose={() => setZoomedImage(null)}
             />
           ) : null}
-          {isAgentProfile && (vaultSearchBusy || vaultHits || vaultSearchError) ? (
+          {isAgentProfile && flowAction === "vault" && (vaultSearchBusy || vaultHits || vaultSearchError) ? (
             <VaultSearchHits
               query={vaultHits?.query || input.trim()}
               hits={vaultHits?.hits || []}
@@ -5516,6 +5526,7 @@ function AppInner() {
               >
                 <kbd>/</kbd> Befehle
               </button>
+              {!webSurface || voiceAvailable ? (
               <button
                 type="button"
                 className={`voice-mic-btn${recording ? " is-recording" : ""}${
@@ -5537,6 +5548,7 @@ function AppInner() {
               >
                 <IconMic size={15} />
               </button>
+              ) : null}
               <div className="composer-send-stack">
               <button
                 type="button"

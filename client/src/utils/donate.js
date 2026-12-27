@@ -1,11 +1,11 @@
 /**
  * Spenden-Ziel für die Web-Fläche (glyph-ui.com) — feste Festlegung im Code,
- * kein Env, kein Modellaufruf. Glyph bleibt kostenlos nutzbar (MIT);
+ * kein Env, kein Modellaufruf. Glyph bleibt kostenlos nutzbar (proprietär);
  * Betrieb und Weiterentwicklung werden über Spenden finanziert.
  * Ziel ändern = diese eine Konstante anpassen.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Ko-fi-Seite von Glyph — Ziel des Spenden-Knopfes im Web-Header. */

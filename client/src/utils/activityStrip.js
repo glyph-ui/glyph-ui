@@ -4,7 +4,7 @@
  *
  * Reine Funktionen ohne DOM — testbar in tests/unit/activityStrip.test.js.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Erste Zeile eines mehrzeiligen Textes (Streifen zeigt nur eine Zeile). */

@@ -6,7 +6,7 @@
  * Existing process.env wins on first load; UI saves always update env live.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 import { accessSync, constants } from "node:fs";

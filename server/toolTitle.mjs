@@ -1,7 +1,7 @@
 /**
  * Human-readable tool row titles from ACP tool_call / tool_call_update.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  *
  * Grok often sends `name` / `kind` / locations but leaves `title` empty.
  * Falling back to `toolCallId` (call-…) is what made the UI look broken.

@@ -1,7 +1,7 @@
 /**
  * Texte der Befehlsliste aufbereiten.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** YAML-Reste („>-“, „|“) und Zeilenumbrüche aus Beschreibungen entfernen. */

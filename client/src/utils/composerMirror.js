@@ -4,7 +4,7 @@
  * then sits mid-text from line 2 onward.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Used font/box metrics copied from the textarea onto the mirror. */

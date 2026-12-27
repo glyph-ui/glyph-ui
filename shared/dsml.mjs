@@ -2,7 +2,7 @@
  * DeepSeek V4 DSML — never show tool markup as chat.
  * Mirrors glyph-agent core/tool_registry.py looks_like_dsml / prose_before_dsml.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const PIPE = String.raw`(?:\|{1,2}|\uFF5C)`;

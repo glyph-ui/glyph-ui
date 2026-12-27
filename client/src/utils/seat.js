@@ -2,7 +2,7 @@
  * Device seat: desk | phone | web. Query wins, then storage, then guess.
  * glyph-ui.com is always `web` — query cannot escalate to desk/phone.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 import { isWebSurfaceHost } from "./webSurface.js";

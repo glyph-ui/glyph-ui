@@ -6,7 +6,7 @@
  *   npm run smoke              # spawn temp server (isolated)
  *   SMOKE_URL=http://127.0.0.1:5174 npm run smoke   # against running prod
  *
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 import { spawn } from "node:child_process";

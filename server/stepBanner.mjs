@@ -10,7 +10,7 @@
  * Bewusst ohne React/JSX/Seiteneffekte, damit sie direkt aus Node-Tests
  * importiert werden kann. Keine API-Keys/interne Prompts in der Ausgabe.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 // Sprach-Mapping: Tool-Schrittname → [sichtbares Label, verständliche Aktion].

@@ -3,7 +3,7 @@
  * INNERHALB der laufenden Glyph UI. Bewusst minimal: kein neues Fenster,
  * kein SideDrawer, keine Fokus-Falle — damit nichts kippen kann.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useState } from "react";
 import { MarkdownBody } from "./MarkdownBody.jsx";

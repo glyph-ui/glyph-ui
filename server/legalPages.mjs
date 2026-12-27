@@ -13,7 +13,7 @@
  * der Chats. Ändert sich ein Datenweg, muss dieser Text mitgezogen werden.
  *
  * Copyright (c) 2026 glyph-ui
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 import fs from "node:fs/promises";

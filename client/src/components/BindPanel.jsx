@@ -2,7 +2,7 @@
  * Shared Kabelsalat UI — Vaults and Workspaces are thin adapters.
  * CSS class names stay vaults-* (no restyle).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useId, useMemo, useState } from "react";
 import { useBindResource } from "../hooks/useBindResource.js";

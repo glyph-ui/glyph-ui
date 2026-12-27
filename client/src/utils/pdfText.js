@@ -1,6 +1,6 @@
 /**
  * PDF-Textindex für die Suche: Server (pdftotext), nicht pdfjs im Browser.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 /**

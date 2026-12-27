@@ -2,7 +2,7 @@
  * °_Agent ACP → HTTP /chat: Modus Vault = Arbeits-Vault + memory-wiki.
  * Fehlt das Flag: vault_search false → Engine: nur offenes Web.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /**

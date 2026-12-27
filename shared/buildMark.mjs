@@ -2,7 +2,7 @@
  * Visible Glyph build mark from git commit count.
  * 90 → 0.9.0, 112 → 1.1.2. Integer stays for drift compare.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** @param {unknown} n */

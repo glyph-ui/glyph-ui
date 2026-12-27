@@ -7,7 +7,7 @@
  * fällt der Abruf aus, bleibt der letzte Stand bzw. die Handtabelle.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const TTL_MS = 12 * 60 * 60 * 1000;

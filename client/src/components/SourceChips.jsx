@@ -5,7 +5,7 @@
  * Agenten mit Pfad/Titel/Art befüllt). Fehlt die Struktur (ältere Antworten),
  * wird auf `items` (Pfad-Strings) zurückgefallen — dann ohne Volltext-Marke.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import {
   answerSources,

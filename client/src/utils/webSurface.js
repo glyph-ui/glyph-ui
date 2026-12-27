@@ -1,7 +1,7 @@
 /**
  * Public web surface hostnames. Keep in sync with server/webSurface.mjs.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const DEFAULT_WEB_HOSTS = ["glyph-ui.com", "www.glyph-ui.com"];

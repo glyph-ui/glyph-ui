@@ -3,7 +3,7 @@
  *   Browser  ←WebSocket→  this server  ←ACP stdio→  `grok agent`
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  *
  * Browser events (JSON):
  *   { type: "chat", text: "...", attachments?: AttachmentMeta[],

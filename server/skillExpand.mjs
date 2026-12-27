@@ -8,7 +8,7 @@
  * die °_Agent nicht hat. Auf der Web-Fläche zusätzlich nur freigegebene
  * (`customer: true`) und nie gesperrte Skills.
  *
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import fs from "node:fs/promises";
 

@@ -4,7 +4,7 @@
  * Used by the bridge at startup and by Vite at client build/dev time.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 import { execSync } from "node:child_process";

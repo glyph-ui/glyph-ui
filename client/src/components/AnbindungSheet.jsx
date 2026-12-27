@@ -1,7 +1,7 @@
 /**
  * Anbindung list: Direct / Router closed rows; models stay visible.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useState } from "react";
 import {

@@ -1,6 +1,6 @@
 /**
  * Handbuch: Inhalt passt zur Oberfläche, Suche zählt wie die Anzeige markiert.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

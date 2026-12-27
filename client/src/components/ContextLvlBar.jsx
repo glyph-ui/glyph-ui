@@ -7,7 +7,7 @@
  *   - Soft-cap tick at soft-cap ratio
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useRef, useState } from "react";
 import { formatContextTooltip, formatLvlBarLabel } from "../utils/contextMeter.js";

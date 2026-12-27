@@ -1,7 +1,7 @@
 /**
  * Pick a user turn to rewind to (TUI /rewind).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useRef, useState } from "react";
 

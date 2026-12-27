@@ -2,7 +2,7 @@
  * Glyph identity: git commit count (integer, drift) + dotted mark (#0.9.0).
  * Injected at Vite build / dev from git + package.json.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { glyphBuildLabel } from "../../shared/buildMark.mjs";
 

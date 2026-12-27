@@ -2,7 +2,7 @@
 
 Technische Referenz zu Glyph. Die kurze Übersicht für den Einstieg steht in der [README](../README.md). Die Bedienung steht im [Handbuch](../HANDBUCH.md).
 
-**Erstellt von [Lx Hbrt](https://github.com/lxhbrt)** · Copyright © 2026 · [MIT License](../LICENSE)
+**Erstellt von [Lx Hbrt](https://github.com/lxhbrt)** · Copyright © 2026 · [Proprietär — Alle Rechte vorbehalten](../LICENSE)
 
 > Unofficial / independent — **not affiliated with or endorsed by xAI**. „Grok“ und „Grok Build“ sind Marken der jeweiligen Rechteinhaber.
 
@@ -284,7 +284,7 @@ Die Bridge startet den Agenten mit vollem Tool-Zugriff (grok mit `--always-appro
 - **Produktname:** **Glyph** (eigenständiger Name). Die Tagline hat sich mit der Entwicklung
   gewandelt: von „Build Term for Grok“ (Ursprung als Grok-UI) zu einer offenen UI für mehrere
   lokale & Cloud-Agenten.
-- **Software:** Copyright © 2026 [Lx Hbrt](https://github.com/lxhbrt) (Alexander Hubert). Lizenziert unter [MIT](../LICENSE).
+- **Software:** Copyright © 2026 [Lx Hbrt](https://github.com/lxhbrt) (Alexander Hubert). Proprietär — Alle Rechte vorbehalten ([LICENSE](../LICENSE)).
 - **Autorenliste:** [AUTHORS](../AUTHORS) · [NOTICE](../NOTICE)
 - „Grok“ / „Grok Build“ sind Marken der jeweiligen Rechteinhaber (xAI / SpaceXAI). Dieses
   Projekt ist eine **unabhängige, inoffizielle** Browser-Oberfläche, die Grok **als eines von
@@ -294,8 +294,8 @@ Die Bridge startet den Agenten mit vollem Tool-Zugriff (grok mit `--always-appro
 
 ## Contributing
 
-Issues und Pull Requests willkommen. Bitte den Copyright-Hinweis und die MIT-Lizenz in abgeleiteten Werken beibehalten.
+Issues und Pull Requests willkommen. Bitte den Copyright-Hinweis beibehalten. Nutzung, Änderung und Weitergabe nur mit vorheriger schriftlicher Genehmigung des Rechteinhabers (siehe [LICENSE](../LICENSE)).
 
 ## Lizenz
 
-[MIT](../LICENSE) © 2026 Lx Hbrt (Alexander Hubert)
+[Proprietär — Alle Rechte vorbehalten](../LICENSE) © 2026 Lx Hbrt (Alexander Hubert)

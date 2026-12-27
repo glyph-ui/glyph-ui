@@ -2,7 +2,7 @@
 # Double-click in Finder to open the production UI.
 # Expects the LaunchAgent or `npm start` on port 5174.
 #
-# Copyright (c) 2026 Alexander Hubert — MIT License
+# Copyright (c) 2026 Alexander Hubert — All Rights Reserved
 
 set -euo pipefail
 

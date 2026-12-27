@@ -1,7 +1,7 @@
 /**
  * Slash-Popup helpers: token detection, insert, fuzzy rank.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /**

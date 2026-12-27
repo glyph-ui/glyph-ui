@@ -1,7 +1,7 @@
 /**
  * Floating slash command picker above the composer.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useRef } from "react";
 import { slashItemLabel } from "../utils/slash.js";

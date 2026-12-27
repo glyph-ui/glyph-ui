@@ -1,7 +1,7 @@
 {
   "name": "glyph",
   "version": "0.1.0",
-  "private": false,
+  "private": true,
   "type": "module",
   "description": "Glyph UI — Build Term for Grok (independent browser UI via ACP).",
   "author": {
@@ -14,7 +14,7 @@
       "url": "https://github.com/lxhbrt"
     }
   ],
-  "license": "MIT",
+  "license": "UNLICENSED",
   "copyright": "Copyright (c) 2026 Alexander Hubert",
   "homepage": "https://github.com/glyph-ui/glyph-ui#readme",
   "repository": {

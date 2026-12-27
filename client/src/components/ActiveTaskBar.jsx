@@ -1,6 +1,6 @@
 /**
  * Arbeitsleiste: aktiver ^_tick-Task (Scope, Restzeit, Widerrufen).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { ComposerSheet } from "./ComposerSheet.jsx";
 import { formatActionClasses, formatIdleRemaining } from "../utils/codeGrants.js";

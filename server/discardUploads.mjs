@@ -1,6 +1,6 @@
 /**
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";

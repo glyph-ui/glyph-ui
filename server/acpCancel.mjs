@@ -1,6 +1,6 @@
 /**
  * ACP session/cancel helpers — pending AbortController per session + stopReason.
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /**

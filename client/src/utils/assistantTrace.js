@@ -9,7 +9,7 @@
  * Config-Werte ersetzt). API-Keys/interne Prompts/sensible Request-Daten
  * werden niemals übernommen — nur explizite Meta-Felder.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Sentinel, an dem die UI den Tool-Banner vom eigentlichen Antworttext trennt. */

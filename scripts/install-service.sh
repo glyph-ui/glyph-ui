@@ -2,7 +2,7 @@
 # Install & load Glyph UI as a macOS LaunchAgent (survives Terminal close / reboot login).
 # Generates a machine-local plist from the current install paths (no hardcoded usernames).
 #
-# Copyright (c) 2026 Alexander Hubert — MIT License
+# Copyright (c) 2026 Alexander Hubert — All Rights Reserved
 
 set -euo pipefail
 

@@ -1,7 +1,7 @@
 /**
  * Befehle & Skills — content for the shared right side drawer.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {

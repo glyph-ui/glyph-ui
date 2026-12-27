@@ -1,7 +1,7 @@
 /**
  * Composer ↑ history list (TUI prompt history).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useRef } from "react";
 

@@ -1,7 +1,7 @@
 /**
  * ACP session/cancel helpers — Abbrechen must stop the turn.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

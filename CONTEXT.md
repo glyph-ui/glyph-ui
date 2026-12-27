@@ -343,7 +343,7 @@ _Avoid_: OpenRouter-Antwort in UI-Strings; OpenRouter als Slot-Name in der Anbin
 - Nur **°_Agent**. Grok Build und ^_tick bleiben Admin-Fläche (Mac / Loopback).
 - Kein Tailscale Serve. Handy-Remote über das Tailnet ist abgezogen.
 - UI: maximierter Chat (Verlauf + Composer). Eine Konversation = eine Fläche. Kein Stift — **UI neu laden** startet den Chat neu (2026-10-24). Header: **UI neu laden**, nicht Beenden (Kette bleibt Mac).
-- Spenden-Button im Web-Header (goldenes Herz, Gruppe „Unterstützen" ganz rechts) → https://ko-fi.com/glyphui. Fest im Code (`client/src/utils/donate.js`), kein Env, kein Admin-Eingriff; sichtbar für owner und guest. Glyph bleibt kostenlos nutzbar (MIT) — Betrieb wird über Spenden finanziert.
+- Spenden-Button im Web-Header (goldenes Herz, Gruppe „Unterstützen" ganz rechts) → https://ko-fi.com/glyphui. Fest im Code (`client/src/utils/donate.js`), kein Env, kein Admin-Eingriff; sichtbar für owner und guest. Glyph bleibt kostenlos nutzbar (proprietär — Alle Rechte vorbehalten, siehe LICENSE) — Betrieb wird über Spenden finanziert.
 - Web-Tor Pflicht (Passwort). Eingeloggter Web-Nutzer ändert es in der Fläche (aktuell + neu). Origin exakt `https://glyph-ui.com`, kein Substring.
 - ADR `docs/adr/0004-web-surface.md`.
 

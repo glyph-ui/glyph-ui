@@ -1,7 +1,7 @@
 /**
  * Profile-dependent skill discovery for Glyph Extensions-Modal / Slash-Popup.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 import fs from "node:fs/promises";

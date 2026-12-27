@@ -7,7 +7,7 @@
  * rw = Schreiben, r = Lesen, private = Privat, unbound = keine Verbindung.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { bindsOf, HEAD_IDS } from "./lageLayout.js";
 

@@ -3,7 +3,7 @@
  * iOS scrollIntoView() often shifts the visual viewport to the bottom.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * Textsuche für das Quellen-Fenster (PDF-Seitenindex und Markdown).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 /** @returns {Array<{ start: number, end: number }>} */

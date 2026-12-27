@@ -1,7 +1,7 @@
 /**
  * Ordner-Suche proxy: timeout under Cloudflare's 100s HTTP limit.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Proxy wait for glyph-agent /vault/find. Must stay below CF 100s. */

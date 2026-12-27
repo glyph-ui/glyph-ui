@@ -2,7 +2,7 @@
  * Kabelsalat — Code-Workspaces an ^_tick anbinden/lösen.
  * SoT: ~/.glyph/workspaces.json via glyph-agent /workspaces
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { BindPanel } from "./BindPanel.jsx";
 

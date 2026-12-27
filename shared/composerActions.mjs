@@ -1,7 +1,7 @@
 /**
  * Composer actions: Chat or Search / Deep Search / Fork / Swarm (TUI-aligned).
  * °_Agent shows the base mode as Search. The wire action stays "chat".
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 /** Graph-Köpfe, die Swarm verarbeiten (nicht Grok — der hat Deep Search). */

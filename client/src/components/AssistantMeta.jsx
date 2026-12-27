@@ -5,7 +5,7 @@
  * Sicherheit: API-Keys/interne Prompts/sensible Request-Daten werden NIEMALS angezeigt.
  * Fehlende Metadaten → „unbekannt“ (nicht durch Config ersetzt).
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useState } from "react";
 import { buildCompact, formatSteps, modelLabel } from "../utils/assistantTrace.js";

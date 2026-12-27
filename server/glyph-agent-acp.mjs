@@ -11,7 +11,7 @@
  *   tick            — ^_tick: Code-Fähigkeiten + Routine-Ordner/Plan & Aktivität
  *
  * Protokoll: ACP v1 über NDJSON-Stdio (acp.ndJsonStream).
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import * as acp from "@agentclientprotocol/sdk";
 import { Readable, Writable } from "node:stream";

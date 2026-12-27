@@ -3,7 +3,7 @@
  * für °_Agent & ^_tick. Schreibt direkt via PUT /api/bindings.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useRef, useState } from "react";
 import { normalizeProvider } from "../utils/bindingsModels.js";

@@ -1,6 +1,6 @@
 /**
  * Tool-Karte — aufklappbare ACP-Toolzeile (Verb + Ziel, Details nach Klick).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { useEffect, useState } from "react";
 import {

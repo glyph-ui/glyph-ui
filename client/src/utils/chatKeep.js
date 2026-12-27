@@ -3,7 +3,7 @@
  * Der Server nennt je Agent-Sitzung einen Schlüssel. Nur wenn er noch passt,
  * kennt der Agent den Verlauf auch — sonst wird die Ablage verworfen.
  * Liegt in sessionStorage: endet mit dem Tab.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 const SLOT = "glyph-chat";
 const MAX_CHARS = 3_000_000;

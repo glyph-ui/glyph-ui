@@ -2,7 +2,7 @@
  * Graph overlay while the lazy chunk loads. Must ship in the main bundle
  * so Schließen/Escape work even if CableLage.js 404s.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect } from "react";
 

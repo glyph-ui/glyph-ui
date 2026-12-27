@@ -1,7 +1,7 @@
 /**
  * Chat attachment helpers (upload + wire format).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Mirror server defaults (GLYPH_UI_MAX_ATTACHMENT / max 8). */

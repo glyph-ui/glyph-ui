@@ -2,7 +2,7 @@
  * Shared side drawer — Skills / Plan / Buch / Suche.
  * Desk: left beside rail (overlay). Web: right overlay; chat recenters in remaining width.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useId, useRef, useState } from "react";
 import { handleDialogTab } from "../utils/focusTrap.js";

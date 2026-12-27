@@ -8,7 +8,7 @@
  * Grok Build, ohne Schlüssel und ohne Änderungen.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import {
   Component,

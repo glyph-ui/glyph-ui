@@ -1,7 +1,7 @@
 /**
  * Graph — pitch-black field. Glyph, three Raupe heads, Obsidian dots.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { Component, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useBindResource } from "../hooks/useBindResource.js";

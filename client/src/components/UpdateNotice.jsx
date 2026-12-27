@@ -2,7 +2,7 @@
  * Nachladbare Bereiche (Graph, Handbuch, Plan). Nach einem Update fehlen einer
  * offenen Seite die alten Teile: früher stürzte dann alles ab. Jetzt erscheint
  * ein Hinweis, der Chat bleibt stehen.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { hardReloadUi } from "../utils/reloadUi.js";
 import "../updateNotice.css";

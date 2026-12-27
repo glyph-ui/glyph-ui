@@ -9,7 +9,7 @@
 # Exit 1 if a non-project process holds the port.
 # Sourced by install-service.sh and start-service.sh — keep logic here only.
 #
-# Copyright (c) 2026 Alexander Hubert — MIT License
+# Copyright (c) 2026 Alexander Hubert — All Rights Reserved
 
 release_own_port() {
   local port="${1:?port required}"

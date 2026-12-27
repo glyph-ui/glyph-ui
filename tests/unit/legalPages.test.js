@@ -1,6 +1,6 @@
 /**
  * Unit tests: Impressum und Datenschutzhinweis.
- * Copyright (c) 2026 glyph-ui — MIT License
+ * Copyright (c) 2026 glyph-ui — All Rights Reserved
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

@@ -6,7 +6,7 @@
  * transform-origin des Inhalts (hier: linke obere Ecke).
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 export const GRAPH_ZOOM_MIN = 0.5;

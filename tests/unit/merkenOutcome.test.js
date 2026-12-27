@@ -1,6 +1,6 @@
 /**
  * /merken Wiki-Karte: Ablehnen ohne Suchwert, Vorlage nur wenn ok.
- * Copyright (c) 2026 Alexander Hubert · MIT
+ * Copyright (c) 2026 Alexander Hubert · All Rights Reserved
  */
 import test from "node:test";
 import assert from "node:assert/strict";

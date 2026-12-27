@@ -2,7 +2,7 @@
  * Shared bind CRUD for Vaults + Workspaces.
  * Snapshot extras (agent_paths, accessible_roots, obsidian_uri, …) are ignored.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useCallback, useEffect, useState } from "react";
 

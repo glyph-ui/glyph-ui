@@ -49,6 +49,6 @@ Optional gibt es die Web-Ansicht unter [glyph-ui.com](https://glyph-ui.com). Sie
 
 ## Rechte & Lizenz
 
-[MIT License](./LICENSE), © 2026 Lx Hbrt (Alexander Hubert).
+[Proprietär — Alle Rechte vorbehalten](./LICENSE), © 2026 Lx Hbrt (Alexander Hubert).
 
 Glyph ist unabhängig und steht in keiner Verbindung zu xAI. „Grok“ und „Grok Build“ sind Marken der jeweiligen Rechteinhaber.

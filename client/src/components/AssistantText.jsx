@@ -15,7 +15,7 @@
  * Der Antworttext geht immer durch cleanAssistantAnswer — Sentinel/Banner
  * und geleakte Tool-JSON landen nie im Markdown-Body (saubere Lesespur).
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { memo, useRef, useState, useEffect } from "react";
 import { MarkdownBody } from "./MarkdownBody.jsx";

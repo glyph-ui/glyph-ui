@@ -2,7 +2,7 @@
  * Unit tests: sourceLinks — Quellen-Chips und Quelldatei-Fenster.
  * Prüft Normalisierung der Trace-Quellen (files/items), Anzeige-URLs und den
  * obsidian://-Link (Vault-Präfix muss abgetrennt werden).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

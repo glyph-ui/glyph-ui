@@ -1,6 +1,6 @@
 /**
  * ESLint flat config for Glyph (ESM, React 19 client, Node bridge).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import js from "@eslint/js";
 import globals from "globals";

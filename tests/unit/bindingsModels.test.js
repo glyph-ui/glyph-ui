@@ -1,7 +1,7 @@
 /**
  * Model/Host-Patch für Graph-Anbindung (°_Agent / ^_Code).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

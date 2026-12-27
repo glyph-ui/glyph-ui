@@ -1,6 +1,6 @@
 /**
  * Unit tests: tool message upsert (no duplicate React keys / row spam).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

@@ -1,7 +1,7 @@
 /**
  * Slim always-visible execution plan strip (above LVL bar).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { planNeedsApproval, planProgress, planStatusGlyph } from "../utils/plan.js";
 import { ComposerSheet } from "./ComposerSheet.jsx";

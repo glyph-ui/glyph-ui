@@ -8,7 +8,7 @@
  * auch das Handbuch nutzt. Aufbau nach dem Figma-Entwurf: Trefferkarten links,
  * Werkzeugzeile, Lesebereich mit Papierblatt, Fußzeile mit Zoom.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PaneFind, PaneZoom, SplitPane, useSplitPane } from "./SplitPane.jsx";

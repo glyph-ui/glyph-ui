@@ -1,7 +1,7 @@
 /**
  * Tab cycle for a modal root. Logic is DOM-free so tests don't need jsdom.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 export const FOCUSABLE_SEL =

@@ -1,7 +1,7 @@
 /**
  * Cache-bust in-place UI reload. Keeps the login session.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 export function hardReloadUi(loc = globalThis.location) {

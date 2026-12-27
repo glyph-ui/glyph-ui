@@ -1,7 +1,7 @@
 /**
  * Session-Toggle + Treffer-Normalisierung für die manuelle Ordner-Suche (°_Agent).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const STORAGE_PREFIX = "glyph-vault-search-v2:";

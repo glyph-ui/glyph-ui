@@ -1,7 +1,7 @@
 /**
  * ACP execution plan helpers (sessionUpdate: plan / plan_update / plan_removed).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const STATUSES = new Set(["pending", "in_progress", "completed"]);

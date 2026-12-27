@@ -3,7 +3,7 @@
  * Used by bridge API and unit tests; client re-exports via utils/contextMeter.js.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Default soft-cap when model catalog has no auto_compact_threshold_percent. */

@@ -3,7 +3,7 @@
  * ^_tick (Kopf „code“) ist entfernt (2026-12-12); Code-Roots erscheinen nicht mehr.
  * Vaults and Roots never enter the hub.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 export const LAGE_W = 1200;

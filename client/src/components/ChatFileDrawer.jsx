@@ -1,6 +1,6 @@
 /**
  * Chat-Datei im Seitenfenster. Speichern lädt die Datei. Schließen lässt sie im Chat.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { SideDrawer } from "./SideDrawer.jsx";

@@ -13,7 +13,7 @@
  *   - Binärdateien werden nicht als Text interpretiert (magic/mime-Check)
  *   - bei Überschreitung eine klare Fehlermeldung statt stillem Verwerfen
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { readFile } from "node:fs/promises";
 

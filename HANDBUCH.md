@@ -9,7 +9,7 @@ zu einer **offenen Multi-Agenten-UI** entwickelt (grok · ^_tick · °_Agent).
 Daher nennen manche Kapitel noch „Grok“ — die Bedienung gilt aber für **alle** Profile gleich;
 wo ein Bereich nur für ein bestimmtes Profil gilt (z. B. Voice = nur grok), ist es markiert.
 
-**Erstellt von Lx Hbrt** · Copyright © 2026 · MIT License  
+**Erstellt von Lx Hbrt** · Copyright © 2026 · Proprietär — Alle Rechte vorbehalten ([LICENSE](./LICENSE))  
 *Inoffiziell / unabhängig — nicht von xAI unterstützt oder freigegeben.*
 
 ```

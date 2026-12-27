@@ -7,7 +7,7 @@
  * „°_Agent“ als allgemeiner Modus.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 /** Baustein → Sendemodus im Composer. */

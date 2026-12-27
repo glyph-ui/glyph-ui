@@ -2,7 +2,7 @@
  * activityStrip.test.js — Unit-Tests für den Haiku-artigen Aktivitäts-Streifen
  * (client/src/utils/activityStrip.js).
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import test from "node:test";
 import assert from "node:assert/strict";

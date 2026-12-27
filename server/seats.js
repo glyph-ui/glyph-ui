@@ -2,7 +2,7 @@
  * Device seats: same agent profile, separate ACP process + session.
  * desk = Schreibtisch, phone = Handy. Not a crew — two chairs.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 export const SEAT_IDS = ["desk", "phone", "web"];

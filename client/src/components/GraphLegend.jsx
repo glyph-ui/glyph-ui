@@ -1,7 +1,7 @@
 /**
  * Graph dock — toolbox: status, set/replace/clear, quiet rights.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useState } from "react";
 import { bindsOf } from "../utils/lageLayout.js";

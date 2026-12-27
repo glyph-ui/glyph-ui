@@ -1,7 +1,7 @@
 /**
  * Wiki-Karte für Skill /merken — Vorlage + Ablehnregeln.
  * Agent füllt die Karte, zeigt sie, schreibt erst nach Chat-Ja.
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const TRIVIAL_TITLE_RE =

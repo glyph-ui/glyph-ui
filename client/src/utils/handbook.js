@@ -6,7 +6,7 @@
  * Handbuch = wie man etwas macht, Legende = was ein Symbol tut. Nichts doppelt.
  * tests/unit/handbook.test.js vergleicht Leiste und Sendearten mit dem Code.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { splitByQuery } from "./highlight.js";
 

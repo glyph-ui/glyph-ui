@@ -1,7 +1,7 @@
 /**
  * WebExtract: Einbettbarkeit (X-Frame-Options/frame-ancestors), Text-Auszug,
  * URL-Sperre für den Seitenabruf.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";

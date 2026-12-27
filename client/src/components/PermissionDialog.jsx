@@ -1,6 +1,6 @@
 /**
  * ^_tick Freigabe-Dialog: Einmal / Auftrag / Task.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { handleDialogTab } from "../utils/focusTrap.js";

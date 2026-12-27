@@ -3,7 +3,7 @@
 # Designed for launchd: absolute paths, no TTY required.
 # App launcher "Glyph" → http://localhost:5174/
 #
-# Copyright (c) 2026 Alexander Hubert — MIT License
+# Copyright (c) 2026 Alexander Hubert — All Rights Reserved
 
 set -euo pipefail
 

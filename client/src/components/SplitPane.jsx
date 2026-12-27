@@ -6,7 +6,7 @@
  * den Pfeiltasten verschieben. Schmal: Vollbild mit „Chat“ zurück.
  * Gestaltung in sourcePane.css; die linke Seite ergänzt handbook.css.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useCallback, useEffect, useState } from "react";
 import { pauseSelection } from "../utils/pauseSelection.js";

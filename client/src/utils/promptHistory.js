@@ -1,7 +1,7 @@
 /**
  * Composer Prompt-History (TUI ↑ auf leerem Feld).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 const HISTORY_MAX = 50;

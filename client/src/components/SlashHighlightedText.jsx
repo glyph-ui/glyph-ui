@@ -3,7 +3,7 @@
  * Used for composer mirror layer and user message history.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useMemo } from "react";
 import { highlightSlashSegments } from "../utils/slash.js";

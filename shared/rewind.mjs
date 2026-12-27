@@ -2,7 +2,7 @@
  * Rewind: Verlauf vor einem Nutzer-Turn abschneiden.
  * Dateien auf Disk bleiben (wie TUI /rewind).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 function messageText(m) {

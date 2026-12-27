@@ -2,7 +2,7 @@
  * Public web surface: glyph-ui.com is Sitz `web`, °_Agent only.
  * Admin (Grok Build / ^_Code) stays on loopback.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 import { PACK_TOKENS } from "../shared/contextMeter.mjs";

@@ -7,7 +7,7 @@
  * Bei Centbeträgen ist die Kursabweichung vernachlässigbar.
  *
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { formatTokenCount } from "./contextMeter.js";
 

@@ -5,7 +5,7 @@
  * Antworten haben nur `items` (Pfad-Strings). Beide Formen werden hier vereinheitlicht,
  * dazu die URLs fürs Anzeigen (Proxy) und Öffnen (Obsidian).
  *
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 const MAX_CHIPS = 6;

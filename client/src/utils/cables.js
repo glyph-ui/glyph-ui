@@ -1,7 +1,7 @@
 /**
  * Shared hanging-cable path for Kabelsalat + Kabelplan (viewBox units).
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 function r2(n) {

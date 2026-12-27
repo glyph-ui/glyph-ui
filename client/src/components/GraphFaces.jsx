@@ -5,7 +5,7 @@
  * Grok = Boss · Agent = Arbeiter · Code = Hacker
  * Glyph = dark medal. Vaults / roots are CSS dots in the graph.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { FolderMark, GlyphMedal } from "./EgyptMarks.jsx";
 

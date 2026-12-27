@@ -1,7 +1,7 @@
 /**
  * Bind-Rechte: Auge · Auge+Schriftrolle · Schloss.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { SchlossMark, SeshMark, WedjatMark } from "./EgyptMarks.jsx";
 

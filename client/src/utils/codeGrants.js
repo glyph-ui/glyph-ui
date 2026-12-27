@@ -1,6 +1,6 @@
 /**
  * ^_tick Freigabe-Scopes (Einmal / Auftrag / Task).
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 export const GRANT_CLASSES = [

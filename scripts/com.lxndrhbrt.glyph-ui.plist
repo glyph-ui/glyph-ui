@@ -5,7 +5,7 @@
   `npm run service:install` generates a machine-local plist under
   ~/Library/LaunchAgents/ with your paths substituted.
 
-  Copyright (c) 2026 Alexander Hubert — MIT License
+  Copyright (c) 2026 Alexander Hubert — All Rights Reserved
 -->
 <plist version="1.0">
   <dict>

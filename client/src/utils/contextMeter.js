@@ -1,6 +1,6 @@
 /**
  * Client re-export of shared context meter helpers.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 export {
   CONTEXT_WINDOWS,

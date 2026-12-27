@@ -5,7 +5,7 @@
  * MarkdownBody macht sie zu Buttons; die App registriert den Handler und öffnet
  * das Quelldatei-Fenster. So braucht kein Prop durch alle Ebenen gereicht werden.
  *
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 const listeners = new Set();

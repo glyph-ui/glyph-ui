@@ -3,7 +3,7 @@
  * Kapitel als Karten, Suchzeile, Papierblatt, Zoom. Öffnet links, weil das
  * Symbol unten in der linken Leiste sitzt.
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import "../handbook.css";

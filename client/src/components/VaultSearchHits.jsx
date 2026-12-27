@@ -1,7 +1,7 @@
 /**
  * Trefferliste der manuellen Ordner-Suche — einzeln zu- und abschaltbar.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useState } from "react";
 import { hitId, hitKindLabel, hitVaultLabel } from "../utils/vaultSearch.js";

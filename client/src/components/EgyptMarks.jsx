@@ -1,7 +1,7 @@
 /**
  * Egyptian marks — scarab, Wedjat, sesh palette, cartouche, eggs.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 
 function Svg({ size, w = 16, h = 16, className, children }) {

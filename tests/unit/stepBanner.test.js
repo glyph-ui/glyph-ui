@@ -1,7 +1,7 @@
 /**
  * stepBanner.test.js — Unit-Tests für die Grok-artige Stufen-Anzeige (stepBanner.mjs).
  *
- * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 Alexander Hubert · SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import test from "node:test";
 import assert from "node:assert/strict";

@@ -2,7 +2,7 @@
  * Kabelsalat — Obsidian-Vaults an °_Agent anbinden/lösen.
  * SoT: ~/.glyph/vaults.json via glyph-agent /vaults
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { BindPanel } from "./BindPanel.jsx";
 

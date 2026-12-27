@@ -1,7 +1,7 @@
 /**
  * Anbindung: Kabelplan (Profile + Voice) + Liste Direct/Router.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useCallback, useEffect, useId, useState } from "react";
 import { cablePath } from "../utils/cables.js";

@@ -1,6 +1,6 @@
 /**
  * Unit tests: composer prompt history.
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import { describe, it, beforeEach } from "node:test";
 import assert from "node:assert/strict";

@@ -19,7 +19,7 @@
  * WICHTIG: Die Defaults sind ein Anfangsstand — bitte selbst durchsehen, was
  * Kunden sehen dürfen. Besonders `Vorlagen/` enthält teils echte Kundendokumente.
  *
- * Copyright (c) 2026 Alexander Hubert — MIT License
+ * Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 import fs from "node:fs";
 import path from "node:path";

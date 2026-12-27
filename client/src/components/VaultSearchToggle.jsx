@@ -2,7 +2,7 @@
  * Composer-Toggle: Pixel-Apfel über dem Senden-Button.
  * Idle: kein Kreis (wie Send-Raupe). An: mini-Raupe krabbelt auf Ellipse hinter dem Apfel.
  * Copyright (c) 2026 Alexander Hubert
- * SPDX-License-Identifier: MIT
+ * SPDX-License-Identifier: LicenseRef-Proprietary
  */
 import { useEffect, useRef } from "react";
 import { appleToggleLabel } from "../utils/vaultSearch.js";

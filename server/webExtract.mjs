@@ -7,7 +7,7 @@
  * den Inhalt als lesbaren Text, damit die Quelle im Fenster sichtbar bleibt.
  *
  * Reine Helfer ohne I/O — server/index.js holt das HTML, hier wird geprüft und
- * gelesen. Copyright (c) 2026 Alexander Hubert — MIT License
+ * gelesen. Copyright (c) 2026 Alexander Hubert — All Rights Reserved
  */
 
 import { isIP } from "node:net";
